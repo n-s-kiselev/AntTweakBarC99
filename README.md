@@ -184,7 +184,11 @@ file needs to be copied anywhere.
 
 You do not need to install GLFW3, SDL3, or SFML3 on your system - all three are vendored
 ([vendor/glfw](vendor/glfw), [vendor/sdl](vendor/sdl), [vendor/sfml](vendor/sfml)) and built from
-source automatically, alongside [GLAD](https://glad.dav1d.de/) ([vendor/glad](vendor/glad)).
+source automatically, alongside [GLAD](https://glad.dav1d.de/) ([vendor/glad](vendor/glad)) and
+[stb_truetype](https://github.com/nothings/stb) ([vendor/stb](vendor/stb)). The small, normal,
+large and fixed fonts are all rasterized from one embedded Rubik face (SIL OFL 1.1,
+`src/res/Rubik-OFL.txt`); `nob.c` bakes the face into `src/TwRubikData.h` from `src/res/rubik.ttf`,
+so the library loads no font file at runtime.
 
 GLFW3 is supported on Linux, macOS, and Windows (MinGW); the Linux check of the GLFW3 and raylib examples passed (see CODE_REVIEW_AND_REFACTORING_PLAN.md). SDL3 and SFML3 are currently validated on
 macOS and Windows (MinGW) - Linux support for those two backends is planned but not yet built or

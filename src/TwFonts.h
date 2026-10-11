@@ -1,7 +1,7 @@
 //  ---------------------------------------------------------------------------
 //
 //  @file       TwFonts.h
-//  @brief      Bitmaps fonts
+//  @brief      Glyph atlases rasterized from an embedded TrueType face
 //  @author     Philippe Decaudin
 //  @license    This file is part of the AntTweakBar library.
 //              For conditions of distribution and use, see License.txt
@@ -17,19 +17,10 @@
 //#include <AntTweakBar.h>
 
 /*
-A source bitmap includes 224 characters starting from ascii char 32 (i.e. space)
-to ascii char 255 (extended ASCII Latin1/CP1252):
-
- !"#$%&'()*+,-./0123456789:;<=>?
-@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_
-`abcdefghijklmnopqrstuvwxyz{|}~
-��������������������������������
-��������������������������������
-��������������������������������
-��������������������������������
-
-First pixel column of a source bitmap is a delimiter with color=zero at the end of each line of characters.
-Last pixel row of a line of characters is a delimiter with color=zero at the last pixel of each character.
+Each CTexFont covers 224 characters, ascii char 32 (space) through char 255
+(extended ASCII Latin1/CP1252). A glyph is rasterized into a cell whose width is
+its integer advance and whose height is m_CharHeight, so the existing layout and
+renderer contract (a glyph fills an "advance x m_CharHeight" cell) is unchanged.
 
 */
 
@@ -50,16 +41,11 @@ struct CTexFont
 typedef struct CTexFont CTexFont;
 
 // CTexFont no longer has C++ constructor/destructor - plain C99 init/free
-// functions instead. Both are safe to call with _Font==NULL (matching C++
-// new/delete's NULL-safety), and only used internally by TwFonts.c itself -
-// no other file constructs/destroys a CTexFont (only ever holds/reads
-// `const CTexFont *` pointers returned by TwGenerateFont(), confirmed by
-// inspection during the C99 port).
+// functions instead. Both are safe to call with _Font==NULL, and only used
+// internally by TwFonts.c itself: no other file constructs/destroys a
+// CTexFont, it only ever holds/reads the `const CTexFont *` defaults.
 void TwTexFont_Init(CTexFont *_Font);
 void TwTexFont_Free(CTexFont *_Font);
-
-
-CTexFont *TwGenerateFont(const unsigned char *_Bitmap, int _BmWidth, int _BmHeight, float _Scaling);
 
 
 extern CTexFont *g_DefaultSmallFont;
