@@ -288,6 +288,109 @@ static void test_scene(FILE *output, int font_size, int scale)
     ++checks;
 }
 
+/* Drags a bar by its title from the title's centre, by (dx, dy) per step. */
+static void drag_title(CTwBar *bar, int dx, int dy, int steps)
+{
+    int x = bar->m_PosX + bar->m_Width / 2;
+    int y = bar->m_PosY + bar->m_Font->m_CharHeight / 2;
+    CHECK(TwMouseMotion(x, y));
+    CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+    CHECK(bar->m_MouseDragTitle);
+    for (int i = 0; i < steps; ++i) {
+        x += dx;
+        y += dy;
+        TwMouseMotion(x, y);
+    }
+    TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT);
+    CHECK(!bar->m_MouseDragTitle);
+}
+
+/* GLOBAL snapdistance and the per-bar snap flag (title button U). Runs in its
+ * own TwInit/TwTerminate cycle, so it cannot affect the drawing baseline. */
+static void test_snap(void)
+{
+    CHECK(TwInit(TW_OPENGL_CORE, NULL));
+    CHECK(TwWindowSize(800, 600));
+    TwBar *handle = TwNewBar("Snap");
+    CHECK(handle);
+    CTwBar *bar = (CTwBar *)handle;
+    CHECK(TwDefine("Snap position='100 100' size='200 150'"));
+    CHECK(TwDraw());
+
+    expect_param(NULL, NULL, "snapdistance", 0);
+    expect_param(handle, NULL, "snap", 1);
+    reject_definition("GLOBAL snapdistance=-1");
+    reject_definition("GLOBAL snapdistance=abc");
+    reject_definition("Snap snap=maybe");
+    expect_param(NULL, NULL, "snapdistance", 0);
+
+    /* snapdistance=0: plain dragging, no snapping. */
+    drag_title(bar, -1, 0, 92);
+    CHECK(bar->m_PosX == 8);
+
+    CHECK(TwDefine("GLOBAL snapdistance=10"));
+    expect_param(NULL, NULL, "snapdistance", 10);
+    CHECK(TwDraw());
+
+    /* Within 10 px of the left edge: snapped flush to it. */
+    drag_title(bar, -1, 0, 1);
+    CHECK(bar->m_PosX == 0);
+    /* Pulling off slowly: held at the edge until the free position passes 10. */
+    drag_title(bar, 1, 0, 2);
+    CHECK(bar->m_PosX == 0);
+    {
+        int x = bar->m_PosX + bar->m_Width / 2;
+        int y = bar->m_PosY + bar->m_Font->m_CharHeight / 2;
+        CHECK(TwMouseMotion(x, y));
+        CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+        for (int i = 1; i <= 10; ++i) {
+            TwMouseMotion(x + i, y);
+            CHECK(bar->m_PosX == 0);
+        }
+        TwMouseMotion(x + 11, y);
+        CHECK(bar->m_PosX == 11);
+        TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT);
+    }
+
+    /* Right edge and bottom-right corner, approached from inside. */
+    CHECK(TwDefine("Snap position='100 100'"));
+    CHECK(TwDraw());
+    int w = bar->m_Width, h = bar->m_Height; /* the library may adjust the size */
+    drag_title(bar, 800 - w - 100 - 5, 0, 1);
+    CHECK(bar->m_PosX == 800 - w);
+    CHECK(TwDefine("Snap position='100 100'"));
+    CHECK(TwDraw());
+    drag_title(bar, 800 - w - 100 - 7, 600 - h - 100 - 4, 1);
+    CHECK(bar->m_PosX == 800 - w);
+    CHECK(bar->m_PosY == 600 - h);
+
+    /* From outside the window (contained=false is the default). */
+    CHECK(TwDefine("Snap position='20 100'"));
+    CHECK(TwDraw());
+    drag_title(bar, -26, 0, 1);
+    CHECK(bar->m_PosX == 0);
+
+    /* The U button sits right of F; clicking it toggles the flag, not a drag. */
+    CHECK(TwDefine("Snap position='100 100'"));
+    CHECK(TwDraw());
+    int ux = bar->m_PosX + 2 * bar->m_Font->m_CharHeight + bar->m_Font->m_CharHeight / 2;
+    int uy = bar->m_PosY + bar->m_Font->m_CharHeight / 2;
+    click(ux, uy);
+    CHECK(!bar->m_MouseDragTitle);
+    expect_param(handle, NULL, "snap", 0);
+    drag_title(bar, -1, 0, 95);
+    CHECK(bar->m_PosX == 5);
+    click(bar->m_PosX + 2 * bar->m_Font->m_CharHeight + bar->m_Font->m_CharHeight / 2, uy);
+    expect_param(handle, NULL, "snap", 1);
+    CHECK(TwDefine("Snap snap=false"));
+    expect_param(handle, NULL, "snap", 0);
+
+    CHECK(TwDeleteBar(handle));
+    CHECK(TwTerminate());
+    CHECK(TestGraph_LiveTextObjects() == 0);
+    ++checks;
+}
+
 static int compare_files(const char *expected_path, const char *actual_path)
 {
     /* Text mode tolerates native CRLF checkouts on Windows. */
@@ -331,6 +434,7 @@ int main(int argc, char **argv)
     for (int scale = 1; scale <= 2; ++scale)
         for (int font = 1; font <= 3; ++font)
             test_scene(output, font, scale);
+    test_snap();
     CHECK(fclose(output) == 0);
     if (record) {
         FILE *actual = fopen(actual_path, "rb");

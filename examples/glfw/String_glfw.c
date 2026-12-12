@@ -238,6 +238,10 @@ int main(void)
         atb_glfw_Attach(window, &hooks);
     }
 
+    // Dragged bars snap to the window's edges and corners within 20 px;
+    // the title's U button turns that off for one bar.
+    TwDefine(" GLOBAL snapdistance=20 ");
+
     // Create a tweak bar
     TwBar *bar = TwNewBar("Main");
     // valuesWidth/size widened relative to the original demo so the "Multiline" text

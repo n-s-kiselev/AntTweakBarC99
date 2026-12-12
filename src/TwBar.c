@@ -2860,6 +2860,7 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_HighlightDnScroll = false;
     Bar->m_HighlightMinimize = false;
     Bar->m_HighlightFont = false;
+    Bar->m_HighlightSnap = false;
     Bar->m_HighlightValWidth = false;
     Bar->m_HighlightLabelsHeader = false;
     Bar->m_HighlightValuesHeader = false;
@@ -2879,6 +2880,9 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_Movable = true;
     Bar->m_Iconifiable = true;
     Bar->m_Contained = g_TwMgr->m_Contained;
+    Bar->m_Snap = true;
+    Bar->m_DragFreeX = 0;
+    Bar->m_DragFreeY = 0;
 
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_LabelsTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
@@ -2979,7 +2983,8 @@ enum EBarAttribs
     BAR_ALWAYS_BOTTOM,
     BAR_COLOR_SCHEME,
     BAR_CONTAINED,
-    BAR_BUTTON_ALIGN
+    BAR_BUTTON_ALIGN,
+    BAR_SNAP
 };
 
 int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
@@ -3036,6 +3041,8 @@ int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
         return BAR_CONTAINED;
     else if( _stricmp(_Attrib, "buttonalign")==0 )
         return BAR_BUTTON_ALIGN;
+    else if( _stricmp(_Attrib, "snap")==0 )
+        return BAR_SNAP;
 
     return 0; // not found
 }
@@ -3421,6 +3428,26 @@ int CTwBar_SetAttrib(CTwBar *_Bar, int _AttribID, const char *_Value)
         }
     case BAR_COLOR_SCHEME:
         return CTwMgr_SetAttrib(g_TwMgr, MGR_COLOR_SCHEME, _Value);
+    case BAR_SNAP:
+        if( _Value && strlen(_Value)>0 )
+        {
+            if( _stricmp(_Value, "1")==0 || _stricmp(_Value, "true")==0 )
+                _Bar->m_Snap = true;
+            else if( _stricmp(_Value, "0")==0 || _stricmp(_Value, "false")==0 )
+                _Bar->m_Snap = false;
+            else
+            {
+                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+                return 0;
+            }
+            CTwBar_NotUpToDate(_Bar);
+            return 1;
+        }
+        else
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+            return 0;
+        }
     case BAR_CONTAINED:
         if( _Value && strlen(_Value)>0 )
         {
@@ -3568,6 +3595,9 @@ ERetType CTwBar_GetAttrib(const CTwBar *_Bar, int _AttribID, CDoubleArray *outDo
         return CTwMgr_GetAttrib(g_TwMgr, MGR_COLOR_SCHEME, outDoubles, outString);
     case BAR_CONTAINED:
         tw_da_append(outDoubles, _Bar->m_Contained);
+        return RET_DOUBLE;
+    case BAR_SNAP:
+        tw_da_append(outDoubles, _Bar->m_Snap);
         return RET_DOUBLE;
     case BAR_BUTTON_ALIGN:
         if( _Bar->m_ButtonAlign==BUTTON_ALIGN_LEFT )
@@ -4688,6 +4718,28 @@ int CTwBar_ComputeValuesWidth(CTwBar *_Bar, const CTexFont *_Font)
 
 //  ---------------------------------------------------------------------------
 
+// The title's U button (edge snapping on/off) exists only while snapping is
+// enabled globally, and only on bars the user can drag.
+static bool CTwBar_ShowsSnapButton(const CTwBar *_Bar)
+{
+    return g_TwMgr->m_SnapDistance>0 && _Bar->m_Movable && !_Bar->m_IsPopupList;
+}
+
+// Snaps one axis of a dragged bar: _Free is the bar's unsnapped coordinate,
+// _Size its extent along that axis, _Extent the window's. An edge within
+// _Dist pixels - inside or outside the window - wins; if both are, the nearer
+// one does, the low (left/top) edge on a tie.
+static int SnapToEdges(int _Free, int _Size, int _Extent, int _Dist)
+{
+    int dLow = abs(_Free);
+    int dHigh = abs(_Free+_Size-_Extent);
+    if( dLow<=_Dist && dLow<=dHigh )
+        return 0;
+    if( dHigh<=_Dist )
+        return _Extent-_Size;
+    return _Free;
+}
+
 static int ClampText(sds *_Text, const CTexFont *_Font, int _WidthMax)
 {
     int Len = (int)sdslen(*_Text);
@@ -4932,7 +4984,10 @@ void CTwBar_Update(CTwBar *_Bar)
         Title = sdscpy(Title, _Bar->m_Label);
     else
         Title = sdscpy(Title, _Bar->m_Name);
-    _Bar->m_TitleWidth = ClampText(&Title, _Bar->m_Font, (!_Bar->m_IsMinimized)?(_Bar->m_Width-5*_Bar->m_Font->m_CharHeight):(16*_Bar->m_Font->m_CharHeight));
+    // The title is centred, so each title button on the left (resize corner,
+    // F, U) needs a matching reserve on the right.
+    int titleReserve = CTwBar_ShowsSnapButton(_Bar) ? 7 : 5;
+    _Bar->m_TitleWidth = ClampText(&Title, _Bar->m_Font, (!_Bar->m_IsMinimized)?(_Bar->m_Width-titleReserve*_Bar->m_Font->m_CharHeight):(16*_Bar->m_Font->m_CharHeight));
     const char *TitleC = Title;
     Gr->BuildText(Gr, _Bar->m_TitleTextObj, &TitleC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
     sdsfree(Title);
@@ -5242,6 +5297,25 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/3, xm+wm/2+wm/6+1, _Bar->m_PosY+3+wm/3, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
             Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/3, xm+wm/2-wm/6, _Bar->m_PosY+4+wm-wm/3+(wm>11?1:0), _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
             Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/2+(wm>11?1:0), xm+wm/2+wm/6, _Bar->m_PosY+3+wm/2+(wm>11?1:0), _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
+        }
+
+        if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap (magnet) button
+        {
+            color32 colBg = _Bar->m_HighlightSnap ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000);
+            // Bright U: snapping on for this bar; faded U: off.
+            color32 colU = _Bar->m_Snap ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0x60000000);
+            xm = _Bar->m_PosX+2*_Bar->m_Font->m_CharHeight+2;
+            Gr->DrawRect(Gr, xm+1, _Bar->m_PosY+4, xm+wm-1, _Bar->m_PosY+3+wm, colBg, colBg, colBg, colBg);
+            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
+            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
+            int ul = xm+wm/2-wm/6, ur = xm+wm/2+wm/6, ut = _Bar->m_PosY+3+wm/3, ub = _Bar->m_PosY+4+wm-wm/3+(wm>11?1:0);
+            Gr->DrawLine(Gr, ul, ut, ul, ub, colU, colU, false);
+            Gr->DrawLine(Gr, ur, ut, ur, ub, colU, colU, false);
+            Gr->DrawLine(Gr, ul, ub, ur+1, ub, colU, colU, false);
         }
     }
 }
@@ -5931,6 +6005,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             _Bar->m_HighlightDnScroll = false;
             _Bar->m_HighlightMinimize = false;
             _Bar->m_HighlightFont = false;
+            _Bar->m_HighlightSnap = false;
             _Bar->m_HighlightValWidth = false;
             _Bar->m_HighlightLabelsHeader = false;
             _Bar->m_HighlightValuesHeader = false;
@@ -6076,6 +6151,11 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 _Bar->m_HighlightFont = true;
                 ANT_SET_CURSOR(Arrow);
             }
+            else if( InBar && CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+3*_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+            {
+                _Bar->m_HighlightSnap = true;
+                ANT_SET_CURSOR(Arrow);
+            }
             else if( InBar && _Bar->m_Iconifiable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
             {
                 _Bar->m_HighlightMinimize = true;
@@ -6108,8 +6188,11 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             else if( _Bar->m_MouseDragTitle )
             {
                 int y = _Bar->m_PosY;
-                _Bar->m_PosX += _X-_Bar->m_MouseOriginX;
-                _Bar->m_PosY += _Y-_Bar->m_MouseOriginY;
+                // The mouse moves the unsnapped position; the visible one is
+                // derived from it below, so a snapped bar comes off the edge
+                // once the pointer has travelled past the snap distance.
+                int fx = _Bar->m_DragFreeX + _X-_Bar->m_MouseOriginX;
+                int fy = _Bar->m_DragFreeY + _Y-_Bar->m_MouseOriginY;
                 _Bar->m_MouseOriginX = _X;
                 _Bar->m_MouseOriginY = _Y;
                 int vpx, vpy, vpw, vph;
@@ -6119,25 +6202,37 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 vph = g_TwMgr->m_WndHeight;
                 if( _Bar->m_Contained )
                 {
-                    if( _Bar->m_PosX+_Bar->m_Width>vpx+vpw )
-                        _Bar->m_PosX = vpx+vpw-_Bar->m_Width;
-                    if( _Bar->m_PosX<vpx )
-                        _Bar->m_PosX = vpx;
-                    if( _Bar->m_PosY+_Bar->m_Height>vpy+vph )
-                        _Bar->m_PosY = vpy+vph-_Bar->m_Height;
-                    if( _Bar->m_PosY<vpy )
-                        _Bar->m_PosY = vpy;
+                    if( fx+_Bar->m_Width>vpx+vpw )
+                        fx = vpx+vpw-_Bar->m_Width;
+                    if( fx<vpx )
+                        fx = vpx;
+                    if( fy+_Bar->m_Height>vpy+vph )
+                        fy = vpy+vph-_Bar->m_Height;
+                    if( fy<vpy )
+                        fy = vpy;
                 } 
                 else 
                 {
-                    if( _Bar->m_PosX+ContainedMargin>vpx+vpw )
-                        _Bar->m_PosX = vpx+vpw-ContainedMargin;
-                    if( _Bar->m_PosX+_Bar->m_Width<vpx+ContainedMargin )
-                        _Bar->m_PosX = vpx+ContainedMargin-_Bar->m_Width;
-                    if( _Bar->m_PosY+ContainedMargin>vpy+vph )
-                        _Bar->m_PosY = vpy+vph-ContainedMargin;
-                    if( _Bar->m_PosY+_Bar->m_Height<vpy+ContainedMargin )
-                        _Bar->m_PosY = vpy+ContainedMargin-_Bar->m_Height;
+                    if( fx+ContainedMargin>vpx+vpw )
+                        fx = vpx+vpw-ContainedMargin;
+                    if( fx+_Bar->m_Width<vpx+ContainedMargin )
+                        fx = vpx+ContainedMargin-_Bar->m_Width;
+                    if( fy+ContainedMargin>vpy+vph )
+                        fy = vpy+vph-ContainedMargin;
+                    if( fy+_Bar->m_Height<vpy+ContainedMargin )
+                        fy = vpy+ContainedMargin-_Bar->m_Height;
+                }
+                _Bar->m_DragFreeX = fx;
+                _Bar->m_DragFreeY = fy;
+                if( g_TwMgr->m_SnapDistance>0 && _Bar->m_Snap )
+                {
+                    _Bar->m_PosX = vpx + SnapToEdges(fx-vpx, _Bar->m_Width, vpw, g_TwMgr->m_SnapDistance);
+                    _Bar->m_PosY = vpy + SnapToEdges(fy-vpy, _Bar->m_Height, vph, g_TwMgr->m_SnapDistance);
+                }
+                else
+                {
+                    _Bar->m_PosX = fx;
+                    _Bar->m_PosY = fy;
                 }
                 _Bar->m_ScrollY0 += _Bar->m_PosY-y;
                 _Bar->m_ScrollY1 += _Bar->m_PosY-y;
@@ -6743,13 +6838,15 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
             }
         }
         else if( _Pressed && !_Bar->m_MouseDrag && _Bar->m_Movable && !_Bar->m_IsPopupList 
-                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
+                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+(CTwBar_ShowsSnapButton(_Bar)?3:2)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
                       || (_Button==TW_MOUSE_MIDDLE && _X>=_Bar->m_PosX && _X<_Bar->m_PosX+_Bar->m_Width && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Height) ) )
         {
             _Bar->m_MouseDrag = true;
             _Bar->m_MouseDragTitle = true;
             _Bar->m_MouseOriginX = _X;
             _Bar->m_MouseOriginY = _Y;
+            _Bar->m_DragFreeX = _Bar->m_PosX;
+            _Bar->m_DragFreeY = _Bar->m_PosY;
             _Bar->m_HighlightTitle = true;
             ANT_SET_CURSOR(Move);
         }
@@ -6918,6 +7015,12 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
             _Bar->m_ValuesWidth = w;
             if( _Bar->m_ValuesWidth>_Bar->m_VarX2 - _Bar->m_VarX0 )
                 _Bar->m_ValuesWidth = max(_Bar->m_VarX2 - _Bar->m_VarX0 - _Bar->m_Font->m_CharHeight, 0);
+            CTwBar_NotUpToDate(_Bar);
+            ANT_SET_CURSOR(Arrow);
+        }
+        else if( _Pressed && _Button==TW_MOUSE_LEFT && CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+3*_Bar->m_Font->m_CharHeight && _Y>_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+        {
+            _Bar->m_Snap = !_Bar->m_Snap;
             CTwBar_NotUpToDate(_Bar);
             ANT_SET_CURSOR(Arrow);
         }

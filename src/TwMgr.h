@@ -261,6 +261,7 @@ typedef struct CTwMgr
     bool                m_Contained;
     EButtonAlign        m_ButtonAlign;
     bool                m_OverlapContent;
+    int                 m_SnapDistance; // 0: no edge snapping while dragging bars
     bool                m_Terminating;
 
     sds                 m_Help;
@@ -491,7 +492,8 @@ enum EMgrAttribs
     MGR_COLOR_SCHEME,
     MGR_CONTAINED,
     MGR_BUTTON_ALIGN,
-    MGR_OVERLAP
+    MGR_OVERLAP,
+    MGR_SNAP_DISTANCE
 };
 
 

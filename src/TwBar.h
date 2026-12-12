@@ -468,6 +468,8 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_Movable;
     bool                    m_Iconifiable;
     bool                    m_Contained;
+    bool                    m_Snap;             // edge snapping while dragged (toggled by the title's U button)
+    int                     m_DragFreeX, m_DragFreeY; // drag position before snapping, so a snapped bar can be pulled off an edge
     TwStyle                 m_Style;
     TwBarLayout             m_Layout;
 
@@ -562,6 +564,7 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_HighlightUpScroll;
     bool                    m_HighlightDnScroll;
     bool                    m_HighlightMinimize;
+    bool                    m_HighlightSnap;
     bool                    m_HighlightFont;
     bool                    m_HighlightValWidth;
     bool                    m_HighlightLabelsHeader;

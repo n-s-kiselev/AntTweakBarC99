@@ -2211,6 +2211,7 @@ CTwMgr *CTwMgr_Create(ETwGraphAPI _GraphAPI, void *_Device, int _WndID)
     Mgr->m_Contained = false;
     Mgr->m_ButtonAlign = BUTTON_ALIGN_RIGHT;
     Mgr->m_OverlapContent = false;
+    Mgr->m_SnapDistance = 0;
     Mgr->m_Terminating = false;
     Mgr->m_NbCustoms = 0;
 
@@ -2370,6 +2371,8 @@ int CTwMgr_HasAttrib(const CTwMgr *_Mgr, const char *_Attrib, bool *_HasValue)
         return MGR_BUTTON_ALIGN;
     else if( _stricmp(_Attrib, "overlap")==0 )
         return MGR_OVERLAP;
+    else if( _stricmp(_Attrib, "snapdistance")==0 )
+        return MGR_SNAP_DISTANCE;
 
     *_HasValue = false;
     return 0; // not found
@@ -2648,6 +2651,30 @@ int CTwMgr_SetAttrib(CTwMgr *_Mgr, int _AttribID, const char *_Value)
             CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
             return 0;
         }
+    case MGR_SNAP_DISTANCE:
+        if( _Value && strlen(_Value)>0 )
+        {
+            int d;
+            if( sscanf(_Value, "%d", &d)==1 && d>=0 )
+            {
+                _Mgr->m_SnapDistance = d;
+                // The U title button and the title's width follow this value.
+                for( size_t barIdx=0; barIdx<_Mgr->m_Bars.count; ++barIdx )
+                    if( _Mgr->m_Bars.items[barIdx]!=NULL )
+                        CTwBar_NotUpToDate(_Mgr->m_Bars.items[barIdx]);
+                return 1;
+            }
+            else
+            {
+                CTwMgr_SetLastError(_Mgr, g_ErrBadValue);
+                return 0;
+            }
+        }
+        else
+        {
+            CTwMgr_SetLastError(_Mgr, g_ErrNoValue);
+            return 0;
+        }
     default:
         CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownAttrib);
         return 0;
@@ -2726,6 +2753,9 @@ ERetType CTwMgr_GetAttrib(const CTwMgr *_Mgr, int _AttribID, CDoubleArray *outDo
         return RET_STRING;
     case MGR_OVERLAP:
         tw_da_append(outDoubles, _Mgr->m_OverlapContent);
+        return RET_DOUBLE;
+    case MGR_SNAP_DISTANCE:
+        tw_da_append(outDoubles, _Mgr->m_SnapDistance);
         return RET_DOUBLE;
     default:
         CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownAttrib);
