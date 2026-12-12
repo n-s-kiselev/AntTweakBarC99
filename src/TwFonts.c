@@ -23,6 +23,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include <math.h>
+#include <stdbool.h>
 
 // TwMgrGetGraphAPI/TwSetLastError: internal C-linkage bridges into the
 // manager (declared in TwMgr.h). Forward-declared here rather than pulling
@@ -119,6 +121,108 @@ static int TwRound(float _v)
     return (int)(_v + (_v >= 0.0f ? 0.5f : -0.5f));
 }
 
+// Bytes 0x80..0x9F are C1 control codes in Unicode and have no glyph, but the
+// replaced bitmap fonts drew Windows-1252 there (e.g. 0x97 em dash). These are
+// their code points; 0 marks the five bytes cp1252 leaves undefined.
+static const int g_Cp1252High[32] =
+{
+    0x20AC, 0,      0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+    0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0,      0x017D, 0,
+    0,      0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+    0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0,      0x017E, 0x0178
+};
+
+// Byte whose cell (the face's missing-glyph box) the control bytes 0..31
+// reuse: 0x81 is undefined in cp1252, so it keeps that box.
+#define TW_UNDEFINED_CHAR 0x81
+
+// Unicode code point rasterized into the atlas cell of byte _Ch.
+static int TwCodepointForByte(int _Ch)
+{
+    if( _Ch>=0x80 && _Ch<0xA0 && g_Cp1252High[_Ch-0x80]!=0 )
+        return g_Cp1252High[_Ch-0x80];
+    return _Ch;
+}
+
+static bool TwIsIndicatorByte(int _Ch)
+{
+    return _Ch==TW_CHAR_CHECKED || _Ch==TW_CHAR_UNCHECKED;
+}
+
+static float TwClamp01(float _v)
+{
+    return _v<0.0f ? 0.0f : (_v>1.0f ? 1.0f : _v);
+}
+
+// Distance from (_Px,_Py) to the segment (_Ax,_Ay)-(_Bx,_By).
+static float TwSegmentDistance(float _Px, float _Py, float _Ax, float _Ay, float _Bx, float _By)
+{
+    float dx = _Bx-_Ax, dy = _By-_Ay;
+    float t = ((_Px-_Ax)*dx + (_Py-_Ay)*dy) / (dx*dx + dy*dy);
+    t = TwClamp01(t);
+    dx = _Px - (_Ax + t*dx);
+    dy = _Py - (_Ay + t*dy);
+    return sqrtf(dx*dx + dy*dy);
+}
+
+// Signed distance from (_Px,_Py) to a rounded square centred on (_Cx,_Cy)
+// with half-side _Half and corner radius _Radius (negative inside).
+static float TwRoundedSquareDistance(float _Px, float _Py, float _Cx, float _Cy, float _Half, float _Radius)
+{
+    float qx = fabsf(_Px-_Cx) - (_Half-_Radius);
+    float qy = fabsf(_Py-_Cy) - (_Half-_Radius);
+    float ox = qx>0.0f ? qx : 0.0f, oy = qy>0.0f ? qy : 0.0f;
+    float inside = qx>qy ? qx : qy;
+    return sqrtf(ox*ox + oy*oy) + (inside<0.0f ? inside : 0.0f) - _Radius;
+}
+
+// Side, in pixels, of the indicator box for a face whose capital letters are
+// _CapHeight pixels tall: a little taller than a capital, as UI checkboxes are.
+static int TwIndicatorSide(int _CapHeight)
+{
+    int side = _CapHeight + 2;
+    return side<5 ? 5 : side;
+}
+
+// Draws the bool indicator into the atlas cell at (_CellX,_CellY), _CellW
+// wide: a rounded square resting on the baseline, with a check mark inside
+// when _Checked. Strokes are antialiased by coverage of distance fields.
+static void TwDrawIndicator(unsigned char *_Tex, int _TexW, int _CellX, int _CellY, int _CellW, int _CellH,
+                            int _Baseline, int _Side, bool _Checked)
+{
+    float side = (float)_Side;
+    float stroke = side/9.0f < 1.0f ? 1.0f : side/9.0f;
+    float half = 0.5f*(side - stroke);  // the outline's centre line lies inside the cell
+    float cx = (float)_CellX + 0.5f*(float)_CellW;
+    float cy = (float)(_CellY + _Baseline) - 0.5f*side;
+    float radius = 0.22f*side;
+    // Check mark corners, as fractions of the box from its top-left corner.
+    float x0 = cx - 0.5f*side, y0 = cy - 0.5f*side;
+    float ax = x0 + 0.26f*side, ay = y0 + 0.52f*side;
+    float bx = x0 + 0.43f*side, by = y0 + 0.69f*side;
+    float kx = x0 + 0.75f*side, ky = y0 + 0.33f*side;
+    int x, y;
+
+    for( y=_CellY; y<_CellY+_CellH; ++y )
+        for( x=_CellX; x<_CellX+_CellW; ++x )
+        {
+            float px = (float)x + 0.5f, py = (float)y + 0.5f;
+            float d = fabsf(TwRoundedSquareDistance(px, py, cx, cy, half, radius));
+            float a = TwClamp01(0.5f*stroke + 0.5f - d);
+            if( _Checked )
+            {
+                float dc = TwSegmentDistance(px, py, ax, ay, bx, by);
+                float d2 = TwSegmentDistance(px, py, bx, by, kx, ky);
+                if( d2<dc )
+                    dc = d2;
+                float c = TwClamp01(0.5f*stroke + 0.5f - dc);
+                if( c>a )
+                    a = c;
+            }
+            _Tex[x + y*_TexW] = (unsigned char)(a*255.0f + 0.5f);
+        }
+}
+
 // Rasterizes the embedded face at _CellHeight (the ascent-to-descent span in
 // pixels) into one CTexFont. When _Monospace is non-zero every cell uses the
 // widest advance, giving the fixed style.
@@ -132,6 +236,7 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     int cellW[TW_NUM_CHARS], cellX[TW_NUM_CHARS], cellY[TW_NUM_CHARS];
     int i, row, col, x, y, maxAdvance, usedWidth, rows, atlasW, atlasH;
     int x0, y0, x1, y1, gw, gh, gx, gy;
+    int indicatorSide;
     unsigned char *glyph;
     float du = 0.0f, dv = 0.0f;
 
@@ -146,15 +251,22 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     scale = stbtt_ScaleForPixelHeight(&info, (float)_CellHeight);
     stbtt_GetFontVMetrics(&info, &ascent, &descent, &lineGap);
     baseline = TwRound((float)ascent * scale);
+    {
+        int hx0, hy0, hx1, hy1;
+        stbtt_GetCodepointBox(&info, 'H', &hx0, &hy0, &hx1, &hy1);
+        indicatorSide = TwIndicatorSide(TwRound((float)hy1 * scale));
+    }
 
     // Integer advance per glyph; the cell is exactly that wide.
     maxAdvance = 1;
     for( i=0; i<TW_NUM_CHARS; ++i )
     {
         int advance, lsb;
-        int glyphIndex = stbtt_FindGlyphIndex(&info, TW_FIRST_CHAR + i);
+        int glyphIndex = stbtt_FindGlyphIndex(&info, TwCodepointForByte(TW_FIRST_CHAR + i));
         stbtt_GetGlyphHMetrics(&info, glyphIndex, &advance, &lsb);
         cellW[i] = TwRound((float)advance * scale);
+        if( TwIsIndicatorByte(TW_FIRST_CHAR + i) )  // drawn box plus side bearings
+            cellW[i] = indicatorSide + 2*(indicatorSide/5 > 1 ? indicatorSide/5 : 1);
         if( cellW[i]<1 )
             cellW[i] = 1;
         if( cellW[i]>maxAdvance )
@@ -218,12 +330,15 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     for( i=0; i<TW_NUM_CHARS; ++i )
     {
         int ch = TW_FIRST_CHAR + i;
-        int glyphIndex = stbtt_FindGlyphIndex(&info, ch);
+        int glyphIndex = stbtt_FindGlyphIndex(&info, TwCodepointForByte(ch));
 
         stbtt_GetGlyphBitmapBox(&info, glyphIndex, scale, scale, &x0, &y0, &x1, &y1);
         gw = x1 - x0;
         gh = y1 - y0;
-        if( gw>0 && gh>0 )
+        if( TwIsIndicatorByte(ch) )
+            TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
+                            baseline, indicatorSide, ch==TW_CHAR_CHECKED);
+        else if( gw>0 && gh>0 )
         {
             glyph = (unsigned char *)malloc((size_t)gw*gh);
             if( glyph )
@@ -257,9 +372,9 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         font->m_CharWidth[ch] = cellW[i];
     }
 
-    // Control bytes 0..31 use the placeholder glyph at half width, as before.
+    // Control bytes 0..31 use the missing-glyph box at half width.
     {
-        const unsigned char undef = 127;
+        const unsigned char undef = TW_UNDEFINED_CHAR;
         for( i=0; i<32; ++i )
         {
             font->m_CharU0[i] = font->m_CharU0[undef];

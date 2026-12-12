@@ -4938,9 +4938,9 @@ void ANT_CALL CStruct_DefaultSummary(char *_SummaryString, size_t _SummaryMaxLen
                     if( atom->m_Type==TW_TYPE_BOOLCPP || atom->m_Type==TW_TYPE_BOOL8 || atom->m_Type==TW_TYPE_BOOL16 || atom->m_Type==TW_TYPE_BOOL32 )
                     {
                         if (strcmp(valString, "0")==0)
-                            valString = sdscpy(valString, "-");
+                            valString = sdscpy(valString, TW_STR_UNCHECKED);
                         else if (strcmp(valString, "1")==0)
-                            valString = sdscpy(valString, "\x7f"); // check sign
+                            valString = sdscpy(valString, TW_STR_CHECKED);
                     }
                     strncat(_SummaryString, valString, _SummaryMaxLength-l-1);
                     sdsfree(valString);

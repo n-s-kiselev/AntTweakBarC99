@@ -4538,9 +4538,9 @@ void CTwBar_ListValues(CTwBar *_Bar, CSdsArray *_Values, CColor32Array *_Colors,
                 if( Atom->m_Type==TW_TYPE_BOOLCPP || Atom->m_Type==TW_TYPE_BOOL8 || Atom->m_Type==TW_TYPE_BOOL16 || Atom->m_Type==TW_TYPE_BOOL32 )
                 {
                     if (strcmp(ValStr, "1")==0)
-                        ValStr = sdscpy(ValStr, "\x7f"); // check sign
+                        ValStr = sdscpy(ValStr, TW_STR_CHECKED);
                     else if (strcmp(ValStr, "0")==0)
-                        ValStr = sdscpy(ValStr, " -"); //"\x97"; // uncheck sign
+                        ValStr = sdscpy(ValStr, TW_STR_UNCHECKED);
                 }
                 if( Atom->m_Type==TW_TYPE_CDSTRING && Atom->m_SetCallback==NULL && g_TwMgr->m_CopyCDStringToClient==NULL )
                     IsROText = true;
