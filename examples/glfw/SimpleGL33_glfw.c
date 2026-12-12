@@ -10,6 +10,21 @@
 #include <stdbool.h>
 #include <math.h>
 
+// "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
+// the distance in pixels within which a dragged bar snaps to the window's
+// edges and corners (0 turns snapping off).
+static void TW_CALL SetSnapDistanceCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    TwSetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
+{
+    (void)clientData;
+    TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
 
 
 // Runs on every framebuffer resize, before TwWindowSize(). Size is in pixels.
@@ -214,6 +229,10 @@ int main(void)
 
     // Create a tweak bar
     bar = TwNewBar("TweakBar");
+    // Dragged bars snap to the window edges within this many pixels.
+    TwDefine(" GLOBAL snapdistance=20 ");
+    TwAddVarCB(bar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
+               " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     TwDefine(" GLOBAL help='This example shows how to integrate AntTweakBar with GLFW and OpenGL.' "); // Message added to the help bar.
     {
         // TwBar's fixed 200x320 default doesn't grow with the now-larger

@@ -109,18 +109,24 @@ raylib owns the event loop and exposes input only as per-frame state, so
 To rebuild from scratch you have to clean the folder from artifacts:
 
 ```
-./nob -clean     # remove all generated build output
+./nob -clean     # remove this platform's build output (build/<os>/)
 ```
 
-`./nob` produces everything under `build/` - the repository root stays source-only:
+`./nob` produces everything under `build/<os>/`, where `<os>` is `linux`, `macos` or
+`windows` - the repository root stays source-only. Each platform has its own root, so a
+checkout shared between machines (for example through a synced folder) can be built on
+Linux, macOS and Windows in turn without one overwriting another's outputs, and
+`./nob -clean` only removes the current platform's root. Intermediate objects and the
+vendored backend libraries are kept in `build/<os>/obj/`, so a repeated `./nob` only
+recompiles what changed. The outputs (macOS paths shown):
 
-- `build/lib/libAntTweakBarC99.a` — static library, on every platform. This is
+- `build/macos/lib/libAntTweakBarC99.a` — static library, on every platform. This is
   the simplest option (no extra runtime files to ship) and is what the
   examples link against by default. Its copy of GLAD is private (the symbols
   are local to the archive), so linking it alongside another library that
   embeds its own GLAD — raylib, for instance — does not collide.
-- `build/lib/libAntTweakBarC99.so` (Linux) / `build/lib/libAntTweakBarC99.dylib`
-  (macOS) / `build/lib/libAntTweakBarC99.dll` (Windows/MinGW) — dynamic library,
+- `build/linux/lib/libAntTweakBarC99.so` / `build/macos/lib/libAntTweakBarC99.dylib` /
+  `build/windows/lib/libAntTweakBarC99.dll` (MinGW) — dynamic library,
   self-contained on every platform: the library loads its own private copy
   of GLAD's OpenGL function pointers itself (`gladLoadGL()`, called from
   `TwInit()`) rather than depending on the consuming application having
@@ -128,11 +134,11 @@ To rebuild from scratch you have to clean the folder from artifacts:
   application-supplied `TwSetClipboardCallback()` (see above) rather than
   linking a toolkit directly - so no companion DLL, and no extra `.dll.a`
   import library, is needed on Windows either. If you don't need a shared
-  library at all, link `build/lib/libAntTweakBarC99.a` instead.
-- `build/include/AntTweakBar.h` — a copy of [`include/AntTweakBar.h`](include/AntTweakBar.h)
-  (the real, git-tracked source, unchanged) placed next to the libraries above, so `build/`
+  library at all, link `build/<os>/lib/libAntTweakBarC99.a` instead.
+- `build/macos/include/AntTweakBar.h` — a copy of [`include/AntTweakBar.h`](include/AntTweakBar.h)
+  (the real, git-tracked source, unchanged) placed next to the libraries above, so `build/<os>/`
   is a self-contained `lib`+`include` pair for anything linking against it.
-- `build/examples/static-glfw/`, `static-sdl/`, `static-sfml/`,
+- `build/macos/examples/static-glfw/`, `static-sdl/`, `static-sfml/`,
   `static-raylib/` (statically linked) and `shared-glfw/`, `shared-sdl/`,
   `shared-sfml/`, `shared-raylib/` (`-dynamic`) — one folder per backend and
   link mode, so switching between them never overwrites another
@@ -140,17 +146,17 @@ To rebuild from scratch you have to clean the folder from artifacts:
 
 ### Running dynamically linked examples
 
-Executables in the `build/examples/shared-*/` folders are not self-contained - unlike the static
-build, they need to find their shared library dependencies (in `build/lib/`) at runtime. Rather
-than copying those library files next to every executable or permanently adding `build/lib/` to
-your system `PATH`, point the loader at `build/lib/` for just the current shell session or command
+Executables in the `build/<os>/examples/shared-*/` folders are not self-contained - unlike the static
+build, they need to find their shared library dependencies (in `build/<os>/lib/`) at runtime. Rather
+than copying those library files next to every executable or permanently adding `build/<os>/lib/` to
+your system `PATH`, point the loader at `build/<os>/lib/` for just the current shell session or command
 instead (the examples below use the GLFW3 `Triangle` executable; the same pattern applies to any
 example under any backend's `shared-*` folder):
 
 **Windows (Command Prompt)**
 
 ```bat
-cd build\examples\shared-glfw
+cd build\windows\examples\shared-glfw
 set PATH=..\..\lib;%PATH%
 Triangle_glfw.exe
 ```
@@ -158,7 +164,7 @@ Triangle_glfw.exe
 **Windows (PowerShell)**
 
 ```powershell
-cd build\examples\shared-glfw
+cd build\windows\examples\shared-glfw
 $env:PATH = "..\..\lib;$env:PATH"
 .\Triangle_glfw.exe
 ```
@@ -166,14 +172,14 @@ $env:PATH = "..\..\lib;$env:PATH"
 **Linux (bash)**
 
 ```sh
-cd build/examples/shared-glfw
+cd build/linux/examples/shared-glfw
 LD_LIBRARY_PATH=../../lib ./Triangle_glfw
 ```
 
 **macOS (bash)**
 
 ```sh
-cd build/examples/shared-glfw
+cd build/macos/examples/shared-glfw
 DYLD_LIBRARY_PATH=../../lib ./Triangle_glfw
 ```
 

@@ -41,6 +41,21 @@
 #include <stdbool.h>
 #include <ctype.h>
 
+// "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
+// the distance in pixels within which a dragged bar snaps to the window's
+// edges and corners (0 turns snapping off).
+static void TW_CALL SetSnapDistanceCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    TwSetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
+{
+    (void)clientData;
+    TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
 
 
 // Runs on every framebuffer resize, before TwWindowSize(). Size is in pixels.
@@ -238,12 +253,12 @@ int main(void)
         atb_glfw_Attach(window, &hooks);
     }
 
-    // Dragged bars snap to the window's edges and corners within 20 px;
-    // the title's U button turns that off for one bar.
-    TwDefine(" GLOBAL snapdistance=20 ");
-
     // Create a tweak bar
     TwBar *bar = TwNewBar("Main");
+    // Dragged bars snap to the window edges within this many pixels.
+    TwDefine(" GLOBAL snapdistance=20 ");
+    TwAddVarCB(bar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
+               " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     // valuesWidth/size widened relative to the original demo so the "Multiline" text
     // variable below has room to wrap legibly (the narrower column also truncated the
     // other, short string values with "...").

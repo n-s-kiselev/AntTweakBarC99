@@ -4725,6 +4725,20 @@ static bool CTwBar_ShowsSnapButton(const CTwBar *_Bar)
     return g_TwMgr->m_SnapDistance>0 && _Bar->m_Movable && !_Bar->m_IsPopupList;
 }
 
+// Width, in title-height cells, of the title's left button column: the resize
+// corner and F, plus U when shown. The draggable title starts after it, and
+// the centred title text reserves the same width on its right.
+static int CTwBar_TitleLeftCells(const CTwBar *_Bar)
+{
+    return CTwBar_ShowsSnapButton(_Bar) ? 3 : 2;
+}
+
+static bool CTwBar_InSnapButton(const CTwBar *_Bar, int _X, int _Y)
+{
+    int h = _Bar->m_Font->m_CharHeight;
+    return CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*h && _X<_Bar->m_PosX+3*h && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+h;
+}
+
 // Snaps one axis of a dragged bar: _Free is the bar's unsnapped coordinate,
 // _Size its extent along that axis, _Extent the window's. An edge within
 // _Dist pixels - inside or outside the window - wins; if both are, the nearer
@@ -4984,9 +4998,9 @@ void CTwBar_Update(CTwBar *_Bar)
         Title = sdscpy(Title, _Bar->m_Label);
     else
         Title = sdscpy(Title, _Bar->m_Name);
-    // The title is centred, so each title button on the left (resize corner,
-    // F, U) needs a matching reserve on the right.
-    int titleReserve = CTwBar_ShowsSnapButton(_Bar) ? 7 : 5;
+    // The title is centred, so the left button column is reserved on both
+    // sides, plus one cell for the right-hand buttons beyond that.
+    int titleReserve = 2*CTwBar_TitleLeftCells(_Bar)+1;
     _Bar->m_TitleWidth = ClampText(&Title, _Bar->m_Font, (!_Bar->m_IsMinimized)?(_Bar->m_Width-titleReserve*_Bar->m_Font->m_CharHeight):(16*_Bar->m_Font->m_CharHeight));
     const char *TitleC = Title;
     Gr->BuildText(Gr, _Bar->m_TitleTextObj, &TitleC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
@@ -6098,7 +6112,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                         ANT_SET_CURSOR(IBeam);
                 }
             }
-            else if( InBar && _Bar->m_Movable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+            else if( InBar && _Bar->m_Movable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+CTwBar_TitleLeftCells(_Bar)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
             {   // mouse over title
                 _Bar->m_HighlightTitle = true;
                 ANT_SET_CURSOR(Move);
@@ -6151,7 +6165,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 _Bar->m_HighlightFont = true;
                 ANT_SET_CURSOR(Arrow);
             }
-            else if( InBar && CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+3*_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+            else if( InBar && CTwBar_InSnapButton(_Bar, _X, _Y) )
             {
                 _Bar->m_HighlightSnap = true;
                 ANT_SET_CURSOR(Arrow);
@@ -6224,16 +6238,10 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 }
                 _Bar->m_DragFreeX = fx;
                 _Bar->m_DragFreeY = fy;
-                if( g_TwMgr->m_SnapDistance>0 && _Bar->m_Snap )
-                {
-                    _Bar->m_PosX = vpx + SnapToEdges(fx-vpx, _Bar->m_Width, vpw, g_TwMgr->m_SnapDistance);
-                    _Bar->m_PosY = vpy + SnapToEdges(fy-vpy, _Bar->m_Height, vph, g_TwMgr->m_SnapDistance);
-                }
-                else
-                {
-                    _Bar->m_PosX = fx;
-                    _Bar->m_PosY = fy;
-                }
+                // A distance of 0 leaves the free position unchanged.
+                int snapDist = _Bar->m_Snap ? g_TwMgr->m_SnapDistance : 0;
+                _Bar->m_PosX = vpx + SnapToEdges(fx-vpx, _Bar->m_Width, vpw, snapDist);
+                _Bar->m_PosY = vpy + SnapToEdges(fy-vpy, _Bar->m_Height, vph, snapDist);
                 _Bar->m_ScrollY0 += _Bar->m_PosY-y;
                 _Bar->m_ScrollY1 += _Bar->m_PosY-y;
                 CTwBar_MultilineOffsetScrollY(_Bar, _Bar->m_PosY-y);
@@ -6838,7 +6846,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
             }
         }
         else if( _Pressed && !_Bar->m_MouseDrag && _Bar->m_Movable && !_Bar->m_IsPopupList 
-                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+(CTwBar_ShowsSnapButton(_Bar)?3:2)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
+                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+CTwBar_TitleLeftCells(_Bar)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
                       || (_Button==TW_MOUSE_MIDDLE && _X>=_Bar->m_PosX && _X<_Bar->m_PosX+_Bar->m_Width && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Height) ) )
         {
             _Bar->m_MouseDrag = true;
@@ -7018,7 +7026,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
             CTwBar_NotUpToDate(_Bar);
             ANT_SET_CURSOR(Arrow);
         }
-        else if( _Pressed && _Button==TW_MOUSE_LEFT && CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+3*_Bar->m_Font->m_CharHeight && _Y>_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+        else if( _Pressed && _Button==TW_MOUSE_LEFT && CTwBar_InSnapButton(_Bar, _X, _Y) )
         {
             _Bar->m_Snap = !_Bar->m_Snap;
             CTwBar_NotUpToDate(_Bar);
@@ -7677,9 +7685,9 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
         const TwStyleGeometry *style = &_Bar->m_Style.geometry;
         const CPoint origin = _Bar->m_Roto.m_Origin;
 
-        DrawArc(origin.x, origin.y, style->roto_ring_inner_radius_px, 0, 360, _Bar->m_ColRoto);
+        DrawArc(origin.x, origin.y+1, style->roto_ring_inner_radius_px, 0, 360, _Bar->m_ColRoto);
         DrawArc(origin.x, origin.y, style->roto_ring_middle_radius_px, 0, 360, _Bar->m_ColRoto);
-        DrawArc(origin.x, origin.y, style->roto_ring_outer_radius_px, 0, 360, _Bar->m_ColRoto);
+        DrawArc(origin.x-1, origin.y, style->roto_ring_outer_radius_px, 0, 360, _Bar->m_ColRoto);
 
         if( _Bar->m_Roto.m_HasPrevious )
         {

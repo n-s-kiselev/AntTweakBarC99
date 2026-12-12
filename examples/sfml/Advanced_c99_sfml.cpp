@@ -39,6 +39,21 @@
 #include <optional>
 #include <string>
 
+// "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
+// the distance in pixels within which a dragged bar snaps to the window's
+// edges and corners (0 turns snapping off).
+static void TW_CALL SetSnapDistanceCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    TwSetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
+{
+    (void)clientData;
+    TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
 #if !defined(_WIN32) && !defined(_WIN64)
 #   define _snprintf snprintf
 #endif
@@ -871,6 +886,10 @@ int main()
     Scene_Init(&scene, true);
 
     TwBar *mainBar = TwNewBar("Main");
+    // Dragged bars snap to the window edges within this many pixels.
+    TwDefine(" GLOBAL snapdistance=20 ");
+    TwAddVarCB(mainBar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
+               " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     TwDefine(" Main label='Main TweakBar' refresh=0.5 position='16 16' alpha=0");
     {
         int mainBarSize[2] = { (int)(260 * g_ContentScaleX + 0.5f), (int)(320 * g_ContentScaleY + 0.5f) };

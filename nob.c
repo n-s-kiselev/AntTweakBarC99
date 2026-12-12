@@ -1,18 +1,34 @@
 #define NOB_IMPLEMENTATION
 #include "vendor/nob/nob.h"
 
+#if defined(_WIN32)
+#define PLATFORM_NAME "windows"
+#elif defined(__APPLE__)
+#define PLATFORM_NAME "macos"
+#else
+#define PLATFORM_NAME "linux"
+#endif
+
 #define SRC_FOLDER           "src/"
 #define INCLUDE_FOLDER       "include/"
-#define BUILD_FOLDER         "build/"
-#define BUILD_STATIC_FOLDER  "build/static/"
-#define BUILD_SHARED_FOLDER  "build/shared/"
+// The repository is opened from Linux, macOS and Windows through one synced
+// Dropbox folder, so each platform builds into its own root: a flat build/
+// let one OS overwrite another's same-named outputs, which Dropbox turned
+// into "conflicted copy" files, and let a foreign-format library look up to
+// date by mtime alone. -clean removes only the current platform's root.
+#define BUILD_ROOT           "build/"
+#define BUILD_FOLDER         BUILD_ROOT PLATFORM_NAME "/"
+// Every intermediate (objects, vendored-library archives) lives under
+// OBJ_FOLDER and is kept between runs, so a repeated ./nob is incremental.
+// The deliverables sit beside it in lib/, include/, examples/ and tests/.
+#define OBJ_FOLDER           BUILD_FOLDER "obj/"
+#define BUILD_STATIC_FOLDER  OBJ_FOLDER "static/"
+#define BUILD_SHARED_FOLDER  OBJ_FOLDER "shared/"
 // Single object holding glad.o + TwOpenGL.o + TwOpenGLCore.o with every GLAD
 // symbol made local - see prelink_renderers().
 #define RENDERERS_OBJ_NAME   "TwRenderers.o"
-#define TEST_BUILD_FOLDER    "build/tests/"
-// Every build artifact - including the final libraries and the copy of the
-// public header consuming code would build against - lives under
-// BUILD_FOLDER, keeping the repository root free of anything but source.
+#define TEST_OBJ_FOLDER      OBJ_FOLDER "tests/"
+#define TEST_BUILD_FOLDER    BUILD_FOLDER "tests/"
 #define LIB_FOLDER            BUILD_FOLDER "lib/"
 #define BUILD_INCLUDE_FOLDER  BUILD_FOLDER "include/"
 #define NOB_HEADER           "vendor/nob/nob.h"
@@ -66,7 +82,8 @@ static const char *backend_name(Backend backend)
 #define EXAMPLES_SDL_FOLDER    EXAMPLES_FOLDER "sdl/"
 #define EXAMPLES_SFML_FOLDER   EXAMPLES_FOLDER "sfml/"
 #define EXAMPLES_RAYLIB_FOLDER EXAMPLES_FOLDER "raylib/"
-#define EXAMPLES_BUILD_FOLDER "build/examples/"
+#define EXAMPLES_BUILD_FOLDER BUILD_FOLDER "examples/"
+#define EXAMPLES_OBJ_FOLDER   OBJ_FOLDER "examples/"
 // Split by link mode AND backend, not just a shared EXAMPLES_BUILD_FOLDER,
 // so switching between `-examples-glfw`/`-examples-sdl`/`-examples-sfml` and
 // plain/`-dynamic` always rebuilds and never overwrites another
@@ -112,7 +129,7 @@ static const char *backend_name(Backend backend)
 // and once more for the examples (see build_glad_for_examples()).
 #define GLAD_INCLUDE  "vendor/glad/include/"
 #define GLAD_SRC      "vendor/glad/src/glad.c"
-#define GLAD_OBJ      EXAMPLES_BUILD_FOLDER "glad.o"
+#define GLAD_OBJ      EXAMPLES_OBJ_FOLDER "glad.o"
 
 // GLFW3 is vendored (unity build, see vendor/glfw/glfw_unity.c, already
 // present in this repo and written in anticipation of this function - its
@@ -121,7 +138,7 @@ static const char *backend_name(Backend backend)
 // GLFW at all (TwEventGLFW.c only needs the private MiniGLFW.h constants).
 #define GLFW_INCLUDE  "vendor/glfw/include/"
 #define GLFW_SRC      "vendor/glfw/glfw_unity.c"
-#define GLFW_OBJ      EXAMPLES_BUILD_FOLDER "glfw.o"
+#define GLFW_OBJ      EXAMPLES_OBJ_FOLDER "glfw.o"
 
 // SDL3 is vendored the same way GLFW3 is (see vendor/sdl/, examples need no
 // system SDL3 install), but built differently: SDL3's private headers are
@@ -139,8 +156,8 @@ static const char *backend_name(Backend backend)
 #define SDL_CONFIG_INCLUDE "vendor/sdl/config/"
 #define SDL_SRC_ROOT       "vendor/sdl/src/"
 #define SDL_STUB_SRC       "vendor/sdl/sdl_stubs.c"
-#define SDL_OBJ_FOLDER     EXAMPLES_BUILD_FOLDER "sdl_obj/"
-#define SDL_LIB            EXAMPLES_BUILD_FOLDER "libsdl3_vendored.a"
+#define SDL_OBJ_FOLDER     EXAMPLES_OBJ_FOLDER "sdl/"
+#define SDL_LIB            EXAMPLES_OBJ_FOLDER "libsdl3_vendored.a"
 
 // SFML3 is vendored too (vendor/sfml/, System+Window modules only - no
 // Graphics/Audio/Network, see docs/plans/sfml3-backend.md), and - unlike
@@ -158,7 +175,7 @@ static const char *backend_name(Backend backend)
 #else
 #define SFML_SRC "vendor/sfml/sfml_unity.mm"
 #endif
-#define SFML_OBJ      EXAMPLES_BUILD_FOLDER "sfml.o"
+#define SFML_OBJ      EXAMPLES_OBJ_FOLDER "sfml.o"
 
 // raylib is vendored as upstream's src/ tree (vendor/raylib/src/, plus its
 // LICENSE and README), so examples need no system raylib install. Built the
@@ -171,8 +188,8 @@ static const char *backend_name(Backend backend)
 // raylib example must NOT also link vendor/glfw's GLFW_OBJ, nor the examples'
 // own GLAD_OBJ - raylib's rcore.o already provides both.
 #define RAYLIB_SRC_FOLDER "vendor/raylib/src/"
-#define RAYLIB_OBJ_FOLDER EXAMPLES_BUILD_FOLDER "raylib_obj/"
-#define RAYLIB_LIB        EXAMPLES_BUILD_FOLDER "libraylib_vendored.a"
+#define RAYLIB_OBJ_FOLDER EXAMPLES_OBJ_FOLDER "raylib/"
+#define RAYLIB_LIB        EXAMPLES_OBJ_FOLDER "libraylib_vendored.a"
 
 static const char *raylib_sources[] = {
     RAYLIB_SRC_FOLDER "rcore.c",
@@ -450,35 +467,21 @@ static bool delete_if_exists(const char *path)
     return true;
 }
 
-// Deletes every path in objects - used once a set of intermediate .o files
-// has been folded into a final archive/shared library/executable and is no
-// longer needed, so they don't linger on disk as stale build output.
-static bool delete_objects(Nob_File_Paths *objects)
+static bool delete_walk_entry(Nob_Walk_Entry entry)
 {
-    bool ok = true;
-    for (size_t i = 0; i < objects->count; ++i) {
-        ok = delete_if_exists(objects->items[i]) && ok;
-    }
-    return ok;
+    return nob_delete_file(entry.path);
 }
 
-// Deletes every regular file directly inside folder (not recursive), so a
-// stale build output left over from a since-renamed/removed source doesn't
-// block clean() from removing the folder itself.
-static bool clear_directory(const char *folder)
+// Deletes path and, if it is a directory, everything below it (a post-order
+// walk visits the contents before their directory). Symlinks are removed,
+// never followed (nob_get_file_type() uses lstat()), and a missing path is a
+// silent no-op. Anything unexpected inside - a stray .DS_Store, an object
+// left over from a since-renamed source - goes with it, so it cannot block
+// removing the directory itself.
+static bool remove_tree(const char *path)
 {
-    if (!nob_file_exists(folder)) return true;
-
-    Nob_File_Paths children = {0};
-    if (!nob_read_entire_dir(folder, &children)) return false;
-
-    bool ok = true;
-    for (size_t i = 0; i < children.count; ++i) {
-        const char *name = children.items[i];
-        if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0) continue;
-        ok = delete_if_exists(nob_temp_sprintf("%s%s", folder, name)) && ok;
-    }
-    return ok;
+    if (!path_exists_or_dangling_symlink(path)) return true;
+    return nob_walk_dir(path, delete_walk_entry, .post_order = true);
 }
 
 static bool build_needed(const char *output, const char **inputs, size_t inputs_count)
@@ -502,6 +505,25 @@ static bool collect_regular_file(Nob_Walk_Entry entry)
 static bool collect_tree_files(Nob_File_Paths *paths, const char *root)
 {
     return nob_walk_dir(root, collect_regular_file, .data = paths);
+}
+
+static bool collect_header_file(Nob_Walk_Entry entry)
+{
+    Nob_File_Paths *paths = (Nob_File_Paths *)entry.data;
+
+    if (entry.type == NOB_FILE_REGULAR && nob_sv_ends_with_cstr(nob_sv_from_cstr(entry.path), ".h")) {
+        nob_da_append(paths, nob_temp_strdup(entry.path));
+    }
+
+    return true;
+}
+
+// Headers only: each object already depends on its own source, and listing
+// every file of a tree would make one edited .c (or a Finder-written
+// .DS_Store) recompile every object now that objects are kept between runs.
+static bool collect_tree_headers(Nob_File_Paths *paths, const char *root)
+{
+    return nob_walk_dir(root, collect_header_file, .data = paths);
 }
 
 static void add_common_build_deps(Nob_File_Paths *paths, const char *nob_exe)
@@ -546,7 +568,9 @@ static bool generate_font_blob(void)
 
 static bool make_dirs(void)
 {
-    return nob_mkdir_if_not_exists(BUILD_FOLDER)
+    return nob_mkdir_if_not_exists(BUILD_ROOT)
+        && nob_mkdir_if_not_exists(BUILD_FOLDER)
+        && nob_mkdir_if_not_exists(OBJ_FOLDER)
         && nob_mkdir_if_not_exists(BUILD_STATIC_FOLDER)
         && nob_mkdir_if_not_exists(BUILD_SHARED_FOLDER)
         && nob_mkdir_if_not_exists(LIB_FOLDER)
@@ -773,6 +797,9 @@ static bool build_static_archive(Nob_File_Paths *objects, const char *nob_exe)
         return true;
     }
 
+    // ar only adds or replaces members, so start from an empty archive: a
+    // member from a since-removed source would otherwise stay in it.
+    if (!delete_if_exists(LIB_STATIC)) return false;
     Nob_Cmd cmd = {0};
     nob_cmd_append(&cmd, "ar", "rcs", LIB_STATIC);
     for (size_t i = 0; i < objects->count; ++i) nob_cmd_append(&cmd, objects->items[i]);
@@ -847,69 +874,51 @@ static bool build_all(const char *nob_exe)
     collect_sources(&sources);
 
     Nob_File_Paths common_deps = {0};
-    if (!collect_tree_files(&common_deps, SRC_FOLDER)) return false;
-    if (!collect_tree_files(&common_deps, INCLUDE_FOLDER)) return false;
-    if (!collect_tree_files(&common_deps, GLAD_INCLUDE)) return false;
-    if (!collect_tree_files(&common_deps, SDS_INCLUDE)) return false;
-    if (!collect_tree_files(&common_deps, STB_INCLUDE)) return false;
+    if (!collect_tree_headers(&common_deps, SRC_FOLDER)) return false;
+    if (!collect_tree_headers(&common_deps, INCLUDE_FOLDER)) return false;
+    if (!collect_tree_headers(&common_deps, GLAD_INCLUDE)) return false;
+    if (!collect_tree_headers(&common_deps, SDS_INCLUDE)) return false;
+    if (!collect_tree_headers(&common_deps, STB_INCLUDE)) return false;
     add_common_build_deps(&common_deps, nob_exe);
 
     // *_objects are what gets archived/linked; the renderer sources are held
     // back in *_renderers and enter as the single prelinked TwRenderers.o
     // below, so the raw glad.o/TwOpenGL.o/TwOpenGLCore.o never reach the
-    // archive with their GLAD symbols still global. *_scratch is everything
-    // produced, for the cleanup at the end.
-    Nob_File_Paths static_objects = {0}, static_renderers = {0}, static_scratch = {0};
-    Nob_File_Paths shared_objects = {0}, shared_renderers = {0}, shared_scratch = {0};
+    // archive with their GLAD symbols still global.
+    Nob_File_Paths static_objects = {0}, static_renderers = {0};
+    Nob_File_Paths shared_objects = {0}, shared_renderers = {0};
 
     for (size_t i = 0; i < sources.count; ++i) {
         bool renderer = is_renderer_source(sources.items[i]);
 
         if (!build_object(sources.items[i], BUILD_STATIC_FOLDER, "-DTW_STATIC", &common_deps)) return false;
         const char *static_obj = object_path(BUILD_STATIC_FOLDER, sources.items[i]);
-        nob_da_append(&static_scratch, static_obj);
         nob_da_append(renderer ? &static_renderers : &static_objects, static_obj);
 
         if (!build_object(sources.items[i], BUILD_SHARED_FOLDER, "-DTW_EXPORTS", &common_deps)) return false;
         const char *shared_obj = object_path(BUILD_SHARED_FOLDER, sources.items[i]);
-        nob_da_append(&shared_scratch, shared_obj);
         nob_da_append(renderer ? &shared_renderers : &shared_objects, shared_obj);
     }
 
     const char *static_renderers_obj = NULL, *shared_renderers_obj = NULL;
     if (!prelink_renderers(BUILD_STATIC_FOLDER, &static_renderers, nob_exe, &static_renderers_obj)) return false;
     nob_da_append(&static_objects, static_renderers_obj);
-    nob_da_append(&static_scratch, static_renderers_obj);
     if (!prelink_renderers(BUILD_SHARED_FOLDER, &shared_renderers, nob_exe, &shared_renderers_obj)) return false;
     nob_da_append(&shared_objects, shared_renderers_obj);
-    nob_da_append(&shared_scratch, shared_renderers_obj);
 
     if (!build_static_archive(&static_objects, nob_exe)) return false;
     if (!link_shared_library(&shared_objects, nob_exe)) return false;
 
-    // LIB_STATIC/LIB_SHARED above already contain everything these
-    // intermediate .o files provided, so remove them (and the now-empty
-    // per-object-set folders) rather than leave stale build output behind.
-    // Trade-off: build_object()'s build_needed() sees a missing .o as
-    // needing a rebuild, so every subsequent `./nob` always recompiles
-    // every source from scratch - there is no longer an incremental/no-op
-    // `./nob` re-run once this cleanup runs.
-    if (!delete_objects(&static_scratch)) return false;
-    if (!delete_objects(&shared_scratch)) return false;
-    // clear_directory() first, not just the delete_objects() above: sweeps up anything else
-    // that ended up in these folders (a stray .DS_Store, an orphaned .o left over from a
-    // since-renamed/removed source) so it doesn't silently block removing the folder itself -
-    // the same reason clean() below already clears every folder it removes.
-    if (!clear_directory(BUILD_STATIC_FOLDER)) return false;
-    if (!delete_if_exists(BUILD_STATIC_FOLDER)) return false;
-    if (!clear_directory(BUILD_SHARED_FOLDER)) return false;
-    if (!delete_if_exists(BUILD_SHARED_FOLDER)) return false;
+    // The objects stay in OBJ_FOLDER so the next ./nob recompiles only what
+    // changed; ./nob -clean removes them.
 
     // Copy (not move - include/AntTweakBar.h stays the real, git-tracked
     // source) the public header next to the libraries above, so build/ is a
     // self-contained lib+include pair for anything linking against it,
     // without duplicating the header as a second source of truth.
-    if (!nob_copy_file(INCLUDE_FOLDER "AntTweakBar.h", BUILD_INCLUDE_FOLDER "AntTweakBar.h")) return false;
+    const char *header = INCLUDE_FOLDER "AntTweakBar.h";
+    if (build_needed(BUILD_INCLUDE_FOLDER "AntTweakBar.h", &header, 1)
+        && !nob_copy_file(header, BUILD_INCLUDE_FOLDER "AntTweakBar.h")) return false;
 
     nob_log(NOB_INFO, "built %s, %s and %s", LIB_STATIC, LIB_SHARED, BUILD_INCLUDE_FOLDER "AntTweakBar.h");
     return true;
@@ -1104,12 +1113,9 @@ static bool build_sdl_object(const char *source, Nob_File_Paths *common_deps)
 // Builds every file in sdl_sources[] (plus the small ATB-authored
 // SDL_GetGamepadTypeFromVIDPID stub - see vendor/sdl/sdl_stubs.c) and
 // archives them into SDL_LIB, so examples link against one file the same
-// way they link against GLFW_OBJ. Deliberately not deleted after use the
-// way GLAD_OBJ/GLFW_OBJ are (see build_examples()): recompiling ~140 SDL3
-// files on every `-examples-sdl` invocation would make incremental builds far
-// slower than GLFW's single-object case, so the object folder and archive
-// are left in place for build_needed() to skip on the next run; `./nob
-// -clean` still removes them.
+// way they link against GLFW_OBJ. Like every other intermediate, the objects
+// and archive stay in OBJ_FOLDER for build_needed() to skip on the next run;
+// `./nob -clean` removes them.
 static bool build_sdl(const char *nob_exe)
 {
 #if !defined(__APPLE__) && !defined(_WIN32)
@@ -1424,7 +1430,7 @@ static void print_dynamic_runtime_notice(void)
     nob_log(NOB_INFO, "(next to the executable, on DYLD_LIBRARY_PATH, or installed to a standard library path).");
 #else
     nob_log(NOB_INFO, "-dynamic executables need %s to be locatable at runtime", LIB_SHARED);
-    nob_log(NOB_INFO, "(e.g. via LD_LIBRARY_PATH=lib, an rpath, or installed to a standard library path).");
+    nob_log(NOB_INFO, "(e.g. via LD_LIBRARY_PATH=" LIB_FOLDER ", an rpath, or installed to a standard library path).");
 #endif
     nob_log(NOB_INFO, "See README.md's \"Running dynamically linked examples\" section for how to run them");
     nob_log(NOB_INFO, "without copying any library files or permanently changing PATH.");
@@ -1434,6 +1440,7 @@ static bool build_examples(const char *nob_exe, bool dynamic, Backend backend)
 {
     if (!check_examples_deps(dynamic)) return false;
     if (!nob_mkdir_if_not_exists(EXAMPLES_BUILD_FOLDER)) return false;
+    if (!nob_mkdir_if_not_exists(EXAMPLES_OBJ_FOLDER)) return false;
     if (!nob_mkdir_if_not_exists(example_output_folder(dynamic, backend))) return false;
     if (backend != BACKEND_RAYLIB && !build_glad_for_examples(nob_exe)) return false;
 
@@ -1467,19 +1474,6 @@ static bool build_examples(const char *nob_exe, bool dynamic, Backend backend)
         if (!build_example(backend_examples[i], nob_exe, dynamic, backend)) return false;
     }
 
-    // GLAD_OBJ/GLFW_OBJ/SFML_OBJ are only needed while linking the examples
-    // above - remove them afterward rather than leave them as stale
-    // leftovers (same trade-off as build_all()'s matching cleanup: the next
-    // build always recompiles GLAD/GLFW/SFML from scratch too). SDL_LIB is
-    // deliberately NOT deleted here - see build_sdl()'s own comment (SDL3's
-    // ~140-file archive is too slow to rebuild every time; GLFW's and
-    // SFML's single unity objects are cheap enough not to bother keeping).
-    // RAYLIB_LIB, like SDL_LIB, is kept: its seven objects (one of them the
-    // whole of GLFW) are too slow to rebuild on every invocation.
-    if (backend != BACKEND_RAYLIB && !delete_if_exists(GLAD_OBJ)) return false;
-    if (backend == BACKEND_GLFW && !delete_if_exists(GLFW_OBJ)) return false;
-    if (backend == BACKEND_SFML && !delete_if_exists(SFML_OBJ)) return false;
-
     nob_log(NOB_INFO, "built %zu %s examples into %s (%s)", backend_examples_count,
             backend_name(backend),
             example_output_folder(dynamic, backend),
@@ -1490,15 +1484,16 @@ static bool build_examples(const char *nob_exe, bool dynamic, Backend backend)
 
 static bool build_tests(const char *nob_exe, bool record)
 {
-    if (!nob_mkdir_if_not_exists(BUILD_FOLDER)
+    if (!make_dirs()
+        || !nob_mkdir_if_not_exists(TEST_OBJ_FOLDER)
         || !nob_mkdir_if_not_exists(TEST_BUILD_FOLDER)) return false;
     if (!generate_font_blob()) return false;
 
     Nob_File_Paths deps = {0};
-    if (!collect_tree_files(&deps, SRC_FOLDER)
-        || !collect_tree_files(&deps, INCLUDE_FOLDER)
-        || !collect_tree_files(&deps, SDS_INCLUDE)
-        || !collect_tree_files(&deps, STB_INCLUDE)) return false;
+    if (!collect_tree_headers(&deps, SRC_FOLDER)
+        || !collect_tree_headers(&deps, INCLUDE_FOLDER)
+        || !collect_tree_headers(&deps, SDS_INCLUDE)
+        || !collect_tree_headers(&deps, STB_INCLUDE)) return false;
     nob_da_append(&deps, "tests/record_graph.h");
     add_common_build_deps(&deps, nob_exe);
 
@@ -1513,8 +1508,8 @@ static bool build_tests(const char *nob_exe, bool record)
     nob_da_append(&sources, "tests/regression.c");
     Nob_File_Paths objects = {0};
     for (size_t i = 0; i < sources.count; ++i) {
-        if (!build_object(sources.items[i], TEST_BUILD_FOLDER, "-DTW_STATIC", &deps)) return false;
-        nob_da_append(&objects, object_path(TEST_BUILD_FOLDER, sources.items[i]));
+        if (!build_object(sources.items[i], TEST_OBJ_FOLDER, "-DTW_STATIC", &deps)) return false;
+        nob_da_append(&objects, object_path(TEST_OBJ_FOLDER, sources.items[i]));
     }
     const char *output = TEST_BUILD_FOLDER "regression" EXE_EXT;
     Nob_Cmd cmd = {0};
@@ -1524,65 +1519,26 @@ static bool build_tests(const char *nob_exe, bool record)
         nob_cmd_append(&cmd, "-lm");
         if (!nob_cmd_run(&cmd)) return false;
     }
-    nob_cmd_append(&cmd, output);
+    // The trace goes next to the test binary, inside this platform's root.
+    nob_cmd_append(&cmd, output, TEST_BUILD_FOLDER "actual-layout.txt");
     if (record) nob_cmd_append(&cmd, "--record");
     return nob_cmd_run(&cmd);
 }
 
+// Removes only this platform's root: the other platforms' builds, synced
+// in through Dropbox, are not this machine's to delete.
 static bool clean(void)
 {
-    bool ok = true;
+    bool ok = remove_tree(BUILD_FOLDER);
 
-    ok = delete_if_exists(LIB_STATIC) && ok;
-    ok = delete_if_exists(LIB_SHARED) && ok;
-#if defined(_WIN32)
-    ok = delete_if_exists(LIB_IMPORT) && ok;
-#elif !defined(__APPLE__)
-    ok = delete_if_exists(LIB_SHARED_SONAME) && ok;
-#endif
-    ok = clear_directory(LIB_FOLDER) && ok;
-    ok = delete_if_exists(LIB_FOLDER) && ok;
-
-    ok = clear_directory(BUILD_INCLUDE_FOLDER) && ok;
-    ok = delete_if_exists(BUILD_INCLUDE_FOLDER) && ok;
-
-    // clear_directory() (not just the known current examples/sources) so a
-    // stale binary/object left over from a since-renamed or removed
-    // example/source doesn't block removing the folder itself.
-    ok = clear_directory(EXAMPLES_STATIC_GLFW_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_STATIC_GLFW_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_STATIC_SDL_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_STATIC_SDL_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_STATIC_SFML_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_STATIC_SFML_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_SHARED_GLFW_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_SHARED_GLFW_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_SHARED_SDL_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_SHARED_SDL_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_SHARED_SFML_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_SHARED_SFML_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_STATIC_RAYLIB_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_STATIC_RAYLIB_FOLDER) && ok;
-    ok = clear_directory(EXAMPLES_SHARED_RAYLIB_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_SHARED_RAYLIB_FOLDER) && ok;
-    ok = clear_directory(SDL_OBJ_FOLDER) && ok;
-    ok = delete_if_exists(SDL_OBJ_FOLDER) && ok;
-    ok = delete_if_exists(SDL_LIB) && ok;
-    ok = clear_directory(RAYLIB_OBJ_FOLDER) && ok;
-    ok = delete_if_exists(RAYLIB_OBJ_FOLDER) && ok;
-    ok = delete_if_exists(RAYLIB_LIB) && ok;
-    ok = delete_if_exists(SFML_OBJ) && ok;
-    ok = clear_directory(EXAMPLES_BUILD_FOLDER) && ok;
-    ok = delete_if_exists(EXAMPLES_BUILD_FOLDER) && ok;
-
-    ok = clear_directory(BUILD_STATIC_FOLDER) && ok;
-    ok = delete_if_exists(BUILD_STATIC_FOLDER) && ok;
-    ok = clear_directory(BUILD_SHARED_FOLDER) && ok;
-    ok = delete_if_exists(BUILD_SHARED_FOLDER) && ok;
-    ok = clear_directory(TEST_BUILD_FOLDER) && ok;
-    ok = delete_if_exists(TEST_BUILD_FOLDER) && ok;
-    ok = clear_directory(BUILD_FOLDER) && ok; // e.g. a stray .DS_Store
-    ok = delete_if_exists(BUILD_FOLDER) && ok;
+    // Drop build/ itself once no platform has a root left in it.
+    ok = delete_if_exists(BUILD_ROOT ".DS_Store") && ok;
+    if (path_exists_or_dangling_symlink(BUILD_ROOT)) {
+        Nob_File_Paths children = {0};
+        // The listing includes "." and "..".
+        if (nob_read_entire_dir(BUILD_ROOT, &children) && children.count <= 2) ok = nob_delete_file(BUILD_ROOT) && ok;
+        nob_da_free(children);
+    }
 
     return ok;
 }
@@ -1594,7 +1550,7 @@ static void usage(const char *program)
     printf("  (no flags)     build the library only - the library links against none of\n");
     printf("                 GLFW3/SDL3/SFML3/raylib, so this single build serves every\n");
     printf("                 -examples-* flag below\n");
-    printf("  -examples-glfw build the GLFW3 examples against build/lib/libAntTweakBarC99.a\n");
+    printf("  -examples-glfw build the GLFW3 examples against " LIB_STATIC "\n");
     printf("                 (requires the library to already be built with ./nob)\n");
     printf("  -examples-sdl  same as -examples-glfw, but for the SDL3 examples\n");
     printf("                 (SDL3 backend: macOS/Windows so far, see docs/plans/sdl3-backend.md)\n");
@@ -1602,11 +1558,13 @@ static void usage(const char *program)
     printf("                 (SFML3 backend: macOS/Windows so far, see docs/plans/sfml3-backend.md)\n");
     printf("  -examples-raylib same as -examples-glfw, but for the raylib examples\n");
     printf("  -dynamic       with any of the -examples-* flags above, link the examples\n");
-    printf("                 against the shared library (build/lib/libAntTweakBarC99.{dll,so,dylib})\n");
+    printf("                 against the shared library (" LIB_SHARED ")\n");
     printf("                 instead of the static one (the default)\n");
     printf("  -test          build and run headless API, input and drawing regression tests\n");
     printf("  -test-record   run those tests and replace the drawing baseline for review\n");
-    printf("  -clean         remove generated build files and exit\n");
+    printf("  -clean         remove this platform's build files (" BUILD_FOLDER ") and exit\n");
+    printf("  All outputs go to " BUILD_FOLDER "; intermediates are kept in " OBJ_FOLDER "\n");
+    printf("  so repeated builds are incremental.\n");
     printf("  -help          print this help and exit\n");
 }
 

@@ -328,8 +328,7 @@ static void test_snap(void)
     drag_title(bar, -1, 0, 92);
     CHECK(bar->m_PosX == 8);
 
-    CHECK(TwDefine("GLOBAL snapdistance=10"));
-    expect_param(NULL, NULL, "snapdistance", 10);
+    set_int(NULL, NULL, "snapdistance", 10);
     CHECK(TwDraw());
 
     /* Within 10 px of the left edge: snapped flush to it. */
@@ -375,6 +374,9 @@ static void test_snap(void)
     CHECK(TwDraw());
     int ux = bar->m_PosX + 2 * bar->m_Font->m_CharHeight + bar->m_Font->m_CharHeight / 2;
     int uy = bar->m_PosY + bar->m_Font->m_CharHeight / 2;
+    CHECK(TwMouseMotion(ux, uy));
+    CHECK(bar->m_HighlightSnap); /* hovering U highlights it, not the title */
+    CHECK(!bar->m_HighlightTitle);
     click(ux, uy);
     CHECK(!bar->m_MouseDragTitle);
     expect_param(handle, NULL, "snap", 0);
@@ -423,9 +425,10 @@ static int compare_files(const char *expected_path, const char *actual_path)
 
 int main(int argc, char **argv)
 {
-    bool record = argc == 2 && !strcmp(argv[1], "--record");
-    CHECK(argc == 1 || record);
-    const char *actual_path = "build/tests/actual-layout.txt";
+    /* nob passes the trace path: the build directory is per platform. */
+    bool record = argc == 3 && !strcmp(argv[2], "--record");
+    CHECK(argc == 2 || record);
+    const char *actual_path = argv[1];
     const char *baseline_path = "tests/widget-layout.txt";
     FILE *output = fopen(actual_path, "wb");
     CHECK(output);

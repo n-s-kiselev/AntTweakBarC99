@@ -9,7 +9,8 @@ From the repository root, after bootstrapping `nob`:
 This builds and runs the real C99 manager, widgets, fonts and event code with a
 recording implementation of `ITwGraph`. It needs no window, graphics driver,
 toolkit, network access or prebuilt library. The production renderers are built
-and exercised separately. Test outputs and cached objects live in `build/tests/`;
+and exercised separately. The test binary and its output live in `build/<os>/tests/`, its cached objects in
+`build/<os>/obj/tests/`;
 `./nob -clean` removes them along with the other build outputs.
 
 The tests cover parameter defaults, definition strings, typed set/get round
@@ -27,7 +28,7 @@ The long numeric label exercises right-aligned ellipsis clipping.
 font height, text spacing/background widths, viewport and scissor calls. It
 contains no addresses or timestamps. Text builds are recorded when drawn, so
 cache rebuild frequency does not affect expectations. The actual trace is
-written to `build/tests/actual-layout.txt`; failures report the first differing
+written to `build/<os>/tests/actual-layout.txt`; failures report the first differing
 line. Native Windows text line endings are accepted when reading fixtures.
 
 To establish or intentionally change the expected appearance:

@@ -2657,11 +2657,13 @@ int CTwMgr_SetAttrib(CTwMgr *_Mgr, int _AttribID, const char *_Value)
             int d;
             if( sscanf(_Value, "%d", &d)==1 && d>=0 )
             {
+                // The U title button and the title's width depend only on
+                // whether snapping is on, so relayout bars only when that flips.
+                if( (_Mgr->m_SnapDistance>0)!=(d>0) )
+                    for( size_t barIdx=0; barIdx<_Mgr->m_Bars.count; ++barIdx )
+                        if( _Mgr->m_Bars.items[barIdx]!=NULL )
+                            CTwBar_NotUpToDate(_Mgr->m_Bars.items[barIdx]);
                 _Mgr->m_SnapDistance = d;
-                // The U title button and the title's width follow this value.
-                for( size_t barIdx=0; barIdx<_Mgr->m_Bars.count; ++barIdx )
-                    if( _Mgr->m_Bars.items[barIdx]!=NULL )
-                        CTwBar_NotUpToDate(_Mgr->m_Bars.items[barIdx]);
                 return 1;
             }
             else

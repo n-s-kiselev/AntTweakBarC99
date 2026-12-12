@@ -45,6 +45,21 @@
 #include <string.h>
 #include <math.h>
 
+// "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
+// the distance in pixels within which a dragged bar snaps to the window's
+// edges and corners (0 turns snapping off).
+static void TW_CALL SetSnapDistanceCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    TwSetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
+{
+    (void)clientData;
+    TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
+}
+
 #define NUM_WINDOWS 2
 
 typedef struct
@@ -220,6 +235,10 @@ static bool SetupWindow(int windowIndex, GLFWwindow *shareWith, const char *titl
     }
 
     dw->bar = TwNewBar("TweakBar");
+    // Dragged bars snap to the window edges within this many pixels.
+    TwDefine(" GLOBAL snapdistance=20 ");
+    TwAddVarCB(dw->bar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
+               " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     TwDefine(" GLOBAL help='Two independent AntTweakBar-managed GLFW3 windows in one process.' ");
     {
         // Scaled by content scale so the panel keeps up with the
