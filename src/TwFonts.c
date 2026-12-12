@@ -153,25 +153,31 @@ typedef enum
     TW_MARK_CHEVRON_DOWN
 } ETwMark;
 
-static bool TwIsIndicatorByte(int _Ch)
+// Every byte whose atlas cell holds a drawn indicator instead of a glyph of
+// the face. Fold handles are larger and centred in the line; checkboxes rest
+// on the baseline like a letter.
+typedef struct
 {
-    return _Ch==TW_CHAR_CHECKED || _Ch==TW_CHAR_UNCHECKED || _Ch==TW_CHAR_FOLD_CLOSED || _Ch==TW_CHAR_FOLD_OPEN;
-}
+    int     m_Byte;
+    ETwMark m_Mark;
+    bool    m_Fold;
+} TwIndicatorDef;
 
-static bool TwIsFoldByte(int _Ch)
+static const TwIndicatorDef g_Indicators[] =
 {
-    return _Ch==TW_CHAR_FOLD_CLOSED || _Ch==TW_CHAR_FOLD_OPEN;
-}
+    { TW_CHAR_UNCHECKED,   TW_MARK_NONE,          false },
+    { TW_CHAR_CHECKED,     TW_MARK_CHECK,         false },
+    { TW_CHAR_FOLD_CLOSED, TW_MARK_CHEVRON_RIGHT, true  },
+    { TW_CHAR_FOLD_OPEN,   TW_MARK_CHEVRON_DOWN,  true  },
+};
 
-static ETwMark TwMarkForByte(int _Ch)
+// The indicator drawn for _Ch, or NULL for an ordinary glyph.
+static const TwIndicatorDef *TwIndicatorForByte(int _Ch)
 {
-    switch( _Ch )
-    {
-    case TW_CHAR_CHECKED:     return TW_MARK_CHECK;
-    case TW_CHAR_FOLD_CLOSED: return TW_MARK_CHEVRON_RIGHT;
-    case TW_CHAR_FOLD_OPEN:   return TW_MARK_CHEVRON_DOWN;
-    default:                  return TW_MARK_NONE;
-    }
+    for( size_t i=0; i<sizeof(g_Indicators)/sizeof(g_Indicators[0]); ++i )
+        if( g_Indicators[i].m_Byte==_Ch )
+            return &g_Indicators[i];
+    return NULL;
 }
 
 static float TwClamp01(float _v)
@@ -315,8 +321,9 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         int glyphIndex = stbtt_FindGlyphIndex(&info, TwCodepointForByte(TW_FIRST_CHAR + i));
         stbtt_GetGlyphHMetrics(&info, glyphIndex, &advance, &lsb);
         cellW[i] = TwRound((float)advance * scale);
-        if( TwIsIndicatorByte(TW_FIRST_CHAR + i) )
-            cellW[i] = TwIndicatorCellWidth(TwIsFoldByte(TW_FIRST_CHAR + i) ? foldSide : indicatorSide);
+        const TwIndicatorDef *ind = TwIndicatorForByte(TW_FIRST_CHAR + i);
+        if( ind!=NULL )
+            cellW[i] = TwIndicatorCellWidth(ind->m_Fold ? foldSide : indicatorSide);
         if( cellW[i]<1 )
             cellW[i] = 1;
         if( cellW[i]>maxAdvance )
@@ -387,12 +394,13 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         stbtt_GetGlyphBitmapBox(&info, glyphIndex, scale, scale, &x0, &y0, &x1, &y1);
         gw = x1 - x0;
         gh = y1 - y0;
-        if( TwIsFoldByte(ch) )  // centred in the line
+        const TwIndicatorDef *ind = TwIndicatorForByte(ch);
+        if( ind!=NULL && ind->m_Fold )  // centred in the line
             TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
-                            0.5f*(float)_CellHeight, foldSide, TwMarkForByte(ch));
-        else if( TwIsIndicatorByte(ch) )  // resting on the baseline, like a letter
+                            0.5f*(float)_CellHeight, foldSide, ind->m_Mark);
+        else if( ind!=NULL )  // resting on the baseline, like a letter
             TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
-                            (float)baseline - 0.5f*(float)indicatorSide, indicatorSide, TwMarkForByte(ch));
+                            (float)baseline - 0.5f*(float)indicatorSide, indicatorSide, ind->m_Mark);
         else if( gw>0 && gh>0 )
         {
             glyph = (unsigned char *)malloc((size_t)gw*gh);

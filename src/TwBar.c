@@ -2759,6 +2759,10 @@ size_t CTwVar_GetDataSize(TwType _Type)
 
 //  ---------------------------------------------------------------------------
 
+// Indexed by ETwGlyph: the two group fold handles (drawn into the atlas by
+// TwFonts.c), then the letters of the F, U and minimized-help buttons.
+static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?" };
+
 CTwBar *CTwBar_Create(const char *_Name)
 {
     assert(g_TwMgr!=NULL && g_TwMgr->m_Graph!=NULL);
@@ -2885,10 +2889,8 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_DragFreeY = 0;
 
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
-    Bar->m_FoldTextObj[0] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
-    Bar->m_FoldTextObj[1] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
-    for( int b=0; b<3; ++b )
-        Bar->m_ButtonTextObj[b] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
+    for( int g=0; g<TW_NUM_GLYPHS; ++g )
+        Bar->m_GlyphTextObj[g] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_LabelsTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ValuesTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ShortcutTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
@@ -2928,12 +2930,9 @@ void CTwBar_Destroy(CTwBar *_Bar)
         CTwMgr_Maximize(g_TwMgr, _Bar);
     if( _Bar->m_TitleTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_TitleTextObj);
-    for( int f=0; f<2; ++f )
-        if( _Bar->m_FoldTextObj[f] )
-            g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_FoldTextObj[f]);
-    for( int b=0; b<3; ++b )
-        if( _Bar->m_ButtonTextObj[b] )
-            g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_ButtonTextObj[b]);
+    for( int g=0; g<TW_NUM_GLYPHS; ++g )
+        if( _Bar->m_GlyphTextObj[g] )
+            g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_GlyphTextObj[g]);
     if( _Bar->m_LabelsTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_LabelsTextObj);
     if( _Bar->m_ValuesTextObj )
@@ -3439,25 +3438,7 @@ int CTwBar_SetAttrib(CTwBar *_Bar, int _AttribID, const char *_Value)
     case BAR_COLOR_SCHEME:
         return CTwMgr_SetAttrib(g_TwMgr, MGR_COLOR_SCHEME, _Value);
     case BAR_SNAP:
-        if( _Value && strlen(_Value)>0 )
-        {
-            if( _stricmp(_Value, "1")==0 || _stricmp(_Value, "true")==0 )
-                _Bar->m_Snap = true;
-            else if( _stricmp(_Value, "0")==0 || _stricmp(_Value, "false")==0 )
-                _Bar->m_Snap = false;
-            else
-            {
-                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
-                return 0;
-            }
-            CTwBar_NotUpToDate(_Bar);
-            return 1;
-        }
-        else
-        {
-            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
-            return 0;
-        }
+        return SetBoolAttrib(&_Bar->m_Snap, _Value, _Bar, false);
     case BAR_CONTAINED:
         if( _Value && strlen(_Value)>0 )
         {
@@ -3705,10 +3686,6 @@ void CTwBar_UpdateColors(CTwBar *_Bar)
     _Bar->m_ColBtn = Color32FromARGBf(0.2f+0.4f*a, r, g, b);
     ColorHLSToRGBf(h, l-0.35f, s, &r, &g, &b);
     _Bar->m_ColHighBtn = Color32FromARGBf(0.4f+0.4f*a, r, g, b);
-    ColorHLSToRGBf(h, l-0.25f, s, &r, &g, &b);
-    _Bar->m_ColFold = Color32FromARGBf(0.1f+0.4f*a, r, g, b);
-    ColorHLSToRGBf(h, l-0.35f, s, &r, &g, &b);
-    _Bar->m_ColHighFold = Color32FromARGBf(0.3f+0.4f*a, r, g, b);
 
     ColorHLSToRGBf(h, 0.75f, s, &r, &g, &b);
     _Bar->m_ColHelpBg = Color32FromARGBf(0.2f, 1, 1, 1);
@@ -4804,22 +4781,18 @@ CCustomRecord *CTwBar_CustomMap_Find(CTwBar *_Bar, CStructProxy *_Key)
 
 //  ---------------------------------------------------------------------------
 
-// Letters drawn on the title-bar buttons, indexed like m_ButtonTextObj.
-enum { TW_BTN_GLYPH_FONT, TW_BTN_GLYPH_SNAP, TW_BTN_GLYPH_HELP };
-static const char *const g_ButtonGlyphs[3] = { "F", "U", "?" };
-
 // Draws one button letter centred on the square button box whose top-left
 // corner is (_Xm,_Ym) and whose side is _Wm, as the button frames are drawn.
 // Vertically it is the capital height, not the whole text cell, that is
 // centred, so the letter does not sit high in the box.
-static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, int _Glyph, int _Xm, int _Ym, int _Wm, color32 _Color)
+static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _Xm, int _Ym, int _Wm, color32 _Color)
 {
     ITwGraph *Gr = g_TwMgr->m_Graph;
     const CTexFont *font = _Bar->m_Font;
-    unsigned char ch = (unsigned char)g_ButtonGlyphs[_Glyph][0];
+    unsigned char ch = (unsigned char)g_GlyphStrings[_Glyph][0];
     int x = _Xm + (_Wm+2 - font->m_CharWidth[ch])/2;
     int y = _Ym + (_Wm+1)/2 - (font->m_Baseline - font->m_CapHeight/2);
-    Gr->DrawText(Gr, _Bar->m_ButtonTextObj[_Glyph], x, y, _Color, 0);
+    Gr->DrawText(Gr, _Bar->m_GlyphTextObj[_Glyph], x, y, _Color, 0);
 }
 
 void CTwBar_Update(CTwBar *_Bar)
@@ -5034,18 +5007,8 @@ void CTwBar_Update(CTwBar *_Bar)
     Gr->BuildText(Gr, _Bar->m_TitleTextObj, &TitleC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
     sdsfree(Title);
 
-    // Group fold handles: one glyph each, drawn by TwFonts.c into the atlas.
-    {
-        const char *foldClosed = TW_STR_FOLD_CLOSED, *foldOpen = TW_STR_FOLD_OPEN;
-        Gr->BuildText(Gr, _Bar->m_FoldTextObj[0], &foldClosed, NULL, NULL, 1, _Bar->m_Font, 0, 0);
-        Gr->BuildText(Gr, _Bar->m_FoldTextObj[1], &foldOpen, NULL, NULL, 1, _Bar->m_Font, 0, 0);
-    }
-    // Button letters, from the same face as the rest of the text.
-    for( int b=0; b<3; ++b )
-    {
-        const char *glyph = g_ButtonGlyphs[b];
-        Gr->BuildText(Gr, _Bar->m_ButtonTextObj[b], &glyph, NULL, NULL, 1, _Bar->m_Font, 0, 0);
-    }
+    for( int g=0; g<TW_NUM_GLYPHS; ++g )
+        Gr->BuildText(Gr, _Bar->m_GlyphTextObj[g], &g_GlyphStrings[g], NULL, NULL, 1, _Bar->m_Font, 0, 0);
 
     if( !_Bar->m_IsMinimized )
     {
@@ -5173,6 +5136,24 @@ void CTwBar_Update(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
+// Square title-bar button of side _Wm with its top-left corner at (_Xm,_Ym):
+// the fill inside the frame, and the frame with its shadow. Separate because
+// minimized-bar icons draw them in different passes (DRAW_BG / DRAW_CONTENT).
+static void DrawButtonFill(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 _Color)
+{
+    _Gr->DrawRect(_Gr, _Xm+1, _Ym+1, _Xm+_Wm-1, _Ym+_Wm, _Color, _Color, _Color, _Color);
+}
+
+static void DrawButtonOutline(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 _Line, color32 _Shadow)
+{
+    _Gr->DrawLine(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _Xm+_Wm, _Ym, _Xm+_Wm, _Ym+_Wm, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _Xm+_Wm, _Ym+_Wm, _Xm, _Ym+_Wm, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _Xm, _Ym+_Wm, _Xm, _Ym, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _Xm+_Wm+1, _Ym+1, _Xm+_Wm+1, _Ym+1+_Wm, _Shadow, _Shadow, false);
+    _Gr->DrawLine(_Gr, _Xm+_Wm+1, _Ym+1+_Wm, _Xm, _Ym+1+_Wm, _Shadow, _Shadow, false);
+}
+
 // Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a stack
 // of horizontal lines two pixels apart, each one pixel shorter at both ends
 // than the one before, with a shadow line under each. Centred in the
@@ -5249,7 +5230,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
                     int fx = dx + x1 + 1 - _Bar->m_Font->m_CharWidth[foldCh]/2;
                     int fy = y0 + dh0 + w/2 - _Bar->m_Font->m_CharHeight/2;
                     color32 col = (h==_Bar->m_HighlightedLine) ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0xb0000000);
-                    Gr->DrawText(Gr, _Bar->m_FoldTextObj[Grp->m_Open ? 1 : 0], fx, fy, col, 0);
+                    Gr->DrawText(Gr, _Bar->m_GlyphTextObj[Grp->m_Open ? TW_GLYPH_FOLD_OPEN : TW_GLYPH_FOLD_CLOSED], fx, fy, col, 0);
                 }
             }
             else if( ((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Type==TW_TYPE_HELP_GRP && _Bar->m_ColHelpBg!=0 )
@@ -5340,27 +5321,17 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
         wm = (wm<6) ? 6 : wm;
         if( _Bar->m_Iconifiable ) // Draw minimize button
         {
-            Gr->DrawRect(Gr, xm+1, _Bar->m_PosY+4, xm+wm-1, _Bar->m_PosY+3+wm, _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
+            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
             DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
         }
 
         if( g_TwMgr->m_FontResizable ) // Draw font button
         {
             xm = _Bar->m_PosX+_Bar->m_Font->m_CharHeight+2;
-            Gr->DrawRect(Gr, xm+1, _Bar->m_PosY+4, xm+wm-1, _Bar->m_PosY+3+wm, _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000), _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_FONT, xm, _Bar->m_PosY+3, wm, _Bar->m_ColTitleText);
+            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_FONT, xm, _Bar->m_PosY+3, wm, _Bar->m_ColTitleText);
         }
 
         if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap (magnet) button
@@ -5369,14 +5340,9 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             // Bright U: snapping on for this bar; faded U: off.
             color32 colU = _Bar->m_Snap ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0x60000000);
             xm = _Bar->m_PosX+2*_Bar->m_Font->m_CharHeight+2;
-            Gr->DrawRect(Gr, xm+1, _Bar->m_PosY+4, xm+wm-1, _Bar->m_PosY+3+wm, colBg, colBg, colBg, colBg);
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3, xm+wm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colU);
+            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, colBg);
+            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colU);
         }
     }
 }
@@ -6000,15 +5966,10 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             int xm = _Bar->m_MinPosX+2, wm=_Bar->m_Font->m_CharHeight-6;
             wm = (wm<6) ? 6 : wm;
             if( _DrawPart&DRAW_BG )
-                Gr->DrawRect(Gr, xm+1, _Bar->m_MinPosY+4, xm+wm-1, _Bar->m_MinPosY+3+wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
+                DrawButtonFill(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
             if( _DrawPart&DRAW_CONTENT )
             {
-                Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3, xm+wm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm, _Bar->m_MinPosY+3, xm+wm, _Bar->m_MinPosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4, xm+wm+1, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4+wm, xm, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
+                DrawButtonOutline(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
                 DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
             }
         }
@@ -6018,16 +5979,11 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             int xm = _Bar->m_MinPosX+2, wm=_Bar->m_Font->m_CharHeight-6;
             wm = (wm<6) ? 6 : wm;
             if( _DrawPart&DRAW_BG )
-                Gr->DrawRect(Gr, xm+1, _Bar->m_MinPosY+4, xm+wm-1, _Bar->m_MinPosY+3+wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
+                DrawButtonFill(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
             if( _DrawPart&DRAW_CONTENT )
             {
-                Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3, xm+wm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm, _Bar->m_MinPosY+3, xm+wm, _Bar->m_MinPosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3+wm, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4, xm+wm+1, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4+wm, xm, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_HELP, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColTitleText);
+                DrawButtonOutline(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+                CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_HELP, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColTitleText);
             }
         }
     }

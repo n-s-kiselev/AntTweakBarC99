@@ -491,12 +491,18 @@ static bool build_needed(const char *output, const char **inputs, size_t inputs_
     return result > 0;
 }
 
+typedef struct {
+    Nob_File_Paths *paths;
+    const char *suffix;   // NULL collects every regular file
+} Collect_Files;
+
 static bool collect_regular_file(Nob_Walk_Entry entry)
 {
-    Nob_File_Paths *paths = (Nob_File_Paths *)entry.data;
+    Collect_Files *collect = (Collect_Files *)entry.data;
 
-    if (entry.type == NOB_FILE_REGULAR) {
-        nob_da_append(paths, nob_temp_strdup(entry.path));
+    if (entry.type == NOB_FILE_REGULAR
+        && (collect->suffix == NULL || nob_sv_ends_with_cstr(nob_sv_from_cstr(entry.path), collect->suffix))) {
+        nob_da_append(collect->paths, nob_temp_strdup(entry.path));
     }
 
     return true;
@@ -504,18 +510,8 @@ static bool collect_regular_file(Nob_Walk_Entry entry)
 
 static bool collect_tree_files(Nob_File_Paths *paths, const char *root)
 {
-    return nob_walk_dir(root, collect_regular_file, .data = paths);
-}
-
-static bool collect_header_file(Nob_Walk_Entry entry)
-{
-    Nob_File_Paths *paths = (Nob_File_Paths *)entry.data;
-
-    if (entry.type == NOB_FILE_REGULAR && nob_sv_ends_with_cstr(nob_sv_from_cstr(entry.path), ".h")) {
-        nob_da_append(paths, nob_temp_strdup(entry.path));
-    }
-
-    return true;
+    Collect_Files collect = { paths, NULL };
+    return nob_walk_dir(root, collect_regular_file, .data = &collect);
 }
 
 // Headers only: each object already depends on its own source, and listing
@@ -523,7 +519,8 @@ static bool collect_header_file(Nob_Walk_Entry entry)
 // .DS_Store) recompile every object now that objects are kept between runs.
 static bool collect_tree_headers(Nob_File_Paths *paths, const char *root)
 {
-    return nob_walk_dir(root, collect_header_file, .data = paths);
+    Collect_Files collect = { paths, ".h" };
+    return nob_walk_dir(root, collect_regular_file, .data = &collect);
 }
 
 static void add_common_build_deps(Nob_File_Paths *paths, const char *nob_exe)

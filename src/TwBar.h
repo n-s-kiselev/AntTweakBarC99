@@ -439,6 +439,9 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
     }
 }
 
+// Single-glyph text objects every bar keeps built (CTwBar::m_GlyphTextObj).
+enum ETwGlyph { TW_GLYPH_FOLD_CLOSED, TW_GLYPH_FOLD_OPEN, TW_GLYPH_FONT, TW_GLYPH_SNAP, TW_GLYPH_HELP, TW_NUM_GLYPHS };
+
 struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a pointer type before this full definition loads)
 {
     sds                     m_Name;
@@ -495,8 +498,6 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     color32                 m_ColUnderline;
     color32                 m_ColBtn;
     color32                 m_ColHighBtn;
-    color32                 m_ColFold;
-    color32                 m_ColHighFold;
     color32                 m_ColGrpBg;
     color32                 m_ColGrpText;
     color32                 m_ColHierBg;
@@ -582,8 +583,7 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
 
     CHierTagArray           m_HierTags;
     void *                  m_TitleTextObj;
-    void *                  m_FoldTextObj[2];   // group fold handle glyph: [0] closed, [1] open
-    void *                  m_ButtonTextObj[3]; // glyphs on the F, U and minimized-help '?' buttons, see TW_BTN_GLYPH_*
+    void *                  m_GlyphTextObj[TW_NUM_GLYPHS]; // one glyph each, see g_GlyphStrings in TwBar.c
     void *                  m_LabelsTextObj;
     void *                  m_ValuesTextObj;
     void *                  m_ShortcutTextObj;

@@ -2135,7 +2135,7 @@ text 552 52 00000000 00000000
 rect 41 619 619 630 40333333 40333333 40333333 40333333
 text 43 619 ff808080 00000000
   font-height 11 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
 
 CASE font=2 scale=1
@@ -4503,7 +4503,7 @@ text 531 55 00000000 00000000
 rect 44 616 616 630 40333333 40333333 40333333 40333333
 text 46 616 ff808080 00000000
   font-height 14 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
 
 CASE font=3 scale=1
@@ -7006,7 +7006,7 @@ text 517 57 00000000 00000000
 rect 46 614 614 630 40333333 40333333 40333333 40333333
 text 48 614 ff808080 00000000
   font-height 16 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
 
 CASE font=1 scale=2
@@ -9712,7 +9712,7 @@ text 475 63 00000000 00000000
 rect 52 608 608 630 40333333 40333333 40333333 40333333
 text 54 608 ff808080 00000000
   font-height 22 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
 
 CASE font=2 scale=2
@@ -12831,7 +12831,7 @@ text 433 69 00000000 00000000
 rect 58 602 602 630 40333333 40333333 40333333 40333333
 text 60 602 ff808080 00000000
   font-height 28 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
 
 CASE font=3 scale=2
@@ -16123,5 +16123,5 @@ text 405 73 00000000 00000000
 rect 62 598 598 630 40333333 40333333 40333333 40333333
 text 64 598 ff808080 00000000
   font-height 32 gap 0 background-width 0 lines 1
-  color default:00000000 background default:00000000 "atb  1.16"
+  color default:00000000 background default:00000000 "atb  1.17"
 end
