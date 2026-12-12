@@ -5714,12 +5714,21 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                     else if( _Bar->m_DrawListBtn )
                     {
                         // [v]
-                        int eps = 1;
-                        int dx = -1;
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-1, y0+_Bar->m_Font->m_CharHeight-2, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+4+dx, y0+_Bar->m_Font->m_CharHeight/2-eps, _Bar->m_PosX+_Bar->m_VarX2-bw/2+1+dx, y0+_Bar->m_Font->m_CharHeight-4, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw/2+1+dx, y0+_Bar->m_Font->m_CharHeight-4, _Bar->m_PosX+_Bar->m_VarX2-2+dx, y0+_Bar->m_Font->m_CharHeight/2-1, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
+                        {
+                            // Same filled down-pointing triangle as the minimize
+                            // button, in the largest square fitting the button.
+                            int bx0 = _Bar->m_PosX+_Bar->m_VarX2-bw+1, by0 = y0+1;
+                            int bwid = bw-2, bhgt = _Bar->m_Font->m_CharHeight-3;
+                            int side = (bwid<bhgt) ? bwid : bhgt;
+                            DrawButtonTriangle(Gr, bx0+(bwid-side)/2, by0+(bhgt-side)/2, side, true, _Bar->m_ColTitleText);
+                        }
                     }
+                    // Bool [<>] button: not drawn any more. The value cell itself now
+                    // shows an empty or checked box, which already says what a click
+                    // does; the hover highlight and click-to-toggle over the whole
+                    // value cell are unchanged.
+#if 0
                     else if( _Bar->m_DrawBoolBtn )
                     {
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-1, y0+_Bar->m_Font->m_CharHeight-2, _Bar->m_HighlightBoolBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightBoolBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightBoolBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightBoolBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
@@ -5736,6 +5745,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw/2+2, y0+_Bar->m_Font->m_CharHeight/2-s, _Bar->m_PosX+_Bar->m_VarX2-bw/2+s+2, y0+_Bar->m_Font->m_CharHeight/2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
                         Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw/2+s+2, y0+_Bar->m_Font->m_CharHeight/2, _Bar->m_PosX+_Bar->m_VarX2-bw/2+1+eps, y0+_Bar->m_Font->m_CharHeight/2+s+1-eps, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
                     }
+#endif
 
                     if( _Bar->m_DrawRotoBtn )
                     {
