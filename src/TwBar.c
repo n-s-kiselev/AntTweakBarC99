@@ -2887,6 +2887,8 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_FoldTextObj[0] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_FoldTextObj[1] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
+    for( int b=0; b<3; ++b )
+        Bar->m_ButtonTextObj[b] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_LabelsTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ValuesTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ShortcutTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
@@ -2929,6 +2931,9 @@ void CTwBar_Destroy(CTwBar *_Bar)
     for( int f=0; f<2; ++f )
         if( _Bar->m_FoldTextObj[f] )
             g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_FoldTextObj[f]);
+    for( int b=0; b<3; ++b )
+        if( _Bar->m_ButtonTextObj[b] )
+            g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_ButtonTextObj[b]);
     if( _Bar->m_LabelsTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_LabelsTextObj);
     if( _Bar->m_ValuesTextObj )
@@ -4799,6 +4804,24 @@ CCustomRecord *CTwBar_CustomMap_Find(CTwBar *_Bar, CStructProxy *_Key)
 
 //  ---------------------------------------------------------------------------
 
+// Letters drawn on the title-bar buttons, indexed like m_ButtonTextObj.
+enum { TW_BTN_GLYPH_FONT, TW_BTN_GLYPH_SNAP, TW_BTN_GLYPH_HELP };
+static const char *const g_ButtonGlyphs[3] = { "F", "U", "?" };
+
+// Draws one button letter centred on the square button box whose top-left
+// corner is (_Xm,_Ym) and whose side is _Wm, as the button frames are drawn.
+// Vertically it is the capital height, not the whole text cell, that is
+// centred, so the letter does not sit high in the box.
+static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, int _Glyph, int _Xm, int _Ym, int _Wm, color32 _Color)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    const CTexFont *font = _Bar->m_Font;
+    unsigned char ch = (unsigned char)g_ButtonGlyphs[_Glyph][0];
+    int x = _Xm + (_Wm+2 - font->m_CharWidth[ch])/2;
+    int y = _Ym + (_Wm+1)/2 - (font->m_Baseline - font->m_CapHeight/2);
+    Gr->DrawText(Gr, _Bar->m_ButtonTextObj[_Glyph], x, y, _Color, 0);
+}
+
 void CTwBar_Update(CTwBar *_Bar)
 {
     assert(_Bar->m_UpToDate==false);
@@ -5016,6 +5039,12 @@ void CTwBar_Update(CTwBar *_Bar)
         const char *foldClosed = TW_STR_FOLD_CLOSED, *foldOpen = TW_STR_FOLD_OPEN;
         Gr->BuildText(Gr, _Bar->m_FoldTextObj[0], &foldClosed, NULL, NULL, 1, _Bar->m_Font, 0, 0);
         Gr->BuildText(Gr, _Bar->m_FoldTextObj[1], &foldOpen, NULL, NULL, 1, _Bar->m_Font, 0, 0);
+    }
+    // Button letters, from the same face as the rest of the text.
+    for( int b=0; b<3; ++b )
+    {
+        const char *glyph = g_ButtonGlyphs[b];
+        Gr->BuildText(Gr, _Bar->m_ButtonTextObj[b], &glyph, NULL, NULL, 1, _Bar->m_Font, 0, 0);
     }
 
     if( !_Bar->m_IsMinimized )
@@ -5331,9 +5360,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/3, xm+wm/2+wm/6+1, _Bar->m_PosY+3+wm/3, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-            Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/3, xm+wm/2-wm/6, _Bar->m_PosY+4+wm-wm/3+(wm>11?1:0), _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-            Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_PosY+3+wm/2+(wm>11?1:0), xm+wm/2+wm/6, _Bar->m_PosY+3+wm/2+(wm>11?1:0), _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
+            CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_FONT, xm, _Bar->m_PosY+3, wm, _Bar->m_ColTitleText);
         }
 
         if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap (magnet) button
@@ -5349,10 +5376,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            int ul = xm+wm/2-wm/6, ur = xm+wm/2+wm/6, ut = _Bar->m_PosY+3+wm/3, ub = _Bar->m_PosY+4+wm-wm/3+(wm>11?1:0);
-            Gr->DrawLine(Gr, ul, ut, ul, ub, colU, colU, false);
-            Gr->DrawLine(Gr, ur, ut, ur, ub, colU, colU, false);
-            Gr->DrawLine(Gr, ul, ub, ur+1, ub, colU, colU, false);
+            CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colU);
         }
     }
 }
@@ -6003,11 +6027,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                 Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4, xm+wm+1, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4+wm, xm, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, xm+wm/2-wm/6, _Bar->m_MinPosY+3+wm/4, xm+wm-wm/3, _Bar->m_MinPosY+3+wm/4, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-                Gr->DrawLine(Gr, xm+wm-wm/3, _Bar->m_MinPosY+3+wm/4, xm+wm-wm/3, _Bar->m_MinPosY+3+wm/2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-                Gr->DrawLine(Gr, xm+wm-wm/3, _Bar->m_MinPosY+3+wm/2, xm+wm/2, _Bar->m_MinPosY+3+wm/2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-                Gr->DrawLine(Gr, xm+wm/2, _Bar->m_MinPosY+3+wm/2, xm+wm/2, _Bar->m_MinPosY+3+wm-wm/4, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-                Gr->DrawLine(Gr, xm+wm/2, _Bar->m_MinPosY+3+wm-wm/4+1, xm+wm/2, _Bar->m_MinPosY+3+wm-wm/4+2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
+                CTwBar_DrawButtonGlyph(_Bar, TW_BTN_GLYPH_HELP, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColTitleText);
             }
         }
     }
@@ -7632,6 +7652,59 @@ void DrawArc(int _X, int _Y, int _Radius, float _StartAngleDeg, float _EndAngleD
     Gr->DrawLine(Gr, x0, y0, x1, y1, _Color, _Color, true);
 }
 
+// Thick arc: the ring sector between _InnerRadius and _OuterRadius (both
+// inclusive, so it is _OuterRadius-_InnerRadius+1 pixels wide), angles in
+// degrees, counter-clockwise like DrawArc. The body is one batch of
+// triangles whose neighbouring segments share their vertices, so there are no
+// gaps and no doubled alpha. DrawTriangles does not antialias, so both rims
+// are traced once with DrawArc.
+#define TW_RING_MAX_SEGMENTS 128
+static void DrawRingArc(int _X, int _Y, int _InnerRadius, int _OuterRadius, float _StartAngleDeg, float _EndAngleDeg, color32 _Color)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    if( Gr==NULL || !Gr->IsDrawing(Gr) || _InnerRadius<0 || _OuterRadius<_InnerRadius || _StartAngleDeg==_EndAngleDeg )
+        return;
+
+    float rIn = (float)_InnerRadius;
+    float rOut = (float)(_OuterRadius+1);
+    float startAngle = (float)M_PI*_StartAngleDeg/180;
+    float sweep = (float)M_PI*(_EndAngleDeg-_StartAngleDeg)/180;
+    if( fabsf(sweep)>2.0f*(float)M_PI )
+        sweep = (sweep>0) ? 2.0f*(float)M_PI : -2.0f*(float)M_PI;
+
+    // About 4 pixels of outer rim per segment, like DrawArc.
+    int numSegments = (int)ceilf(fabsf(sweep)*rOut/4.0f);
+    if( numSegments<1 )
+        numSegments = 1;
+    if( numSegments>TW_RING_MAX_SEGMENTS )
+        numSegments = TW_RING_MAX_SEGMENTS;
+
+    int vertices[TW_RING_MAX_SEGMENTS*2*3*2];
+    color32 colors[TW_RING_MAX_SEGMENTS*2*3];
+    int *v = vertices;
+    float c = cosf(startAngle), s = sinf(startAngle);
+    int xi0 = _X+(int)floorf(rIn*c+0.5f),  yi0 = _Y-(int)floorf(rIn*s+0.5f);
+    int xo0 = _X+(int)floorf(rOut*c+0.5f), yo0 = _Y-(int)floorf(rOut*s+0.5f);
+    for( int i=1; i<=numSegments; ++i )
+    {
+        float a = startAngle + sweep*(float)i/(float)numSegments;
+        c = cosf(a);
+        s = sinf(a);
+        int xi1 = _X+(int)floorf(rIn*c+0.5f),  yi1 = _Y-(int)floorf(rIn*s+0.5f);
+        int xo1 = _X+(int)floorf(rOut*c+0.5f), yo1 = _Y-(int)floorf(rOut*s+0.5f);
+        *v++ = xi0; *v++ = yi0;  *v++ = xo0; *v++ = yo0;  *v++ = xo1; *v++ = yo1;
+        *v++ = xi0; *v++ = yi0;  *v++ = xo1; *v++ = yo1;  *v++ = xi1; *v++ = yi1;
+        xi0 = xi1; yi0 = yi1;
+        xo0 = xo1; yo0 = yo1;
+    }
+    for( int i=0; i<numSegments*2*3; ++i )
+        colors[i] = _Color;
+    Gr->DrawTriangles(Gr, numSegments*2, vertices, colors, TW_GRAPH_CULL_NONE);
+
+    DrawArc(_X, _Y, _InnerRadius, _StartAngleDeg, _EndAngleDeg, _Color);
+    DrawArc(_X, _Y, _OuterRadius+1, _StartAngleDeg, _EndAngleDeg, _Color);
+}
+
 // Filled disc, drawn as horizontal scanlines (DrawArc only strokes an outline).
 static void DrawFilledCircle(int _X, int _Y, int _Radius, color32 _Color, bool _AntiAliased)
 {
@@ -7717,9 +7790,7 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
         const TwStyleGeometry *style = &_Bar->m_Style.geometry;
         const CPoint origin = _Bar->m_Roto.m_Origin;
 
-        DrawArc(origin.x, origin.y+1, style->roto_ring_inner_radius_px, 0, 360, _Bar->m_ColRoto);
-        DrawArc(origin.x, origin.y, style->roto_ring_middle_radius_px, 0, 360, _Bar->m_ColRoto);
-        DrawArc(origin.x-1, origin.y, style->roto_ring_outer_radius_px, 0, 360, _Bar->m_ColRoto);
+        DrawRingArc(origin.x, origin.y, style->roto_ring_inner_radius_px, style->roto_ring_outer_radius_px, 0, 360, _Bar->m_ColRoto);
 
         if( _Bar->m_Roto.m_HasPrevious )
         {
@@ -7781,9 +7852,7 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
                     // lower-limit color.
                     float a1 = a0+diff;
                     color32 col = (diff>=0) ? _Bar->m_ColRotoMax : _Bar->m_ColRotoMin;
-                    DrawArc(origin.x, origin.y, style->roto_ring_inner_radius_px, a0, a1, col);
-                    DrawArc(origin.x, origin.y, style->roto_ring_middle_radius_px, a0, a1, col);
-                    DrawArc(origin.x, origin.y, style->roto_ring_outer_radius_px, a0, a1, col);
+                    DrawRingArc(origin.x, origin.y, style->roto_ring_inner_radius_px, style->roto_ring_outer_radius_px, a0, a1, col);
                 }
             }
         }

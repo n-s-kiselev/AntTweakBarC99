@@ -36,6 +36,8 @@ struct CTexFont
     float           m_CharV1[256];
     int             m_CharWidth[256];
     int             m_CharHeight;
+    int             m_Baseline;     // pixels from the cell top down to the baseline
+    int             m_CapHeight;    // height of a capital letter ('H') above the baseline
     int             m_NbCharRead;
 };
 typedef struct CTexFont CTexFont;

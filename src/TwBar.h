@@ -384,7 +384,6 @@ typedef struct TwStyleGeometry
     int title_height_px;
     int roto_activation_radius_px;
     int roto_ring_inner_radius_px;
-    int roto_ring_middle_radius_px;
     int roto_ring_outer_radius_px;
     int roto_bound_spoke_length_px;
     int roto_max_bound_dot_radius_px;
@@ -423,7 +422,6 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
     /* RotoSlider artwork was authored for the normal 14 px font. */
     _Style->geometry.roto_activation_radius_px = (24*h+7)/14;
     _Style->geometry.roto_ring_inner_radius_px = (31*h+7)/14;
-    _Style->geometry.roto_ring_middle_radius_px = (32*h+7)/14;
     _Style->geometry.roto_ring_outer_radius_px = (33*h+7)/14;
     _Style->geometry.roto_bound_spoke_length_px = (40*h+7)/14;
     _Style->geometry.roto_max_bound_dot_radius_px = (7*h+7)/14;
@@ -585,6 +583,7 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     CHierTagArray           m_HierTags;
     void *                  m_TitleTextObj;
     void *                  m_FoldTextObj[2];   // group fold handle glyph: [0] closed, [1] open
+    void *                  m_ButtonTextObj[3]; // glyphs on the F, U and minimized-help '?' buttons, see TW_BTN_GLYPH_*
     void *                  m_LabelsTextObj;
     void *                  m_ValuesTextObj;
     void *                  m_ShortcutTextObj;

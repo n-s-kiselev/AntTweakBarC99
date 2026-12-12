@@ -284,7 +284,7 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     int cellW[TW_NUM_CHARS], cellX[TW_NUM_CHARS], cellY[TW_NUM_CHARS];
     int i, row, col, x, y, maxAdvance, usedWidth, rows, atlasW, atlasH;
     int x0, y0, x1, y1, gw, gh, gx, gy;
-    int indicatorSide, foldSide;
+    int indicatorSide, foldSide, capHeight;
     unsigned char *glyph;
     float du = 0.0f, dv = 0.0f;
 
@@ -302,7 +302,8 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     {
         int hx0, hy0, hx1, hy1;
         stbtt_GetCodepointBox(&info, 'H', &hx0, &hy0, &hx1, &hy1);
-        indicatorSide = TwIndicatorSide(TwRound((float)hy1 * scale));
+        capHeight = TwRound((float)hy1 * scale);
+        indicatorSide = TwIndicatorSide(capHeight);
         foldSide = TwFoldSide(indicatorSide, _CellHeight);
     }
 
@@ -355,6 +356,8 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     TwTexFont_Init(font);
     font->m_NbCharRead = TW_NUM_CHARS;
     font->m_CharHeight = _CellHeight;
+    font->m_Baseline = baseline;
+    font->m_CapHeight = capHeight;
     font->m_TexWidth = atlasW;
     font->m_TexHeight = atlasH;
     font->m_TexBytes = (unsigned char *)calloc((size_t)atlasW*atlasH, 1);
