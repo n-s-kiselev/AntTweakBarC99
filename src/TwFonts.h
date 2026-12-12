@@ -48,13 +48,19 @@ void TwTexFont_Init(CTexFont *_Font);
 void TwTexFont_Free(CTexFont *_Font);
 
 
-// Bytes whose atlas cells hold the bool indicators, drawn by TwFonts.c rather
-// than taken from the face: an empty box (false) and a checked box (true).
-// Both are bytes no text uses - DEL, and one cp1252 leaves undefined.
+// Bytes whose atlas cells hold drawn indicators rather than glyphs of the
+// face: an empty box (false) and a checked box (true) for bool values. All of
+// them are bytes no text uses - DEL, and ones cp1252 leaves undefined.
 #define TW_CHAR_UNCHECKED   0x8F
 #define TW_CHAR_CHECKED     0x7F
 #define TW_STR_UNCHECKED    "\x8f"
 #define TW_STR_CHECKED      "\x7f"
+// Group fold handles, drawn the same way but larger and centred in the line:
+// a box with a right-pointing chevron (closed) or a down-pointing one (open).
+#define TW_CHAR_FOLD_CLOSED 0x8D
+#define TW_CHAR_FOLD_OPEN   0x90
+#define TW_STR_FOLD_CLOSED  "\x8d"
+#define TW_STR_FOLD_OPEN    "\x90"
 
 extern CTexFont *g_DefaultSmallFont;
 extern CTexFont *g_DefaultNormalFont;

@@ -23,20 +23,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 45 210 46 210 ffffffff ffffffff 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 52 180 726 203 46191919 46191919 46191919 46191919
 text 51 60 00000000 00000000
@@ -118,50 +121,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -330,50 +306,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -540,50 +489,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -747,50 +669,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -954,50 +849,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -1161,50 +1029,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -1391,50 +1232,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 50 121 726 131 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 125 48 129 99000000 99000000 0
-line 44 129 49 129 99000000 99000000 0
-rect 43 124 47 128 3319242f 3319242f 3319242f 3319242f
-line 43 124 47 124 99ffffff 99ffffff 0
-line 47 124 47 129 99ffffff 99ffffff 0
-line 47 128 43 128 99ffffff 99ffffff 0
-line 43 128 43 124 99ffffff 99ffffff 0
-line 45 126 46 126 ffffffff ffffffff 0
+text 39 121 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 133 726 143 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 137 52 141 99000000 99000000 0
-line 48 141 53 141 99000000 99000000 0
-rect 47 136 51 140 3319242f 3319242f 3319242f 3319242f
-line 47 136 51 136 99ffffff 99ffffff 0
-line 51 136 51 141 99ffffff 99ffffff 0
-line 51 140 47 140 99ffffff 99ffffff 0
-line 47 140 47 136 99ffffff 99ffffff 0
-line 49 138 50 138 ffffffff ffffffff 0
+text 43 133 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 50 205 726 215 29ffffff 29ffffff 29ffffff 29ffffff
-line 48 209 48 213 99000000 99000000 0
-line 44 213 49 213 99000000 99000000 0
-rect 43 208 47 212 3319242f 3319242f 3319242f 3319242f
-line 43 208 47 208 99ffffff 99ffffff 0
-line 47 208 47 213 99ffffff 99ffffff 0
-line 47 212 43 212 99ffffff 99ffffff 0
-line 43 212 43 208 99ffffff 99ffffff 0
-line 45 210 46 210 ffffffff ffffffff 0
-line 52 221 52 225 99000000 99000000 0
-line 48 225 53 225 99000000 99000000 0
-rect 47 220 51 224 3319242f 3319242f 3319242f 3319242f
-line 47 220 51 220 99ffffff 99ffffff 0
-line 51 220 51 225 99ffffff 99ffffff 0
-line 51 224 47 224 99ffffff 99ffffff 0
-line 47 224 47 220 99ffffff 99ffffff 0
-line 49 222 50 222 ffffffff ffffffff 0
-line 49 222 49 223 ffffffff ffffffff 0
-line 52 233 52 237 99000000 99000000 0
-line 48 237 53 237 99000000 99000000 0
-rect 47 232 51 236 3319242f 3319242f 3319242f 3319242f
-line 47 232 51 232 99ffffff 99ffffff 0
-line 51 232 51 237 99ffffff 99ffffff 0
-line 51 236 47 236 99ffffff 99ffffff 0
-line 47 236 47 232 99ffffff 99ffffff 0
-line 49 234 50 234 ffffffff ffffffff 0
-line 49 234 49 235 ffffffff ffffffff 0
+text 39 205 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 43 217 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 43 229 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 416 144 726 179 46191919 46191919 46191919 46191919
 rect 717 144 724 179 40466482 40466482 40466482 40466482
 rect 719 151 722 172 11466482 11466482 11466482 11466482
@@ -1899,20 +1713,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect -10 121 666 131 1c000000 1c000000 1c000000 1c000000
-rect -17 124 -13 128 3319242f 3319242f 3319242f 3319242f
-line -15 126 -14 126 ff000000 ff000000 0
+text -21 121 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect -6 133 666 143 1c000000 1c000000 1c000000 1c000000
-rect -13 136 -9 140 3319242f 3319242f 3319242f 3319242f
-line -11 138 -10 138 ff000000 ff000000 0
+text -17 133 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect -10 205 666 215 1c000000 1c000000 1c000000 1c000000
-rect -17 208 -13 212 3319242f 3319242f 3319242f 3319242f
-line -15 210 -14 210 ff000000 ff000000 0
-rect -13 220 -9 224 3319242f 3319242f 3319242f 3319242f
-line -11 222 -10 222 ff000000 ff000000 0
-line -11 222 -11 223 ff000000 ff000000 0
-rect -13 232 -9 236 3319242f 3319242f 3319242f 3319242f
-line -11 234 -10 234 ff000000 ff000000 0
-line -11 234 -11 235 ff000000 ff000000 0
+text -21 205 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text -17 217 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text -17 229 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 356 144 666 179 46ffffff 46ffffff 46ffffff 46ffffff
 rect -8 180 666 203 46ffffff 46ffffff 46ffffff 46ffffff
 text -9 60 00000000 00000000
@@ -1988,11 +1805,13 @@ rect 680 200 683 203 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 199 20000000 00000000 20000000 00000000
 rect -10 121 666 131 1c000000 1c000000 1c000000 1c000000
-rect -17 124 -13 128 3319242f 3319242f 3319242f 3319242f
-line -15 126 -14 126 ff000000 ff000000 0
+text -21 121 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect -6 133 666 143 1c000000 1c000000 1c000000 1c000000
-rect -13 136 -9 140 3319242f 3319242f 3319242f 3319242f
-line -11 138 -10 138 ff000000 ff000000 0
+text -17 133 b0000000 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 672 69 676 176 11466482 11466482 11466482 11466482
 rect 673 70 675 140 4c587da3 4c587da3 4c587da3 4c587da3
 rect 356 144 666 179 46ffffff 46ffffff 46ffffff 46ffffff
@@ -2052,8 +1871,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 42 65 618 75 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 68 39 72 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 70 38 70 ffffffff ffffffff 0
+text 31 65 b0ffffff 00000000
+  font-height 11 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 43 52 00000000 00000000
   font-height 11 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""
@@ -2104,20 +1924,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 45 250 50 250 ffffffff ffffffff 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 55 213 723 242 46191919 46191919 46191919 46191919
 text 54 63 00000000 00000000
@@ -2199,50 +2022,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -2427,50 +2223,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -2653,50 +2422,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -2876,50 +2618,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -3099,50 +2814,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -3322,50 +3010,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -3568,50 +3229,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 54 139 723 152 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 142 52 150 99000000 99000000 0
-line 44 150 53 150 99000000 99000000 0
-rect 43 141 51 149 3319242f 3319242f 3319242f 3319242f
-line 43 141 51 141 99ffffff 99ffffff 0
-line 51 141 51 150 99ffffff 99ffffff 0
-line 51 149 43 149 99ffffff 99ffffff 0
-line 43 149 43 141 99ffffff 99ffffff 0
-line 45 145 50 145 ffffffff ffffffff 0
+text 40 138 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 154 723 167 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 157 60 165 99000000 99000000 0
-line 52 165 61 165 99000000 99000000 0
-rect 51 156 59 164 3319242f 3319242f 3319242f 3319242f
-line 51 156 59 156 99ffffff 99ffffff 0
-line 59 156 59 165 99ffffff 99ffffff 0
-line 59 164 51 164 99ffffff 99ffffff 0
-line 51 164 51 156 99ffffff 99ffffff 0
-line 53 160 58 160 ffffffff ffffffff 0
+text 48 153 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 54 244 723 257 29ffffff 29ffffff 29ffffff 29ffffff
-line 52 247 52 255 99000000 99000000 0
-line 44 255 53 255 99000000 99000000 0
-rect 43 246 51 254 3319242f 3319242f 3319242f 3319242f
-line 43 246 51 246 99ffffff 99ffffff 0
-line 51 246 51 255 99ffffff 99ffffff 0
-line 51 254 43 254 99ffffff 99ffffff 0
-line 43 254 43 246 99ffffff 99ffffff 0
-line 45 250 50 250 ffffffff ffffffff 0
-line 60 262 60 270 99000000 99000000 0
-line 52 270 61 270 99000000 99000000 0
-rect 51 261 59 269 3319242f 3319242f 3319242f 3319242f
-line 51 261 59 261 99ffffff 99ffffff 0
-line 59 261 59 270 99ffffff 99ffffff 0
-line 59 269 51 269 99ffffff 99ffffff 0
-line 51 269 51 261 99ffffff 99ffffff 0
-line 53 265 58 265 ffffffff ffffffff 0
-line 55 263 55 268 ffffffff ffffffff 0
-line 60 277 60 285 99000000 99000000 0
-line 52 285 61 285 99000000 99000000 0
-rect 51 276 59 284 3319242f 3319242f 3319242f 3319242f
-line 51 276 59 276 99ffffff 99ffffff 0
-line 59 276 59 285 99ffffff 99ffffff 0
-line 59 284 51 284 99ffffff 99ffffff 0
-line 51 284 51 276 99ffffff 99ffffff 0
-line 53 280 58 280 ffffffff ffffffff 0
-line 55 278 55 283 ffffffff ffffffff 0
+text 40 243 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 48 258 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 48 273 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 413 168 723 212 46191919 46191919 46191919 46191919
 rect 711 168 721 212 40466482 40466482 40466482 40466482
 rect 713 178 719 202 11466482 11466482 11466482 11466482
@@ -4158,20 +3792,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect -6 139 663 152 1c000000 1c000000 1c000000 1c000000
-rect -17 141 -9 149 3319242f 3319242f 3319242f 3319242f
-line -15 145 -10 145 ff000000 ff000000 0
+text -20 138 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 2 154 663 167 1c000000 1c000000 1c000000 1c000000
-rect -9 156 -1 164 3319242f 3319242f 3319242f 3319242f
-line -7 160 -2 160 ff000000 ff000000 0
+text -12 153 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect -6 244 663 257 1c000000 1c000000 1c000000 1c000000
-rect -17 246 -9 254 3319242f 3319242f 3319242f 3319242f
-line -15 250 -10 250 ff000000 ff000000 0
-rect -9 261 -1 269 3319242f 3319242f 3319242f 3319242f
-line -7 265 -2 265 ff000000 ff000000 0
-line -5 263 -5 268 ff000000 ff000000 0
-rect -9 276 -1 284 3319242f 3319242f 3319242f 3319242f
-line -7 280 -2 280 ff000000 ff000000 0
-line -5 278 -5 283 ff000000 ff000000 0
+text -20 243 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text -12 258 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text -12 273 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 353 168 663 212 46ffffff 46ffffff 46ffffff 46ffffff
 rect -5 213 663 242 46ffffff 46ffffff 46ffffff 46ffffff
 text -6 63 00000000 00000000
@@ -4247,11 +3884,13 @@ rect 680 200 683 203 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 199 20000000 00000000 20000000 00000000
 rect -6 139 663 152 1c000000 1c000000 1c000000 1c000000
-rect -17 141 -9 149 3319242f 3319242f 3319242f 3319242f
-line -15 145 -10 145 ff000000 ff000000 0
+text -20 138 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 2 154 663 167 1c000000 1c000000 1c000000 1c000000
-rect -9 156 -1 164 3319242f 3319242f 3319242f 3319242f
-line -7 160 -2 160 ff000000 ff000000 0
+text -12 153 b0000000 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 669 74 675 171 11466482 11466482 11466482 11466482
 rect 670 75 674 125 4c587da3 4c587da3 4c587da3 4c587da3
 rect 353 168 663 183 46ffffff 46ffffff 46ffffff 46ffffff
@@ -4307,8 +3946,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 46 71 615 84 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 73 43 81 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 77 42 77 ffffffff ffffffff 0
+text 32 70 b0ffffff 00000000
+  font-height 14 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 46 55 00000000 00000000
   font-height 14 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""
@@ -4359,20 +3999,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 45 277 52 277 ffffffff ffffffff 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 57 235 721 268 46191919 46191919 46191919 46191919
 text 56 65 00000000 00000000
@@ -4454,50 +4097,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -4690,50 +4306,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -4924,50 +4513,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -5155,50 +4717,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -5386,50 +4921,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -5617,50 +5125,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -5871,50 +5352,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 56 151 721 166 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 154 54 164 99000000 99000000 0
-line 44 164 55 164 99000000 99000000 0
-rect 43 153 53 163 3319242f 3319242f 3319242f 3319242f
-line 43 153 53 153 99ffffff 99ffffff 0
-line 53 153 53 164 99ffffff 99ffffff 0
-line 53 163 43 163 99ffffff 99ffffff 0
-line 43 163 43 153 99ffffff 99ffffff 0
-line 45 158 52 158 ffffffff ffffffff 0
+text 40 150 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 66 168 721 183 29ffffff 29ffffff 29ffffff 29ffffff
-line 64 171 64 181 99000000 99000000 0
-line 54 181 65 181 99000000 99000000 0
-rect 53 170 63 180 3319242f 3319242f 3319242f 3319242f
-line 53 170 63 170 99ffffff 99ffffff 0
-line 63 170 63 181 99ffffff 99ffffff 0
-line 63 180 53 180 99ffffff 99ffffff 0
-line 53 180 53 170 99ffffff 99ffffff 0
-line 55 175 62 175 ffffffff ffffffff 0
+text 50 167 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 56 270 721 285 29ffffff 29ffffff 29ffffff 29ffffff
-line 54 273 54 283 99000000 99000000 0
-line 44 283 55 283 99000000 99000000 0
-rect 43 272 53 282 3319242f 3319242f 3319242f 3319242f
-line 43 272 53 272 99ffffff 99ffffff 0
-line 53 272 53 283 99ffffff 99ffffff 0
-line 53 282 43 282 99ffffff 99ffffff 0
-line 43 282 43 272 99ffffff 99ffffff 0
-line 45 277 52 277 ffffffff ffffffff 0
-line 64 290 64 300 99000000 99000000 0
-line 54 300 65 300 99000000 99000000 0
-rect 53 289 63 299 3319242f 3319242f 3319242f 3319242f
-line 53 289 63 289 99ffffff 99ffffff 0
-line 63 289 63 300 99ffffff 99ffffff 0
-line 63 299 53 299 99ffffff 99ffffff 0
-line 53 299 53 289 99ffffff 99ffffff 0
-line 55 294 62 294 ffffffff ffffffff 0
-line 58 291 58 298 ffffffff ffffffff 0
-line 64 307 64 317 99000000 99000000 0
-line 54 317 65 317 99000000 99000000 0
-rect 53 306 63 316 3319242f 3319242f 3319242f 3319242f
-line 53 306 63 306 99ffffff 99ffffff 0
-line 63 306 63 317 99ffffff 99ffffff 0
-line 63 316 53 316 99ffffff 99ffffff 0
-line 53 316 53 306 99ffffff 99ffffff 0
-line 55 311 62 311 ffffffff ffffffff 0
-line 58 308 58 315 ffffffff ffffffff 0
+text 40 269 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 50 286 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 50 303 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 411 184 721 234 46191919 46191919 46191919 46191919
 rect 707 184 719 234 40466482 40466482 40466482 40466482
 rect 709 196 717 222 11466482 11466482 11466482 11466482
@@ -6517,20 +5971,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect -4 151 661 166 1c000000 1c000000 1c000000 1c000000
-rect -17 153 -7 163 3319242f 3319242f 3319242f 3319242f
-line -15 158 -8 158 ff000000 ff000000 0
+text -20 150 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 6 168 661 183 1c000000 1c000000 1c000000 1c000000
-rect -7 170 3 180 3319242f 3319242f 3319242f 3319242f
-line -5 175 2 175 ff000000 ff000000 0
+text -10 167 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect -4 270 661 285 1c000000 1c000000 1c000000 1c000000
-rect -17 272 -7 282 3319242f 3319242f 3319242f 3319242f
-line -15 277 -8 277 ff000000 ff000000 0
-rect -7 289 3 299 3319242f 3319242f 3319242f 3319242f
-line -5 294 2 294 ff000000 ff000000 0
-line -2 291 -2 298 ff000000 ff000000 0
-rect -7 306 3 316 3319242f 3319242f 3319242f 3319242f
-line -5 311 2 311 ff000000 ff000000 0
-line -2 308 -2 315 ff000000 ff000000 0
+text -20 269 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text -10 286 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text -10 303 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 351 184 661 234 46ffffff 46ffffff 46ffffff 46ffffff
 rect -3 235 661 268 46ffffff 46ffffff 46ffffff 46ffffff
 text -4 65 00000000 00000000
@@ -6606,8 +6063,9 @@ rect 680 200 683 203 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 199 20000000 00000000 20000000 00000000
 rect -4 151 661 166 1c000000 1c000000 1c000000 1c000000
-rect -17 153 -7 163 3319242f 3319242f 3319242f 3319242f
-line -15 158 -8 158 ff000000 ff000000 0
+text -20 150 b0000000 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 667 78 675 167 11466482 11466482 11466482 11466482
 rect 668 79 674 113 4c587da3 4c587da3 4c587da3 4c587da3
 text -4 65 00000000 00000000
@@ -6658,8 +6116,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 48 75 613 90 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 77 45 87 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 82 44 82 ffffffff ffffffff 0
+text 32 74 b0ffffff 00000000
+  font-height 16 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 48 57 00000000 00000000
   font-height 16 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""
@@ -6710,20 +6169,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 45 358 58 358 ffffffff ffffffff 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 63 301 715 346 46191919 46191919 46191919 46191919
 text 62 71 00000000 00000000
@@ -6805,50 +6267,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -7065,50 +6500,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -7323,50 +6731,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -7578,50 +6959,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -7833,50 +7187,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -8111,50 +7438,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 62 187 715 208 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 190 60 206 99000000 99000000 0
-line 44 206 61 206 99000000 99000000 0
-rect 43 189 59 205 3319242f 3319242f 3319242f 3319242f
-line 43 189 59 189 99ffffff 99ffffff 0
-line 59 189 59 206 99ffffff 99ffffff 0
-line 59 205 43 205 99ffffff 99ffffff 0
-line 43 205 43 189 99ffffff 99ffffff 0
-line 45 197 58 197 ffffffff ffffffff 0
+text 40 186 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 78 210 715 231 29ffffff 29ffffff 29ffffff 29ffffff
-line 76 213 76 229 99000000 99000000 0
-line 60 229 77 229 99000000 99000000 0
-rect 59 212 75 228 3319242f 3319242f 3319242f 3319242f
-line 59 212 75 212 99ffffff 99ffffff 0
-line 75 212 75 229 99ffffff 99ffffff 0
-line 75 228 59 228 99ffffff 99ffffff 0
-line 59 228 59 212 99ffffff 99ffffff 0
-line 61 220 74 220 ffffffff ffffffff 0
+text 56 209 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 62 348 715 369 29ffffff 29ffffff 29ffffff 29ffffff
-line 60 351 60 367 99000000 99000000 0
-line 44 367 61 367 99000000 99000000 0
-rect 43 350 59 366 3319242f 3319242f 3319242f 3319242f
-line 43 350 59 350 99ffffff 99ffffff 0
-line 59 350 59 367 99ffffff 99ffffff 0
-line 59 366 43 366 99ffffff 99ffffff 0
-line 43 366 43 350 99ffffff 99ffffff 0
-line 45 358 58 358 ffffffff ffffffff 0
-line 76 374 76 390 99000000 99000000 0
-line 60 390 77 390 99000000 99000000 0
-rect 59 373 75 389 3319242f 3319242f 3319242f 3319242f
-line 59 373 75 373 99ffffff 99ffffff 0
-line 75 373 75 390 99ffffff 99ffffff 0
-line 75 389 59 389 99ffffff 99ffffff 0
-line 59 389 59 373 99ffffff 99ffffff 0
-line 61 381 74 381 ffffffff ffffffff 0
-line 67 375 67 388 ffffffff ffffffff 0
-line 76 397 76 413 99000000 99000000 0
-line 60 413 77 413 99000000 99000000 0
-rect 59 396 75 412 3319242f 3319242f 3319242f 3319242f
-line 59 396 75 396 99ffffff 99ffffff 0
-line 75 396 75 413 99ffffff 99ffffff 0
-line 75 412 59 412 99ffffff 99ffffff 0
-line 59 412 59 396 99ffffff 99ffffff 0
-line 61 404 74 404 ffffffff ffffffff 0
-line 67 398 67 411 ffffffff ffffffff 0
+text 40 347 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 56 370 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 56 393 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 405 232 715 300 46191919 46191919 46191919 46191919
 rect 695 232 713 300 40466482 40466482 40466482 40466482
 rect 697 250 711 282 11466482 11466482 11466482 11466482
@@ -8927,20 +8227,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect 2 187 655 208 1c000000 1c000000 1c000000 1c000000
-rect -17 189 -1 205 3319242f 3319242f 3319242f 3319242f
-line -15 197 -2 197 ff000000 ff000000 0
+text -20 186 b0000000 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 18 210 655 231 1c000000 1c000000 1c000000 1c000000
-rect -1 212 15 228 3319242f 3319242f 3319242f 3319242f
-line 1 220 14 220 ff000000 ff000000 0
+text -4 209 b0000000 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 2 348 655 369 1c000000 1c000000 1c000000 1c000000
-rect -17 350 -1 366 3319242f 3319242f 3319242f 3319242f
-line -15 358 -2 358 ff000000 ff000000 0
-rect -1 373 15 389 3319242f 3319242f 3319242f 3319242f
-line 1 381 14 381 ff000000 ff000000 0
-line 7 375 7 388 ff000000 ff000000 0
-rect -1 396 15 412 3319242f 3319242f 3319242f 3319242f
-line 1 404 14 404 ff000000 ff000000 0
-line 7 398 7 411 ff000000 ff000000 0
+text -20 347 b0000000 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text -4 370 b0000000 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text -4 393 b0000000 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 345 232 655 300 46ffffff 46ffffff 46ffffff 46ffffff
 rect 3 301 655 346 46ffffff 46ffffff 46ffffff 46ffffff
 text 2 71 00000000 00000000
@@ -9060,8 +8363,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 54 87 607 108 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 89 51 105 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 97 50 97 ffffffff ffffffff 0
+text 32 86 b0ffffff 00000000
+  font-height 22 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 54 63 00000000 00000000
   font-height 22 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""
@@ -9112,20 +8416,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 45 439 64 439 ffffffff ffffffff 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 69 367 709 424 46191919 46191919 46191919 46191919
 text 68 77 00000000 00000000
@@ -9207,50 +8514,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -9491,50 +8771,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -9773,50 +9026,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -10052,50 +9278,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -10331,50 +9530,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -10633,50 +9805,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 68 223 709 250 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 226 66 248 99000000 99000000 0
-line 44 248 67 248 99000000 99000000 0
-rect 43 225 65 247 3319242f 3319242f 3319242f 3319242f
-line 43 225 65 225 99ffffff 99ffffff 0
-line 65 225 65 248 99ffffff 99ffffff 0
-line 65 247 43 247 99ffffff 99ffffff 0
-line 43 247 43 225 99ffffff 99ffffff 0
-line 45 236 64 236 ffffffff ffffffff 0
+text 40 222 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 90 252 709 279 29ffffff 29ffffff 29ffffff 29ffffff
-line 88 255 88 277 99000000 99000000 0
-line 66 277 89 277 99000000 99000000 0
-rect 65 254 87 276 3319242f 3319242f 3319242f 3319242f
-line 65 254 87 254 99ffffff 99ffffff 0
-line 87 254 87 277 99ffffff 99ffffff 0
-line 87 276 65 276 99ffffff 99ffffff 0
-line 65 276 65 254 99ffffff 99ffffff 0
-line 67 265 86 265 ffffffff ffffffff 0
+text 62 251 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 68 426 709 453 29ffffff 29ffffff 29ffffff 29ffffff
-line 66 429 66 451 99000000 99000000 0
-line 44 451 67 451 99000000 99000000 0
-rect 43 428 65 450 3319242f 3319242f 3319242f 3319242f
-line 43 428 65 428 99ffffff 99ffffff 0
-line 65 428 65 451 99ffffff 99ffffff 0
-line 65 450 43 450 99ffffff 99ffffff 0
-line 43 450 43 428 99ffffff 99ffffff 0
-line 45 439 64 439 ffffffff ffffffff 0
-line 88 458 88 480 99000000 99000000 0
-line 66 480 89 480 99000000 99000000 0
-rect 65 457 87 479 3319242f 3319242f 3319242f 3319242f
-line 65 457 87 457 99ffffff 99ffffff 0
-line 87 457 87 480 99ffffff 99ffffff 0
-line 87 479 65 479 99ffffff 99ffffff 0
-line 65 479 65 457 99ffffff 99ffffff 0
-line 67 468 86 468 ffffffff ffffffff 0
-line 76 459 76 478 ffffffff ffffffff 0
-line 88 487 88 509 99000000 99000000 0
-line 66 509 89 509 99000000 99000000 0
-rect 65 486 87 508 3319242f 3319242f 3319242f 3319242f
-line 65 486 87 486 99ffffff 99ffffff 0
-line 87 486 87 509 99ffffff 99ffffff 0
-line 87 508 65 508 99ffffff 99ffffff 0
-line 65 508 65 486 99ffffff 99ffffff 0
-line 67 497 86 497 ffffffff ffffffff 0
-line 76 488 76 507 ffffffff ffffffff 0
+text 40 425 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 62 454 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 62 483 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 399 280 709 366 46191919 46191919 46191919 46191919
 rect 683 280 707 366 40466482 40466482 40466482 40466482
 rect 685 304 705 342 11466482 11466482 11466482 11466482
@@ -11611,20 +10756,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect 8 223 649 250 1c000000 1c000000 1c000000 1c000000
-rect -17 225 5 247 3319242f 3319242f 3319242f 3319242f
-line -15 236 4 236 ff000000 ff000000 0
+text -20 222 b0000000 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 30 252 649 279 1c000000 1c000000 1c000000 1c000000
-rect 5 254 27 276 3319242f 3319242f 3319242f 3319242f
-line 7 265 26 265 ff000000 ff000000 0
+text 2 251 b0000000 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 8 426 649 453 1c000000 1c000000 1c000000 1c000000
-rect -17 428 5 450 3319242f 3319242f 3319242f 3319242f
-line -15 439 4 439 ff000000 ff000000 0
-rect 5 457 27 479 3319242f 3319242f 3319242f 3319242f
-line 7 468 26 468 ff000000 ff000000 0
-line 16 459 16 478 ff000000 ff000000 0
-rect 5 486 27 508 3319242f 3319242f 3319242f 3319242f
-line 7 497 26 497 ff000000 ff000000 0
-line 16 488 16 507 ff000000 ff000000 0
+text -20 425 b0000000 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 2 454 b0000000 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 2 483 b0000000 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 339 280 649 366 46ffffff 46ffffff 46ffffff 46ffffff
 rect 9 367 649 424 46ffffff 46ffffff 46ffffff 46ffffff
 text 8 77 00000000 00000000
@@ -11735,8 +10883,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 60 99 601 126 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 101 57 123 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 112 56 112 ffffffff ffffffff 0
+text 32 98 b0ffffff 00000000
+  font-height 28 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 60 69 00000000 00000000
   font-height 28 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""
@@ -11787,20 +10936,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 45 493 68 493 ffffffff ffffffff 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 73 411 705 476 46191919 46191919 46191919 46191919
 text 72 81 00000000 00000000
@@ -11882,50 +11034,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -12182,50 +11307,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -12480,50 +11578,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -12775,50 +11846,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -13070,50 +12114,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -13388,50 +12405,23 @@ rect 740 920 743 923 20000000 00000000 00000000 00000000
 rect 740 40 743 43 00000000 00000000 20000000 00000000
 rect 740 44 743 919 20000000 00000000 20000000 00000000
 rect 72 247 705 278 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 250 70 276 99000000 99000000 0
-line 44 276 71 276 99000000 99000000 0
-rect 43 249 69 275 3319242f 3319242f 3319242f 3319242f
-line 43 249 69 249 99ffffff 99ffffff 0
-line 69 249 69 276 99ffffff 99ffffff 0
-line 69 275 43 275 99ffffff 99ffffff 0
-line 43 275 43 249 99ffffff 99ffffff 0
-line 45 262 68 262 ffffffff ffffffff 0
+text 41 246 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 98 280 705 311 29ffffff 29ffffff 29ffffff 29ffffff
-line 96 283 96 309 99000000 99000000 0
-line 70 309 97 309 99000000 99000000 0
-rect 69 282 95 308 3319242f 3319242f 3319242f 3319242f
-line 69 282 95 282 99ffffff 99ffffff 0
-line 95 282 95 309 99ffffff 99ffffff 0
-line 95 308 69 308 99ffffff 99ffffff 0
-line 69 308 69 282 99ffffff 99ffffff 0
-line 71 295 94 295 ffffffff ffffffff 0
+text 67 279 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 72 478 705 509 29ffffff 29ffffff 29ffffff 29ffffff
-line 70 481 70 507 99000000 99000000 0
-line 44 507 71 507 99000000 99000000 0
-rect 43 480 69 506 3319242f 3319242f 3319242f 3319242f
-line 43 480 69 480 99ffffff 99ffffff 0
-line 69 480 69 507 99ffffff 99ffffff 0
-line 69 506 43 506 99ffffff 99ffffff 0
-line 43 506 43 480 99ffffff 99ffffff 0
-line 45 493 68 493 ffffffff ffffffff 0
-line 96 514 96 540 99000000 99000000 0
-line 70 540 97 540 99000000 99000000 0
-rect 69 513 95 539 3319242f 3319242f 3319242f 3319242f
-line 69 513 95 513 99ffffff 99ffffff 0
-line 95 513 95 540 99ffffff 99ffffff 0
-line 95 539 69 539 99ffffff 99ffffff 0
-line 69 539 69 513 99ffffff 99ffffff 0
-line 71 526 94 526 ffffffff ffffffff 0
-line 82 515 82 538 ffffffff ffffffff 0
-line 96 547 96 573 99000000 99000000 0
-line 70 573 97 573 99000000 99000000 0
-rect 69 546 95 572 3319242f 3319242f 3319242f 3319242f
-line 69 546 95 546 99ffffff 99ffffff 0
-line 95 546 95 573 99ffffff 99ffffff 0
-line 95 572 69 572 99ffffff 99ffffff 0
-line 69 572 69 546 99ffffff 99ffffff 0
-line 71 559 94 559 ffffffff ffffffff 0
-line 82 548 82 571 ffffffff ffffffff 0
+text 41 477 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 67 510 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 67 543 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 395 312 705 410 46191919 46191919 46191919 46191919
 rect 675 312 703 410 40466482 40466482 40466482 40466482
 rect 677 340 701 382 11466482 11466482 11466482 11466482
@@ -14373,20 +13363,23 @@ rect 680 920 683 923 20000000 00000000 00000000 00000000
 rect 680 40 683 43 00000000 00000000 20000000 00000000
 rect 680 44 683 919 20000000 00000000 20000000 00000000
 rect 12 247 645 278 1c000000 1c000000 1c000000 1c000000
-rect -17 249 9 275 3319242f 3319242f 3319242f 3319242f
-line -15 262 8 262 ff000000 ff000000 0
+text -19 246 b0000000 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 38 280 645 311 1c000000 1c000000 1c000000 1c000000
-rect 9 282 35 308 3319242f 3319242f 3319242f 3319242f
-line 11 295 34 295 ff000000 ff000000 0
+text 7 279 b0000000 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 rect 12 478 645 509 1c000000 1c000000 1c000000 1c000000
-rect -17 480 9 506 3319242f 3319242f 3319242f 3319242f
-line -15 493 8 493 ff000000 ff000000 0
-rect 9 513 35 539 3319242f 3319242f 3319242f 3319242f
-line 11 526 34 526 ff000000 ff000000 0
-line 22 515 22 538 ff000000 ff000000 0
-rect 9 546 35 572 3319242f 3319242f 3319242f 3319242f
-line 11 559 34 559 ff000000 ff000000 0
-line 22 548 22 571 ff000000 ff000000 0
+text -19 477 b0000000 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
+text 7 510 b0000000 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
+text 7 543 b0000000 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x8d"
 rect 335 312 645 410 46ffffff 46ffffff 46ffffff 46ffffff
 rect 13 411 645 476 46ffffff 46ffffff 46ffffff 46ffffff
 text 12 81 00000000 00000000
@@ -14495,8 +13488,9 @@ rect 632 632 635 635 50000000 00000000 00000000 00000000
 rect 632 32 635 35 00000000 00000000 50000000 00000000
 rect 632 36 635 631 50000000 00000000 50000000 00000000
 rect 64 107 597 138 41ffffff 41ffffff 41ffffff 41ffffff
-rect 35 109 61 135 591f1f1f 591f1f1f 591f1f1f 591f1f1f
-line 37 122 60 122 ffffffff ffffffff 0
+text 33 106 b0ffffff 00000000
+  font-height 32 gap 0 background-width 0 lines 1
+  color default:00000000 background default:00000000 "\x90"
 text 64 73 00000000 00000000
   font-height 32 gap 1 background-width 0 lines 8
   color ff33ff33 background 00000000 ""

@@ -144,9 +144,34 @@ static int TwCodepointForByte(int _Ch)
     return _Ch;
 }
 
+// What is drawn inside an indicator box.
+typedef enum
+{
+    TW_MARK_NONE,
+    TW_MARK_CHECK,
+    TW_MARK_CHEVRON_RIGHT,
+    TW_MARK_CHEVRON_DOWN
+} ETwMark;
+
 static bool TwIsIndicatorByte(int _Ch)
 {
-    return _Ch==TW_CHAR_CHECKED || _Ch==TW_CHAR_UNCHECKED;
+    return _Ch==TW_CHAR_CHECKED || _Ch==TW_CHAR_UNCHECKED || _Ch==TW_CHAR_FOLD_CLOSED || _Ch==TW_CHAR_FOLD_OPEN;
+}
+
+static bool TwIsFoldByte(int _Ch)
+{
+    return _Ch==TW_CHAR_FOLD_CLOSED || _Ch==TW_CHAR_FOLD_OPEN;
+}
+
+static ETwMark TwMarkForByte(int _Ch)
+{
+    switch( _Ch )
+    {
+    case TW_CHAR_CHECKED:     return TW_MARK_CHECK;
+    case TW_CHAR_FOLD_CLOSED: return TW_MARK_CHEVRON_RIGHT;
+    case TW_CHAR_FOLD_OPEN:   return TW_MARK_CHEVRON_DOWN;
+    default:                  return TW_MARK_NONE;
+    }
 }
 
 static float TwClamp01(float _v)
@@ -176,31 +201,54 @@ static float TwRoundedSquareDistance(float _Px, float _Py, float _Cx, float _Cy,
     return sqrtf(ox*ox + oy*oy) + (inside<0.0f ? inside : 0.0f) - _Radius;
 }
 
-// Side, in pixels, of the indicator box for a face whose capital letters are
-// _CapHeight pixels tall: a little taller than a capital, as UI checkboxes are.
+// Side, in pixels, of the bool indicator box for a face whose capital letters
+// are _CapHeight pixels tall: a little taller than a capital, as UI
+// checkboxes are.
 static int TwIndicatorSide(int _CapHeight)
 {
     int side = _CapHeight + 2;
     return side<5 ? 5 : side;
 }
 
-// Draws the bool indicator into the atlas cell at (_CellX,_CellY), _CellW
-// wide: a rounded square resting on the baseline, with a check mark inside
-// when _Checked. Strokes are antialiased by coverage of distance fields.
+// The fold handle box is larger than the bool box, but still fits the line.
+static int TwFoldSide(int _IndicatorSide, int _CellHeight)
+{
+    int side = _IndicatorSide + 3;
+    return side>_CellHeight-1 ? _CellHeight-1 : side;
+}
+
+// Indicator cell width: the box plus a side bearing on each side.
+static int TwIndicatorCellWidth(int _Side)
+{
+    return _Side + 2*(_Side/5 > 1 ? _Side/5 : 1);
+}
+
+// Draws an indicator into the atlas cell at (_CellX,_CellY), _CellW wide: a
+// rounded square of side _Side centred horizontally, its centre _CenterY
+// pixels below the cell top, with _Mark inside. The mark is two strokes
+// meeting at a corner. Strokes are antialiased by coverage of distance fields.
 static void TwDrawIndicator(unsigned char *_Tex, int _TexW, int _CellX, int _CellY, int _CellW, int _CellH,
-                            int _Baseline, int _Side, bool _Checked)
+                            float _CenterY, int _Side, ETwMark _Mark)
 {
     float side = (float)_Side;
     float stroke = side/9.0f < 1.0f ? 1.0f : side/9.0f;
     float half = 0.5f*(side - stroke);  // the outline's centre line lies inside the cell
     float cx = (float)_CellX + 0.5f*(float)_CellW;
-    float cy = (float)(_CellY + _Baseline) - 0.5f*side;
+    float cy = (float)_CellY + _CenterY;
     float radius = 0.22f*side;
-    // Check mark corners, as fractions of the box from its top-left corner.
+    // Mark strokes A-B and B-K, as fractions of the box from its top-left corner.
+    static const float marks[4][6] =
+    {
+        { 0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f  },  // none
+        { 0.26f, 0.52f, 0.43f, 0.69f, 0.75f, 0.33f },  // check
+        { 0.42f, 0.27f, 0.64f, 0.50f, 0.42f, 0.73f },  // chevron right
+        { 0.27f, 0.40f, 0.50f, 0.62f, 0.73f, 0.40f }   // chevron down
+    };
+    const float *m = marks[_Mark];
     float x0 = cx - 0.5f*side, y0 = cy - 0.5f*side;
-    float ax = x0 + 0.26f*side, ay = y0 + 0.52f*side;
-    float bx = x0 + 0.43f*side, by = y0 + 0.69f*side;
-    float kx = x0 + 0.75f*side, ky = y0 + 0.33f*side;
+    float ax = x0 + m[0]*side, ay = y0 + m[1]*side;
+    float bx = x0 + m[2]*side, by = y0 + m[3]*side;
+    float kx = x0 + m[4]*side, ky = y0 + m[5]*side;
     int x, y;
 
     for( y=_CellY; y<_CellY+_CellH; ++y )
@@ -209,7 +257,7 @@ static void TwDrawIndicator(unsigned char *_Tex, int _TexW, int _CellX, int _Cel
             float px = (float)x + 0.5f, py = (float)y + 0.5f;
             float d = fabsf(TwRoundedSquareDistance(px, py, cx, cy, half, radius));
             float a = TwClamp01(0.5f*stroke + 0.5f - d);
-            if( _Checked )
+            if( _Mark!=TW_MARK_NONE )
             {
                 float dc = TwSegmentDistance(px, py, ax, ay, bx, by);
                 float d2 = TwSegmentDistance(px, py, bx, by, kx, ky);
@@ -236,7 +284,7 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     int cellW[TW_NUM_CHARS], cellX[TW_NUM_CHARS], cellY[TW_NUM_CHARS];
     int i, row, col, x, y, maxAdvance, usedWidth, rows, atlasW, atlasH;
     int x0, y0, x1, y1, gw, gh, gx, gy;
-    int indicatorSide;
+    int indicatorSide, foldSide;
     unsigned char *glyph;
     float du = 0.0f, dv = 0.0f;
 
@@ -255,6 +303,7 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         int hx0, hy0, hx1, hy1;
         stbtt_GetCodepointBox(&info, 'H', &hx0, &hy0, &hx1, &hy1);
         indicatorSide = TwIndicatorSide(TwRound((float)hy1 * scale));
+        foldSide = TwFoldSide(indicatorSide, _CellHeight);
     }
 
     // Integer advance per glyph; the cell is exactly that wide.
@@ -265,8 +314,8 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         int glyphIndex = stbtt_FindGlyphIndex(&info, TwCodepointForByte(TW_FIRST_CHAR + i));
         stbtt_GetGlyphHMetrics(&info, glyphIndex, &advance, &lsb);
         cellW[i] = TwRound((float)advance * scale);
-        if( TwIsIndicatorByte(TW_FIRST_CHAR + i) )  // drawn box plus side bearings
-            cellW[i] = indicatorSide + 2*(indicatorSide/5 > 1 ? indicatorSide/5 : 1);
+        if( TwIsIndicatorByte(TW_FIRST_CHAR + i) )
+            cellW[i] = TwIndicatorCellWidth(TwIsFoldByte(TW_FIRST_CHAR + i) ? foldSide : indicatorSide);
         if( cellW[i]<1 )
             cellW[i] = 1;
         if( cellW[i]>maxAdvance )
@@ -335,9 +384,12 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         stbtt_GetGlyphBitmapBox(&info, glyphIndex, scale, scale, &x0, &y0, &x1, &y1);
         gw = x1 - x0;
         gh = y1 - y0;
-        if( TwIsIndicatorByte(ch) )
+        if( TwIsFoldByte(ch) )  // centred in the line
             TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
-                            baseline, indicatorSide, ch==TW_CHAR_CHECKED);
+                            0.5f*(float)_CellHeight, foldSide, TwMarkForByte(ch));
+        else if( TwIsIndicatorByte(ch) )  // resting on the baseline, like a letter
+            TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
+                            (float)baseline - 0.5f*(float)indicatorSide, indicatorSide, TwMarkForByte(ch));
         else if( gw>0 && gh>0 )
         {
             glyph = (unsigned char *)malloc((size_t)gw*gh);

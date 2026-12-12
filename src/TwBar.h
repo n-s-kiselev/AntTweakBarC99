@@ -584,6 +584,7 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
 
     CHierTagArray           m_HierTags;
     void *                  m_TitleTextObj;
+    void *                  m_FoldTextObj[2];   // group fold handle glyph: [0] closed, [1] open
     void *                  m_LabelsTextObj;
     void *                  m_ValuesTextObj;
     void *                  m_ShortcutTextObj;

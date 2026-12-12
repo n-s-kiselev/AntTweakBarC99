@@ -2885,6 +2885,8 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_DragFreeY = 0;
 
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
+    Bar->m_FoldTextObj[0] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
+    Bar->m_FoldTextObj[1] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_LabelsTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ValuesTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ShortcutTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
@@ -2924,6 +2926,9 @@ void CTwBar_Destroy(CTwBar *_Bar)
         CTwMgr_Maximize(g_TwMgr, _Bar);
     if( _Bar->m_TitleTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_TitleTextObj);
+    for( int f=0; f<2; ++f )
+        if( _Bar->m_FoldTextObj[f] )
+            g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_FoldTextObj[f]);
     if( _Bar->m_LabelsTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_LabelsTextObj);
     if( _Bar->m_ValuesTextObj )
@@ -5006,6 +5011,13 @@ void CTwBar_Update(CTwBar *_Bar)
     Gr->BuildText(Gr, _Bar->m_TitleTextObj, &TitleC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
     sdsfree(Title);
 
+    // Group fold handles: one glyph each, drawn by TwFonts.c into the atlas.
+    {
+        const char *foldClosed = TW_STR_FOLD_CLOSED, *foldOpen = TW_STR_FOLD_OPEN;
+        Gr->BuildText(Gr, _Bar->m_FoldTextObj[0], &foldClosed, NULL, NULL, 1, _Bar->m_Font, 0, 0);
+        Gr->BuildText(Gr, _Bar->m_FoldTextObj[1], &foldOpen, NULL, NULL, 1, _Bar->m_Font, 0, 0);
+    }
+
     if( !_Bar->m_IsMinimized )
     {
         // Build labels
@@ -5153,7 +5165,6 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
     int dh0 = (_Bar->m_Font->m_CharHeight+_Bar->m_Sep-1-w)/2;
     if( dh0<0 )
         dh0 = 0;
-    int dh1 = dh0+w-1;
     int i, h=0;
 
     if( !_Bar->m_IsPopupList )
@@ -5179,25 +5190,16 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
                     Gr->DrawRect(Gr, x2+dx+3, y0, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, cb, cb, cb, cb);
                 }
 
-                if( _Bar->m_DrawHandles )
+                // Fold handle: a rounded box with a chevron, a glyph TwFonts.c
+                // draws into the atlas, centred on the handle column. Faded
+                // text colour at rest, full text colour when the row is hovered.
                 {
-                    Gr->DrawLine(Gr, dx+x2+1, y0+dh0+1, dx+x2+1, y0+dh1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                    Gr->DrawLine(Gr, dx+x0+1, y0+dh1+1, dx+x2+2, y0+dh1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
+                    int foldCh = Grp->m_Open ? TW_CHAR_FOLD_OPEN : TW_CHAR_FOLD_CLOSED;
+                    int fx = dx + x1 + 1 - _Bar->m_Font->m_CharWidth[foldCh]/2;
+                    int fy = y0 + dh0 + w/2 - _Bar->m_Font->m_CharHeight/2;
+                    color32 col = (h==_Bar->m_HighlightedLine) ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0xb0000000);
+                    Gr->DrawText(Gr, _Bar->m_FoldTextObj[Grp->m_Open ? 1 : 0], fx, fy, col, 0);
                 }
-
-                //Gr->DrawRect(Gr, x0+1, y0+dh0+1, x2-1, y0+dh1-1, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighBtn : _Bar->m_ColBtn, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighBtn : _Bar->m_ColBtn, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighBtn : _Bar->m_ColBtn, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighBtn : _Bar->m_ColBtn);
-                Gr->DrawRect(Gr, dx+x0, y0+dh0, dx+x2, y0+dh1, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighFold : _Bar->m_ColFold, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighFold : _Bar->m_ColFold, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighFold : _Bar->m_ColFold, (h==_Bar->m_HighlightedLine) ? _Bar->m_ColHighFold : _Bar->m_ColFold);
-                if( _Bar->m_DrawHandles )
-                {
-                    Gr->DrawLine(Gr, dx+x0, y0+dh0, dx+x2, y0+dh0, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                    Gr->DrawLine(Gr, dx+x2, y0+dh0, dx+x2, y0+dh1+1, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                    Gr->DrawLine(Gr, dx+x2, y0+dh1, dx+x0, y0+dh1, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                    Gr->DrawLine(Gr, dx+x0, y0+dh1, dx+x0, y0+dh0, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                }
-                
-                Gr->DrawLine(Gr, dx+x0+2, y0+dh0+w/2, dx+x2-1, y0+dh0+w/2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
-                if( !Grp->m_Open )
-                    Gr->DrawLine(Gr, dx+x1, y0+dh0+2, dx+x1, y0+dh1-1, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
             }
             else if( ((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Type==TW_TYPE_HELP_GRP && _Bar->m_ColHelpBg!=0 )
                 Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX0+_Bar->m_HierTags.items[h].m_Var->m_LeftMargin, y0+_Bar->m_HierTags.items[h].m_Var->m_TopMargin, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1, _Bar->m_ColHelpBg, _Bar->m_ColHelpBg, _Bar->m_ColHelpBg, _Bar->m_ColHelpBg);
