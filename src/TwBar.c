@@ -5144,6 +5144,36 @@ void CTwBar_Update(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
+// Filled triangle with smooth edges: the renderer does not antialias
+// polygons, so the fill is outlined by antialiased lines of the same colour.
+static void DrawSmoothTriangle(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, int _X2, int _Y2, color32 _Color)
+{
+    int vertices[6] = { _X0, _Y0, _X1, _Y1, _X2, _Y2 };
+    color32 colors[3] = { _Color, _Color, _Color };
+    _Gr->DrawTriangles(_Gr, 1, vertices, colors, TW_GRAPH_CULL_NONE);
+    _Gr->DrawLine(_Gr, _X0, _Y0, _X1, _Y1, _Color, _Color, true);
+    _Gr->DrawLine(_Gr, _X1, _Y1, _X2, _Y2, _Color, _Color, true);
+    _Gr->DrawLine(_Gr, _X2, _Y2, _X0, _Y0, _Color, _Color, true);
+}
+
+// Minimize/maximize arrow: a filled triangle centred in the wm x wm button
+// whose top-left corner is (_Xm,_Ym), pointing down (minimize) or up (maximize).
+static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, color32 _Color)
+{
+    int halfBase = (_Wm*3)/10;           // base about 60% of the button
+    int height = (_Wm*3+5)/10;           // height about 30%
+    int cx = _Xm + (_Wm+1)/2;
+    int top = _Ym + (_Wm+1)/2 - height/2;
+    if( halfBase<2 )
+        halfBase = 2;
+    if( height<2 )
+        height = 2;
+    if( _PointsDown )
+        DrawSmoothTriangle(_Gr, cx-halfBase, top, cx+halfBase, top, cx, top+height, _Color);
+    else
+        DrawSmoothTriangle(_Gr, cx-halfBase, top+height, cx+halfBase, top+height, cx, top, _Color);
+}
+
 void CTwBar_DrawHierHandle(CTwBar *_Bar)
 {
     assert(_Bar->m_Font);
@@ -5296,8 +5326,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, xm+wm/3+((wm<9)?1:0)-1, _Bar->m_PosY+4+wm/3-((wm<9)?0:1), xm+wm/2, _Bar->m_PosY+2+wm-1, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-            Gr->DrawLine(Gr, xm+wm-wm/3+((wm<9)?0:1), _Bar->m_PosY+4+wm/3-((wm<9)?0:1), xm+wm/2, _Bar->m_PosY+2+wm-1, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
+            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, _Bar->m_ColTitleText);
         }
 
         if( g_TwMgr->m_FontResizable ) // Draw font button
@@ -5954,8 +5983,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                 Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4, xm+wm+1, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4+wm, xm, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, xm+wm/3-1, _Bar->m_MinPosY+3+wm-wm/3, xm+wm/2, _Bar->m_MinPosY+6, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-                Gr->DrawLine(Gr, xm+wm-wm/3+1, _Bar->m_MinPosY+3+wm-wm/3, xm+wm/2, _Bar->m_MinPosY+6, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
+                DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, _Bar->m_ColTitleText);
             }
         }
         else
