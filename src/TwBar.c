@@ -5144,34 +5144,26 @@ void CTwBar_Update(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
-// Filled triangle with smooth edges: the renderer does not antialias
-// polygons, so the fill is outlined by antialiased lines of the same colour.
-static void DrawSmoothTriangle(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, int _X2, int _Y2, color32 _Color)
+// Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a stack
+// of horizontal lines two pixels apart, each one pixel shorter at both ends
+// than the one before, with a shadow line under each. Centred in the
+// _Wm x _Wm button whose top-left corner is (_Xm,_Ym), pointing down
+// (minimize, list) or up (maximize).
+static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, color32 _Color, color32 _Shadow)
 {
-    int vertices[6] = { _X0, _Y0, _X1, _Y1, _X2, _Y2 };
-    color32 colors[3] = { _Color, _Color, _Color };
-    _Gr->DrawTriangles(_Gr, 1, vertices, colors, TW_GRAPH_CULL_NONE);
-    _Gr->DrawLine(_Gr, _X0, _Y0, _X1, _Y1, _Color, _Color, true);
-    _Gr->DrawLine(_Gr, _X1, _Y1, _X2, _Y2, _Color, _Color, true);
-    _Gr->DrawLine(_Gr, _X2, _Y2, _X0, _Y0, _Color, _Color, true);
-}
-
-// Minimize/maximize arrow: a filled triangle centred in the wm x wm button
-// whose top-left corner is (_Xm,_Ym), pointing down (minimize) or up (maximize).
-static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, color32 _Color)
-{
-    int halfBase = (_Wm*3)/10;           // base about 60% of the button
-    int height = (_Wm*3+5)/10;           // height about 30%
-    int cx = _Xm + (_Wm+1)/2;
-    int top = _Ym + (_Wm+1)/2 - height/2;
+    int halfBase = (_Wm*3)/10 - 1;          // base about 60% of the button, less one line
     if( halfBase<2 )
         halfBase = 2;
-    if( height<2 )
-        height = 2;
-    if( _PointsDown )
-        DrawSmoothTriangle(_Gr, cx-halfBase, top, cx+halfBase, top, cx, top+height, _Color);
-    else
-        DrawSmoothTriangle(_Gr, cx-halfBase, top+height, cx+halfBase, top+height, cx, top, _Color);
+    int height = 2*halfBase;                // two pixels per line
+    int cx = _Xm + _Wm/2;
+    int top = _Ym + (_Wm-height)/2;
+    for( int i=0; i<halfBase; ++i )
+    {
+        int y = _PointsDown ? top+2*i : top+height-2-2*i;
+        int xl = cx-halfBase+i, xr = cx+halfBase+1-i;
+        _Gr->DrawLine(_Gr, xl+1, y+1, xr+1, y+1, _Shadow, _Shadow, false);
+        _Gr->DrawLine(_Gr, xl, y, xr, y, _Color, _Color, false);
+    }
 }
 
 void CTwBar_DrawHierHandle(CTwBar *_Bar)
@@ -5326,7 +5318,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, xm, _Bar->m_PosY+3+wm, xm, _Bar->m_PosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4, xm+wm+1, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             Gr->DrawLine(Gr, xm+wm+1, _Bar->m_PosY+4+wm, xm, _Bar->m_PosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, _Bar->m_ColTitleText);
+            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
         }
 
         if( g_TwMgr->m_FontResizable ) // Draw font button
@@ -5716,12 +5708,12 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         // [v]
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-1, y0+_Bar->m_Font->m_CharHeight-2, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightListBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
                         {
-                            // Same filled down-pointing triangle as the minimize
-                            // button, in the largest square fitting the button.
+                            // Same down-pointing arrow as the minimize button, in
+                            // the largest square fitting the button.
                             int bx0 = _Bar->m_PosX+_Bar->m_VarX2-bw+1, by0 = y0+1;
                             int bwid = bw-2, bhgt = _Bar->m_Font->m_CharHeight-3;
                             int side = (bwid<bhgt) ? bwid : bhgt;
-                            DrawButtonTriangle(Gr, bx0+(bwid-side)/2, by0+(bhgt-side)/2, side, true, _Bar->m_ColTitleText);
+                            DrawButtonTriangle(Gr, bx0+(bwid-side)/2, by0+(bhgt-side)/2, side, true, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
                         }
                     }
                     // Bool [<>] button: not drawn any more. The value cell itself now
@@ -5993,7 +5985,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                 Gr->DrawLine(Gr, xm, _Bar->m_MinPosY+3+wm, xm, _Bar->m_MinPosY+3, _Bar->m_ColLine, _Bar->m_ColLine, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4, xm+wm+1, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
                 Gr->DrawLine(Gr, xm+wm+1, _Bar->m_MinPosY+4+wm, xm, _Bar->m_MinPosY+4+wm, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, _Bar->m_ColTitleText);
+                DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
             }
         }
         else

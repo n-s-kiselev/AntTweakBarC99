@@ -209,13 +209,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -394,13 +391,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -582,13 +576,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -652,13 +643,10 @@ rect 687 222 725 226 ffffffff ffffffff ffffffff ffffffff
 rect 416 218 725 226 bfffffff bfffffff bfffffff bfffffff
 rect 416 218 725 226 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 719 85 725 93 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  720 88 ffffffff
-  724 88 ffffffff
-  722 90 ffffffff
-line 720 88 724 88 ffffffff ffffffff 1
-line 724 88 722 90 ffffffff ffffffff 1
-line 722 90 720 88 ffffffff ffffffff 1
+line 721 88 726 88 99000000 99000000 0
+line 720 87 725 87 ffffffff ffffffff 0
+line 722 90 725 90 99000000 99000000 0
+line 721 89 724 89 ffffffff ffffffff 0
 rect 414 52 415 56 ffffffff ffffffff ffffffff ffffffff
 line 415 57 416 57 99000000 99000000 0
 line 416 57 416 52 99000000 99000000 0
@@ -772,13 +760,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -842,13 +827,10 @@ rect 687 222 725 226 ffffffff ffffffff ffffffff ffffffff
 rect 416 218 725 226 bfffffff bfffffff bfffffff bfffffff
 rect 416 218 725 226 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 719 85 725 93 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  720 88 ffffffff
-  724 88 ffffffff
-  722 90 ffffffff
-line 720 88 724 88 ffffffff ffffffff 1
-line 724 88 722 90 ffffffff ffffffff 1
-line 722 90 720 88 ffffffff ffffffff 1
+line 721 88 726 88 99000000 99000000 0
+line 720 87 725 87 ffffffff ffffffff 0
+line 722 90 725 90 99000000 99000000 0
+line 721 89 724 89 ffffffff ffffffff 0
 rect 414 52 415 56 ffffffff ffffffff ffffffff ffffffff
 line 415 57 416 57 99000000 99000000 0
 line 416 57 416 52 99000000 99000000 0
@@ -962,13 +944,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -1032,13 +1011,10 @@ rect 687 222 725 226 ffffffff ffffffff ffffffff ffffffff
 rect 416 218 725 226 bfffffff bfffffff bfffffff bfffffff
 rect 416 218 725 226 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 719 85 725 93 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  720 88 ffffffff
-  724 88 ffffffff
-  722 90 ffffffff
-line 720 88 724 88 ffffffff ffffffff 1
-line 724 88 722 90 ffffffff ffffffff 1
-line 722 90 720 88 ffffffff ffffffff 1
+line 721 88 726 88 99000000 99000000 0
+line 720 87 725 87 ffffffff ffffffff 0
+line 722 90 725 90 99000000 99000000 0
+line 721 89 724 89 ffffffff ffffffff 0
 rect 414 52 415 56 ffffffff ffffffff ffffffff ffffffff
 line 415 57 416 57 99000000 99000000 0
 line 416 57 416 52 99000000 99000000 0
@@ -1152,13 +1128,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -1222,13 +1195,10 @@ rect 687 222 725 226 ffffffff ffffffff ffffffff ffffffff
 rect 416 218 725 226 bfffffff bfffffff bfffffff bfffffff
 rect 416 218 725 226 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 719 85 725 93 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  720 88 ffffffff
-  724 88 ffffffff
-  722 90 ffffffff
-line 720 88 724 88 ffffffff ffffffff 1
-line 724 88 722 90 ffffffff ffffffff 1
-line 722 90 720 88 ffffffff ffffffff 1
+line 721 88 726 88 99000000 99000000 0
+line 720 87 725 87 ffffffff ffffffff 0
+line 722 90 725 90 99000000 99000000 0
+line 721 89 724 89 ffffffff ffffffff 0
 rect 414 52 415 56 ffffffff ffffffff ffffffff ffffffff
 line 415 57 416 57 99000000 99000000 0
 line 416 57 416 52 99000000 99000000 0
@@ -1365,13 +1335,10 @@ line 724 49 718 49 99ffffff 99ffffff 0
 line 718 49 718 43 99ffffff 99ffffff 0
 line 725 44 725 50 99000000 99000000 0
 line 725 50 718 50 99000000 99000000 0
-triangles 1 0
-  719 45 ffffffff
-  723 45 ffffffff
-  721 47 ffffffff
-line 719 45 723 45 ffffffff ffffffff 1
-line 723 45 721 47 ffffffff ffffffff 1
-line 721 47 719 45 ffffffff ffffffff 1
+line 720 45 725 45 99000000 99000000 0
+line 719 44 724 44 ffffffff ffffffff 0
+line 721 47 724 47 99000000 99000000 0
+line 720 46 723 46 ffffffff ffffffff 0
 rect 54 44 58 49 4f587da3 4f587da3 4f587da3 4f587da3
 line 53 43 59 43 99ffffff 99ffffff 0
 line 59 43 59 49 99ffffff 99ffffff 0
@@ -2176,13 +2143,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -2377,13 +2341,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -2581,13 +2542,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -2651,13 +2609,10 @@ rect 684 266 722 271 ffffffff ffffffff ffffffff ffffffff
 rect 413 260 722 271 bfffffff bfffffff bfffffff bfffffff
 rect 413 260 722 271 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 714 94 722 105 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  716 98 ffffffff
-  720 98 ffffffff
-  718 100 ffffffff
-line 716 98 720 98 ffffffff ffffffff 1
-line 720 98 718 100 ffffffff ffffffff 1
-line 718 100 716 98 ffffffff ffffffff 1
+line 717 98 722 98 99000000 99000000 0
+line 716 97 721 97 ffffffff ffffffff 0
+line 718 100 721 100 99000000 99000000 0
+line 717 99 720 99 ffffffff ffffffff 0
 rect 411 55 412 59 ffffffff ffffffff ffffffff ffffffff
 line 412 60 413 60 99000000 99000000 0
 line 413 60 413 55 99000000 99000000 0
@@ -2787,13 +2742,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -2857,13 +2809,10 @@ rect 684 266 722 271 ffffffff ffffffff ffffffff ffffffff
 rect 413 260 722 271 bfffffff bfffffff bfffffff bfffffff
 rect 413 260 722 271 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 714 94 722 105 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  716 98 ffffffff
-  720 98 ffffffff
-  718 100 ffffffff
-line 716 98 720 98 ffffffff ffffffff 1
-line 720 98 718 100 ffffffff ffffffff 1
-line 718 100 716 98 ffffffff ffffffff 1
+line 717 98 722 98 99000000 99000000 0
+line 716 97 721 97 ffffffff ffffffff 0
+line 718 100 721 100 99000000 99000000 0
+line 717 99 720 99 ffffffff ffffffff 0
 rect 411 55 412 59 ffffffff ffffffff ffffffff ffffffff
 line 412 60 413 60 99000000 99000000 0
 line 413 60 413 55 99000000 99000000 0
@@ -2993,13 +2942,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -3063,13 +3009,10 @@ rect 684 266 722 271 ffffffff ffffffff ffffffff ffffffff
 rect 413 260 722 271 bfffffff bfffffff bfffffff bfffffff
 rect 413 260 722 271 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 714 94 722 105 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  716 98 ffffffff
-  720 98 ffffffff
-  718 100 ffffffff
-line 716 98 720 98 ffffffff ffffffff 1
-line 720 98 718 100 ffffffff ffffffff 1
-line 718 100 716 98 ffffffff ffffffff 1
+line 717 98 722 98 99000000 99000000 0
+line 716 97 721 97 ffffffff ffffffff 0
+line 718 100 721 100 99000000 99000000 0
+line 717 99 720 99 ffffffff ffffffff 0
 rect 411 55 412 59 ffffffff ffffffff ffffffff ffffffff
 line 412 60 413 60 99000000 99000000 0
 line 413 60 413 55 99000000 99000000 0
@@ -3199,13 +3142,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -3269,13 +3209,10 @@ rect 684 266 722 271 ffffffff ffffffff ffffffff ffffffff
 rect 413 260 722 271 bfffffff bfffffff bfffffff bfffffff
 rect 413 260 722 271 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 714 94 722 105 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  716 98 ffffffff
-  720 98 ffffffff
-  718 100 ffffffff
-line 716 98 720 98 ffffffff ffffffff 1
-line 720 98 718 100 ffffffff ffffffff 1
-line 718 100 716 98 ffffffff ffffffff 1
+line 717 98 722 98 99000000 99000000 0
+line 716 97 721 97 ffffffff ffffffff 0
+line 718 100 721 100 99000000 99000000 0
+line 717 99 720 99 ffffffff ffffffff 0
 rect 411 55 412 59 ffffffff ffffffff ffffffff ffffffff
 line 412 60 413 60 99000000 99000000 0
 line 413 60 413 55 99000000 99000000 0
@@ -3428,13 +3365,10 @@ line 720 51 712 51 99ffffff 99ffffff 0
 line 712 51 712 43 99ffffff 99ffffff 0
 line 721 44 721 52 99000000 99000000 0
 line 721 52 712 52 99000000 99000000 0
-triangles 1 0
-  714 46 ffffffff
-  718 46 ffffffff
-  716 48 ffffffff
-line 714 46 718 46 ffffffff ffffffff 1
-line 718 46 716 48 ffffffff ffffffff 1
-line 716 48 714 46 ffffffff ffffffff 1
+line 715 46 720 46 99000000 99000000 0
+line 714 45 719 45 ffffffff ffffffff 0
+line 716 48 719 48 99000000 99000000 0
+line 715 47 718 47 ffffffff ffffffff 0
 rect 57 44 63 51 4f587da3 4f587da3 4f587da3 4f587da3
 line 56 43 64 43 99ffffff 99ffffff 0
 line 64 43 64 51 99ffffff 99ffffff 0
@@ -4309,13 +4243,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -4518,13 +4449,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -4730,13 +4658,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -4800,13 +4725,10 @@ rect 682 295 720 301 ffffffff ffffffff ffffffff ffffffff
 rect 411 288 720 301 bfffffff bfffffff bfffffff bfffffff
 rect 411 288 720 301 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 710 100 720 113 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  712 105 ffffffff
-  718 105 ffffffff
-  715 108 ffffffff
-line 712 105 718 105 ffffffff ffffffff 1
-line 718 105 715 108 ffffffff ffffffff 1
-line 715 108 712 105 ffffffff ffffffff 1
+line 714 105 719 105 99000000 99000000 0
+line 713 104 718 104 ffffffff ffffffff 0
+line 715 107 718 107 99000000 99000000 0
+line 714 106 717 106 ffffffff ffffffff 0
 rect 409 57 410 61 ffffffff ffffffff ffffffff ffffffff
 line 410 62 411 62 99000000 99000000 0
 line 411 62 411 57 99000000 99000000 0
@@ -4944,13 +4866,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -5014,13 +4933,10 @@ rect 682 295 720 301 ffffffff ffffffff ffffffff ffffffff
 rect 411 288 720 301 bfffffff bfffffff bfffffff bfffffff
 rect 411 288 720 301 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 710 100 720 113 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  712 105 ffffffff
-  718 105 ffffffff
-  715 108 ffffffff
-line 712 105 718 105 ffffffff ffffffff 1
-line 718 105 715 108 ffffffff ffffffff 1
-line 715 108 712 105 ffffffff ffffffff 1
+line 714 105 719 105 99000000 99000000 0
+line 713 104 718 104 ffffffff ffffffff 0
+line 715 107 718 107 99000000 99000000 0
+line 714 106 717 106 ffffffff ffffffff 0
 rect 409 57 410 61 ffffffff ffffffff ffffffff ffffffff
 line 410 62 411 62 99000000 99000000 0
 line 411 62 411 57 99000000 99000000 0
@@ -5158,13 +5074,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -5228,13 +5141,10 @@ rect 682 295 720 301 ffffffff ffffffff ffffffff ffffffff
 rect 411 288 720 301 bfffffff bfffffff bfffffff bfffffff
 rect 411 288 720 301 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 710 100 720 113 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  712 105 ffffffff
-  718 105 ffffffff
-  715 108 ffffffff
-line 712 105 718 105 ffffffff ffffffff 1
-line 718 105 715 108 ffffffff ffffffff 1
-line 715 108 712 105 ffffffff ffffffff 1
+line 714 105 719 105 99000000 99000000 0
+line 713 104 718 104 ffffffff ffffffff 0
+line 715 107 718 107 99000000 99000000 0
+line 714 106 717 106 ffffffff ffffffff 0
 rect 409 57 410 61 ffffffff ffffffff ffffffff ffffffff
 line 410 62 411 62 99000000 99000000 0
 line 411 62 411 57 99000000 99000000 0
@@ -5372,13 +5282,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -5442,13 +5349,10 @@ rect 682 295 720 301 ffffffff ffffffff ffffffff ffffffff
 rect 411 288 720 301 bfffffff bfffffff bfffffff bfffffff
 rect 411 288 720 301 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 710 100 720 113 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  712 105 ffffffff
-  718 105 ffffffff
-  715 108 ffffffff
-line 712 105 718 105 ffffffff ffffffff 1
-line 718 105 715 108 ffffffff ffffffff 1
-line 715 108 712 105 ffffffff ffffffff 1
+line 714 105 719 105 99000000 99000000 0
+line 713 104 718 104 ffffffff ffffffff 0
+line 715 107 718 107 99000000 99000000 0
+line 714 106 717 106 ffffffff ffffffff 0
 rect 409 57 410 61 ffffffff ffffffff ffffffff ffffffff
 line 410 62 411 62 99000000 99000000 0
 line 411 62 411 57 99000000 99000000 0
@@ -5609,13 +5513,10 @@ line 718 53 708 53 99ffffff 99ffffff 0
 line 708 53 708 43 99ffffff 99ffffff 0
 line 719 44 719 54 99000000 99000000 0
 line 719 54 708 54 99000000 99000000 0
-triangles 1 0
-  710 47 ffffffff
-  716 47 ffffffff
-  713 50 ffffffff
-line 710 47 716 47 ffffffff ffffffff 1
-line 716 47 713 50 ffffffff ffffffff 1
-line 713 50 710 47 ffffffff ffffffff 1
+line 712 47 717 47 99000000 99000000 0
+line 711 46 716 46 ffffffff ffffffff 0
+line 713 49 716 49 99000000 99000000 0
+line 712 48 715 48 ffffffff ffffffff 0
 rect 59 44 67 53 4f587da3 4f587da3 4f587da3 4f587da3
 line 58 43 68 43 99ffffff 99ffffff 0
 line 68 43 68 53 99ffffff 99ffffff 0
@@ -6553,13 +6454,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -6786,13 +6686,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -7022,13 +6921,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -7092,13 +6990,12 @@ rect 676 382 714 391 ffffffff ffffffff ffffffff ffffffff
 rect 405 372 714 391 bfffffff bfffffff bfffffff bfffffff
 rect 405 372 714 391 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 700 118 714 137 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  703 125 ffffffff
-  711 125 ffffffff
-  707 129 ffffffff
-line 703 125 711 125 ffffffff ffffffff 1
-line 711 125 707 129 ffffffff ffffffff 1
-line 707 129 703 125 ffffffff ffffffff 1
+line 705 125 712 125 99000000 99000000 0
+line 704 124 711 124 ffffffff ffffffff 0
+line 706 127 711 127 99000000 99000000 0
+line 705 126 710 126 ffffffff ffffffff 0
+line 707 129 710 129 99000000 99000000 0
+line 706 128 709 128 ffffffff ffffffff 0
 rect 403 63 404 67 ffffffff ffffffff ffffffff ffffffff
 line 404 68 405 68 99000000 99000000 0
 line 405 68 405 63 99000000 99000000 0
@@ -7260,13 +7157,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -7330,13 +7226,12 @@ rect 676 382 714 391 ffffffff ffffffff ffffffff ffffffff
 rect 405 372 714 391 bfffffff bfffffff bfffffff bfffffff
 rect 405 372 714 391 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 700 118 714 137 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  703 125 ffffffff
-  711 125 ffffffff
-  707 129 ffffffff
-line 703 125 711 125 ffffffff ffffffff 1
-line 711 125 707 129 ffffffff ffffffff 1
-line 707 129 703 125 ffffffff ffffffff 1
+line 705 125 712 125 99000000 99000000 0
+line 704 124 711 124 ffffffff ffffffff 0
+line 706 127 711 127 99000000 99000000 0
+line 705 126 710 126 ffffffff ffffffff 0
+line 707 129 710 129 99000000 99000000 0
+line 706 128 709 128 ffffffff ffffffff 0
 rect 403 63 404 67 ffffffff ffffffff ffffffff ffffffff
 line 404 68 405 68 99000000 99000000 0
 line 405 68 405 63 99000000 99000000 0
@@ -7498,13 +7393,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -7568,13 +7462,12 @@ rect 676 382 714 391 ffffffff ffffffff ffffffff ffffffff
 rect 405 372 714 391 bfffffff bfffffff bfffffff bfffffff
 rect 405 372 714 391 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 700 118 714 137 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  703 125 ffffffff
-  711 125 ffffffff
-  707 129 ffffffff
-line 703 125 711 125 ffffffff ffffffff 1
-line 711 125 707 129 ffffffff ffffffff 1
-line 707 129 703 125 ffffffff ffffffff 1
+line 705 125 712 125 99000000 99000000 0
+line 704 124 711 124 ffffffff ffffffff 0
+line 706 127 711 127 99000000 99000000 0
+line 705 126 710 126 ffffffff ffffffff 0
+line 707 129 710 129 99000000 99000000 0
+line 706 128 709 128 ffffffff ffffffff 0
 rect 403 63 404 67 ffffffff ffffffff ffffffff ffffffff
 line 404 68 405 68 99000000 99000000 0
 line 405 68 405 63 99000000 99000000 0
@@ -7759,13 +7652,12 @@ line 712 59 696 59 99ffffff 99ffffff 0
 line 696 59 696 43 99ffffff 99ffffff 0
 line 713 44 713 60 99000000 99000000 0
 line 713 60 696 60 99000000 99000000 0
-triangles 1 0
-  700 49 ffffffff
-  708 49 ffffffff
-  704 54 ffffffff
-line 700 49 708 49 ffffffff ffffffff 1
-line 708 49 704 54 ffffffff ffffffff 1
-line 704 54 700 49 ffffffff ffffffff 1
+line 702 49 709 49 99000000 99000000 0
+line 701 48 708 48 ffffffff ffffffff 0
+line 703 51 708 51 99000000 99000000 0
+line 702 50 707 50 ffffffff ffffffff 0
+line 704 53 707 53 99000000 99000000 0
+line 703 52 706 52 ffffffff ffffffff 0
 rect 65 44 79 59 4f587da3 4f587da3 4f587da3 4f587da3
 line 64 43 80 43 99ffffff 99ffffff 0
 line 80 43 80 59 99ffffff 99ffffff 0
@@ -8864,13 +8756,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -9121,13 +9016,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -9381,13 +9279,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -9451,13 +9352,14 @@ rect 670 469 708 481 ffffffff ffffffff ffffffff ffffffff
 rect 399 456 708 481 bfffffff bfffffff bfffffff bfffffff
 rect 399 456 708 481 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 690 136 708 161 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  694 146 ffffffff
-  704 146 ffffffff
-  699 151 ffffffff
-line 694 146 704 146 ffffffff ffffffff 1
-line 704 146 699 151 ffffffff ffffffff 1
-line 699 151 694 146 ffffffff ffffffff 1
+line 696 145 705 145 99000000 99000000 0
+line 695 144 704 144 ffffffff ffffffff 0
+line 697 147 704 147 99000000 99000000 0
+line 696 146 703 146 ffffffff ffffffff 0
+line 698 149 703 149 99000000 99000000 0
+line 697 148 702 148 ffffffff ffffffff 0
+line 699 151 702 151 99000000 99000000 0
+line 698 150 701 150 ffffffff ffffffff 0
 rect 397 69 398 73 ffffffff ffffffff ffffffff ffffffff
 line 398 74 399 74 99000000 99000000 0
 line 399 74 399 69 99000000 99000000 0
@@ -9643,13 +9545,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -9713,13 +9618,14 @@ rect 670 469 708 481 ffffffff ffffffff ffffffff ffffffff
 rect 399 456 708 481 bfffffff bfffffff bfffffff bfffffff
 rect 399 456 708 481 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 690 136 708 161 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  694 146 ffffffff
-  704 146 ffffffff
-  699 151 ffffffff
-line 694 146 704 146 ffffffff ffffffff 1
-line 704 146 699 151 ffffffff ffffffff 1
-line 699 151 694 146 ffffffff ffffffff 1
+line 696 145 705 145 99000000 99000000 0
+line 695 144 704 144 ffffffff ffffffff 0
+line 697 147 704 147 99000000 99000000 0
+line 696 146 703 146 ffffffff ffffffff 0
+line 698 149 703 149 99000000 99000000 0
+line 697 148 702 148 ffffffff ffffffff 0
+line 699 151 702 151 99000000 99000000 0
+line 698 150 701 150 ffffffff ffffffff 0
 rect 397 69 398 73 ffffffff ffffffff ffffffff ffffffff
 line 398 74 399 74 99000000 99000000 0
 line 399 74 399 69 99000000 99000000 0
@@ -9905,13 +9811,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -9975,13 +9884,14 @@ rect 670 469 708 481 ffffffff ffffffff ffffffff ffffffff
 rect 399 456 708 481 bfffffff bfffffff bfffffff bfffffff
 rect 399 456 708 481 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 690 136 708 161 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  694 146 ffffffff
-  704 146 ffffffff
-  699 151 ffffffff
-line 694 146 704 146 ffffffff ffffffff 1
-line 704 146 699 151 ffffffff ffffffff 1
-line 699 151 694 146 ffffffff ffffffff 1
+line 696 145 705 145 99000000 99000000 0
+line 695 144 704 144 ffffffff ffffffff 0
+line 697 147 704 147 99000000 99000000 0
+line 696 146 703 146 ffffffff ffffffff 0
+line 698 149 703 149 99000000 99000000 0
+line 697 148 702 148 ffffffff ffffffff 0
+line 699 151 702 151 99000000 99000000 0
+line 698 150 701 150 ffffffff ffffffff 0
 rect 397 69 398 73 ffffffff ffffffff ffffffff ffffffff
 line 398 74 399 74 99000000 99000000 0
 line 399 74 399 69 99000000 99000000 0
@@ -10190,13 +10100,16 @@ line 706 65 684 65 99ffffff 99ffffff 0
 line 684 65 684 43 99ffffff 99ffffff 0
 line 707 44 707 66 99000000 99000000 0
 line 707 66 684 66 99000000 99000000 0
-triangles 1 0
-  689 51 ffffffff
-  701 51 ffffffff
-  695 58 ffffffff
-line 689 51 701 51 ffffffff ffffffff 1
-line 701 51 695 58 ffffffff ffffffff 1
-line 695 58 689 51 ffffffff ffffffff 1
+line 691 50 702 50 99000000 99000000 0
+line 690 49 701 49 ffffffff ffffffff 0
+line 692 52 701 52 99000000 99000000 0
+line 691 51 700 51 ffffffff ffffffff 0
+line 693 54 700 54 99000000 99000000 0
+line 692 53 699 53 ffffffff ffffffff 0
+line 694 56 699 56 99000000 99000000 0
+line 693 55 698 55 ffffffff ffffffff 0
+line 695 58 698 58 99000000 99000000 0
+line 694 57 697 57 ffffffff ffffffff 0
 rect 71 44 91 65 4f587da3 4f587da3 4f587da3 4f587da3
 line 70 43 92 43 99ffffff 99ffffff 0
 line 92 43 92 65 99ffffff 99ffffff 0
@@ -11440,13 +11353,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
@@ -11713,13 +11631,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
@@ -11989,13 +11912,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
@@ -12059,13 +11987,16 @@ rect 666 527 704 541 ffffffff ffffffff ffffffff ffffffff
 rect 395 512 704 541 bfffffff bfffffff bfffffff bfffffff
 rect 395 512 704 541 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 684 148 704 177 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  688 159 ffffffff
-  700 159 ffffffff
-  694 165 ffffffff
-line 688 159 700 159 ffffffff ffffffff 1
-line 700 159 694 165 ffffffff ffffffff 1
-line 694 165 688 159 ffffffff ffffffff 1
+line 690 158 701 158 99000000 99000000 0
+line 689 157 700 157 ffffffff ffffffff 0
+line 691 160 700 160 99000000 99000000 0
+line 690 159 699 159 ffffffff ffffffff 0
+line 692 162 699 162 99000000 99000000 0
+line 691 161 698 161 ffffffff ffffffff 0
+line 693 164 698 164 99000000 99000000 0
+line 692 163 697 163 ffffffff ffffffff 0
+line 694 166 697 166 99000000 99000000 0
+line 693 165 696 165 ffffffff ffffffff 0
 rect 393 73 394 77 ffffffff ffffffff ffffffff ffffffff
 line 394 78 395 78 99000000 99000000 0
 line 395 78 395 73 99000000 99000000 0
@@ -12267,13 +12198,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
@@ -12337,13 +12273,16 @@ rect 666 527 704 541 ffffffff ffffffff ffffffff ffffffff
 rect 395 512 704 541 bfffffff bfffffff bfffffff bfffffff
 rect 395 512 704 541 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 684 148 704 177 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  688 159 ffffffff
-  700 159 ffffffff
-  694 165 ffffffff
-line 688 159 700 159 ffffffff ffffffff 1
-line 700 159 694 165 ffffffff ffffffff 1
-line 694 165 688 159 ffffffff ffffffff 1
+line 690 158 701 158 99000000 99000000 0
+line 689 157 700 157 ffffffff ffffffff 0
+line 691 160 700 160 99000000 99000000 0
+line 690 159 699 159 ffffffff ffffffff 0
+line 692 162 699 162 99000000 99000000 0
+line 691 161 698 161 ffffffff ffffffff 0
+line 693 164 698 164 99000000 99000000 0
+line 692 163 697 163 ffffffff ffffffff 0
+line 694 166 697 166 99000000 99000000 0
+line 693 165 696 165 ffffffff ffffffff 0
 rect 393 73 394 77 ffffffff ffffffff ffffffff ffffffff
 line 394 78 395 78 99000000 99000000 0
 line 395 78 395 73 99000000 99000000 0
@@ -12545,13 +12484,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
@@ -12615,13 +12559,16 @@ rect 666 527 704 541 ffffffff ffffffff ffffffff ffffffff
 rect 395 512 704 541 bfffffff bfffffff bfffffff bfffffff
 rect 395 512 704 541 ff4080c0 ff4080c0 ff4080c0 ff4080c0
 rect 684 148 704 177 4c587da3 4c587da3 4c587da3 4c587da3
-triangles 1 0
-  688 159 ffffffff
-  700 159 ffffffff
-  694 165 ffffffff
-line 688 159 700 159 ffffffff ffffffff 1
-line 700 159 694 165 ffffffff ffffffff 1
-line 694 165 688 159 ffffffff ffffffff 1
+line 690 158 701 158 99000000 99000000 0
+line 689 157 700 157 ffffffff ffffffff 0
+line 691 160 700 160 99000000 99000000 0
+line 690 159 699 159 ffffffff ffffffff 0
+line 692 162 699 162 99000000 99000000 0
+line 691 161 698 161 ffffffff ffffffff 0
+line 693 164 698 164 99000000 99000000 0
+line 692 163 697 163 ffffffff ffffffff 0
+line 694 166 697 166 99000000 99000000 0
+line 693 165 696 165 ffffffff ffffffff 0
 rect 393 73 394 77 ffffffff ffffffff ffffffff ffffffff
 line 394 78 395 78 99000000 99000000 0
 line 395 78 395 73 99000000 99000000 0
@@ -12846,13 +12793,18 @@ line 702 69 676 69 99ffffff 99ffffff 0
 line 676 69 676 43 99ffffff 99ffffff 0
 line 703 44 703 70 99000000 99000000 0
 line 703 70 676 70 99000000 99000000 0
-triangles 1 0
-  682 52 ffffffff
-  696 52 ffffffff
-  689 60 ffffffff
-line 682 52 696 52 ffffffff ffffffff 1
-line 696 52 689 60 ffffffff ffffffff 1
-line 689 60 682 52 ffffffff ffffffff 1
+line 684 51 697 51 99000000 99000000 0
+line 683 50 696 50 ffffffff ffffffff 0
+line 685 53 696 53 99000000 99000000 0
+line 684 52 695 52 ffffffff ffffffff 0
+line 686 55 695 55 99000000 99000000 0
+line 685 54 694 54 ffffffff ffffffff 0
+line 687 57 694 57 99000000 99000000 0
+line 686 56 693 56 ffffffff ffffffff 0
+line 688 59 693 59 99000000 99000000 0
+line 687 58 692 58 ffffffff ffffffff 0
+line 689 61 692 61 99000000 99000000 0
+line 688 60 691 60 ffffffff ffffffff 0
 rect 75 44 99 69 4f587da3 4f587da3 4f587da3 4f587da3
 line 74 43 100 43 99ffffff 99ffffff 0
 line 100 43 100 69 99ffffff 99ffffff 0
