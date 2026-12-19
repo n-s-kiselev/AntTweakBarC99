@@ -5516,8 +5516,12 @@ static int TwMouseEvent(ETwMouseAction _EventType, TwMouseButtonID _Button, int 
                 Handled = CTwBar_MouseButton(Bar, _Button, (_EventType==TW_MOUSE_PRESSED), _MouseX, _MouseY);
             else if( _EventType==TW_MOUSE_WHEEL )
             {
-                if( abs(_WheelPos-g_TwMgr->m_LastMouseWheelPos)<4 ) // avoid crazy wheel positions
-                    Handled = CTwBar_MouseWheel(Bar, _WheelPos, g_TwMgr->m_LastMouseWheelPos, _MouseX, _MouseY);
+                // A crazy jump of the wheel position scrolls nothing, but over a
+                // bar it is still the bar's, not the application's.
+                int PrevWheelPos = g_TwMgr->m_LastMouseWheelPos;
+                if( abs(_WheelPos-PrevWheelPos)>=4 )
+                    PrevWheelPos = _WheelPos;
+                Handled = CTwBar_MouseWheel(Bar, _WheelPos, PrevWheelPos, _MouseX, _MouseY);
             }
             if( Handled )
                 break;

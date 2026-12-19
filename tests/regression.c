@@ -431,6 +431,32 @@ static void test_snap(void)
     ++checks;
 }
 
+/* The wheel over a bar belongs to the bar even when it scrolls nothing, so an
+ * application zooming its scene on unhandled wheel events leaves it alone. */
+static void test_wheel(void)
+{
+    CHECK(TwInit(TW_OPENGL_CORE, NULL));
+    CHECK(TwWindowSize(800, 600));
+    TwBar *handle = TwNewBar("Wheel");
+    CHECK(handle);
+    int number = 1;
+    CHECK(TwAddVarRW(handle, "number", TW_TYPE_INT32, &number, NULL));
+    CHECK(TwDefine("Wheel position='100 100' size='200 150'"));
+    CHECK(TwDraw());
+
+    TwMouseMotion(150, 150);                /* over the bar */
+    CHECK(TwMouseWheel(1) == 1);            /* nothing to scroll: still the bar's */
+    CHECK(TwMouseWheel(1) == 1);            /* position unchanged (trackpad step) */
+    CHECK(TwMouseWheel(40) == 1);           /* crazy jump */
+    TwMouseMotion(500, 500);                /* off the bar */
+    CHECK(TwMouseWheel(41) == 0);
+    CHECK(TwMouseWheel(41) == 0);
+    checks += 5;
+
+    CHECK(TwDeleteBar(handle));
+    CHECK(TwTerminate());
+}
+
 static int compare_files(const char *expected_path, const char *actual_path)
 {
     /* Text mode tolerates native CRLF checkouts on Windows. */
@@ -476,6 +502,7 @@ int main(int argc, char **argv)
         for (int font = 1; font <= 3; ++font)
             test_scene(output, font, scale);
     test_snap();
+    test_wheel();
     CHECK(fclose(output) == 0);
     if (record) {
         FILE *actual = fopen(actual_path, "rb");

@@ -7313,6 +7313,11 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
 
 //  ---------------------------------------------------------------------------
 
+// Any wheel event over the bar is reported as handled, even one that scrolls
+// nothing (top or bottom reached, or a fractional trackpad step that did not
+// change the integer wheel position): the application uses the return value
+// to decide whether the wheel is its own, and must not zoom its scene while
+// the pointer is over a bar.
 bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _MouseY)
 {
     assert(g_TwMgr->m_Graph && g_TwMgr->m_WndHeight>0 && g_TwMgr->m_WndWidth>0);
@@ -7322,6 +7327,7 @@ bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _M
     bool Handled = false;
     if( !_Bar->m_IsMinimized && _MouseX>=_Bar->m_PosX && _MouseX<_Bar->m_PosX+_Bar->m_Width && _MouseY>=_Bar->m_PosY && _MouseY<_Bar->m_PosY+_Bar->m_Height )
     {
+        Handled = true;
         // If the cursor is over a multiline-text atom's own block and its text overflows,
         // scroll that widget instead of the bar; otherwise fall through to the bar's own
         // wheel handling below. Gated from m_VarX0 rather than m_VarX1 so it also covers a
@@ -7339,7 +7345,7 @@ bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _M
                     CTwBar_MultilineScrollStep(_Bar, MLAtom, +1);
                 if( _Pos!=_PrevPos && _Bar->m_EditInPlace.m_Active )
                     CTwBar_EditInPlaceEnd(_Bar, true);
-                return (_Pos!=_PrevPos);
+                return true;
             }
         }
 
@@ -7354,12 +7360,8 @@ bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _M
             CTwBar_NotUpToDate(_Bar);
         }
 
-        if( _Pos!=_PrevPos )
-        {
-            Handled = true;
-            if( _Bar->m_EditInPlace.m_Active )
-                CTwBar_EditInPlaceEnd(_Bar, true);
-        }
+        if( _Pos!=_PrevPos && _Bar->m_EditInPlace.m_Active )
+            CTwBar_EditInPlaceEnd(_Bar, true);
     }
 
     return Handled;
