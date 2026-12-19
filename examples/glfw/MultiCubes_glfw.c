@@ -41,6 +41,44 @@ static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
     TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
 }
 
+// "Label align" and "Value align": the bar's labelalign/valuealign parameters,
+// which set the alignment of every widget already in the bar at once.
+static void TW_CALL SetLabelAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "left", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetLabelAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'r') ? 1 : 0;
+}
+
+static void TW_CALL SetValueAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "default", "left", "center", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetValueAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'l') ? 1 : (align[0] == 'c') ? 2 : (align[0] == 'r') ? 3 : 0;
+}
+
+static void AddAlignmentVars(TwBar *bar)
+{
+    const TwEnumVal labelEV[] = { {0, "Left"}, {1, "Right"} };
+    const TwEnumVal valueEV[] = { {0, "Default"}, {1, "Left"}, {2, "Center"}, {3, "Right"} };
+    TwAddVarCB(bar, "LabelAlign", TwDefineEnum("LabelAlignType", labelEV, 2), SetLabelAlignCB, GetLabelAlignCB, bar,
+               " label='Label align' help='Align the labels of all widgets in this bar left or right.' ");
+    TwAddVarCB(bar, "ValueAlign", TwDefineEnum("ValueAlignType", valueEV, 4), SetValueAlignCB, GetValueAlignCB, bar,
+               " label='Value align' help='Align the values of all widgets in this bar (Default: lists centred, the rest left).' ");
+}
+
 static int g_Width = 640, g_Height = 480;
 
 static void setProjection(int width, int height)
@@ -164,6 +202,7 @@ int main(void)
     TwDefine(" GLOBAL snapdistance=20 ");
     TwAddVarCB(bar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
+    AddAlignmentVars(bar);
     TwDefine(" GLOBAL help='This example shows how to integrate AntTweakBar with GLFW3 and OpenGL.' ");
     {
         // Scaled by content scale so the panel keeps up with the

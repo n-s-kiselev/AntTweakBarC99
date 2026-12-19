@@ -62,6 +62,44 @@ static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
     TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
 }
 
+// "Label align" and "Value align": the bar's labelalign/valuealign parameters,
+// which set the alignment of every widget already in the bar at once.
+static void TW_CALL SetLabelAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "left", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetLabelAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'r') ? 1 : 0;
+}
+
+static void TW_CALL SetValueAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "default", "left", "center", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetValueAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'l') ? 1 : (align[0] == 'c') ? 2 : (align[0] == 'r') ? 3 : 0;
+}
+
+static void AddAlignmentVars(TwBar *bar)
+{
+    const TwEnumVal labelEV[] = { {0, "Left"}, {1, "Right"} };
+    const TwEnumVal valueEV[] = { {0, "Default"}, {1, "Left"}, {2, "Center"}, {3, "Right"} };
+    TwAddVarCB(bar, "LabelAlign", TwDefineEnum("LabelAlignType", labelEV, 2), SetLabelAlignCB, GetLabelAlignCB, bar,
+               " label='Label align' help='Align the labels of all widgets in this bar left or right.' ");
+    TwAddVarCB(bar, "ValueAlign", TwDefineEnum("ValueAlignType", valueEV, 4), SetValueAlignCB, GetValueAlignCB, bar,
+               " label='Value align' help='Align the values of all widgets in this bar (Default: lists centred, the rest left).' ");
+}
+
 #if !defined(_WIN32) && !defined(_WIN64)
 #   define _snprintf snprintf
 #endif
@@ -830,6 +868,7 @@ int main(void)
     TwDefine(" GLOBAL snapdistance=20 ");
     TwAddVarCB(mainBar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
+    AddAlignmentVars(mainBar);
     TwDefine(" Main label='Main TweakBar' refresh=0.5 position='16 16' alpha=0");
     // The bar's declared size must be scaled the same way fontscaling already
     // scaled its contents above, or the panel and its (now larger) widgets
@@ -852,16 +891,19 @@ int main(void)
     // every other widget in this bar, which keeps the default left alignment.
     // Mode's label is long on purpose, to exercise the "..." truncation path
     // that preserves the end of a right-aligned label instead of its start.
+    // valuealign demo: Red's value stays left (the default), Green's is centred,
+    // Blue's hugs the right edge, and Mode, an enum list centred by default,
+    // is put back on the left.
     TwAddVarRW(mainBar, "Red", TW_TYPE_FLOAT, &scene.BgColor1[0],
                " group='Background' align_right=true min=0 max=1 step=0.01 help='Top background color, red channel (right-aligned label demo).' ");
     TwAddVarRW(mainBar, "Green", TW_TYPE_FLOAT, &scene.BgColor1[1],
-               " group='Background' align_right=true min=0 max=1 step=0.01 help='Top background color, green channel (right-aligned label demo).' ");
+               " group='Background' align_right=true valuealign=center min=0 max=1 step=0.01 help='Top background color, green channel (right-aligned label demo).' ");
     TwAddVarRW(mainBar, "Blue", TW_TYPE_FLOAT, &scene.BgColor1[2],
-               " group='Background' align_right=true min=0 max=1 step=0.01 help='Top background color, blue channel (right-aligned label demo).' ");
+               " group='Background' align_right=true valuealign=right min=0 max=1 step=0.01 help='Top background color, blue channel (right-aligned label demo).' ");
     TwEnumVal colorSpaceEV[] = { { COLORSPACE_LINEAR, "Linear"}, { COLORSPACE_SRGB, "sRGB" } };
     TwType colorSpaceType = TwDefineEnum("Color Space", colorSpaceEV, 2);
     TwAddVarRW(mainBar, "Mode", colorSpaceType, &scene.ColorSpace,
-               " group='Background' align_right=true "
+               " group='Background' align_right=true valuealign=left "
                " label='Background Color Space Rendering Mode' "
                " help='Background color space (right-aligned, deliberately long label to test left-side ellipsis truncation).' ");
     TwDefine(" Main/Background group='Display' ");  // The group 'Background' of bar 'Main' is put in the group 'Display'

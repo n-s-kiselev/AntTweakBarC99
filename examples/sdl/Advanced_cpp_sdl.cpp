@@ -54,6 +54,44 @@ static void TW_CALL GetSnapDistanceCB(void *value, void *clientData)
     TwGetParam(NULL, NULL, "snapdistance", TW_PARAM_INT32, 1, value);
 }
 
+// "Label align" and "Value align": the bar's labelalign/valuealign parameters,
+// which set the alignment of every widget already in the bar at once.
+static void TW_CALL SetLabelAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "left", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetLabelAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "labelalign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'r') ? 1 : 0;
+}
+
+static void TW_CALL SetValueAlignCB(const void *value, void *clientData)
+{
+    static const char *const names[] = { "default", "left", "center", "right" };
+    TwSetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, 1, names[*(const int *)value]);
+}
+
+static void TW_CALL GetValueAlignCB(void *value, void *clientData)
+{
+    char align[16] = "";
+    TwGetParam((TwBar *)clientData, NULL, "valuealign", TW_PARAM_CSTRING, sizeof(align), align);
+    *(int *)value = (align[0] == 'l') ? 1 : (align[0] == 'c') ? 2 : (align[0] == 'r') ? 3 : 0;
+}
+
+static void AddAlignmentVars(TwBar *bar)
+{
+    const TwEnumVal labelEV[] = { {0, "Left"}, {1, "Right"} };
+    const TwEnumVal valueEV[] = { {0, "Default"}, {1, "Left"}, {2, "Center"}, {3, "Right"} };
+    TwAddVarCB(bar, "LabelAlign", TwDefineEnum("LabelAlignType", labelEV, 2), SetLabelAlignCB, GetLabelAlignCB, bar,
+               " label='Label align' help='Align the labels of all widgets in this bar left or right.' ");
+    TwAddVarCB(bar, "ValueAlign", TwDefineEnum("ValueAlignType", valueEV, 4), SetValueAlignCB, GetValueAlignCB, bar,
+               " label='Value align' help='Align the values of all widgets in this bar (Default: lists centred, the rest left).' ");
+}
+
 #if !defined(_WIN32) && !defined(_WIN64)
 #   define _snprintf snprintf
 #endif
@@ -1050,6 +1088,7 @@ int main()
     TwDefine(" GLOBAL snapdistance=20 ");
     TwAddVarCB(mainBar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
+    AddAlignmentVars(mainBar);
     TwDefine(" Main label='Main TweakBar' refresh=0.5 position='16 16' alpha=0");
     // The bar's declared size must be scaled the same way fontscaling already
     // scaled its contents above, or the panel and its (now larger) widgets
