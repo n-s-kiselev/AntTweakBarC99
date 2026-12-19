@@ -63,6 +63,10 @@ void TwTexFont_Free(CTexFont *_Font);
 #define TW_CHAR_FOLD_OPEN   0x90
 #define TW_STR_FOLD_CLOSED  "\x8d"
 #define TW_STR_FOLD_OPEN    "\x90"
+// An empty cell exactly one pixel wide, in every font. Aligned text is padded
+// with spaces and then with this, so its edge lands on the exact pixel.
+#define TW_CHAR_HAIR_SPACE  0x9D
+#define TW_STR_HAIR_SPACE   "\x9d"
 
 extern CTexFont *g_DefaultSmallFont;
 extern CTexFont *g_DefaultNormalFont;

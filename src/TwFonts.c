@@ -332,6 +332,7 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
     if( _Monospace )
         for( i=0; i<TW_NUM_CHARS; ++i )
             cellW[i] = maxAdvance;
+    cellW[TW_CHAR_HAIR_SPACE-TW_FIRST_CHAR] = 1;    // even in a monospace font
 
     // Shelf pack the fixed-height cells into rows.
     x = 0;
@@ -395,7 +396,9 @@ static CTexFont *TwGenerateFontFromTTF(int _CellHeight, int _Monospace)
         gw = x1 - x0;
         gh = y1 - y0;
         const TwIndicatorDef *ind = TwIndicatorForByte(ch);
-        if( ind!=NULL && ind->m_Fold )  // centred in the line
+        if( ch==TW_CHAR_HAIR_SPACE )
+            ;   // left empty: the face would draw its missing-glyph box here
+        else if( ind!=NULL && ind->m_Fold )  // centred in the line
             TwDrawIndicator(font->m_TexBytes, atlasW, cellX[i], cellY[i], cellW[i], _CellHeight,
                             0.5f*(float)_CellHeight, foldSide, ind->m_Mark);
         else if( ind!=NULL )  // resting on the baseline, like a letter

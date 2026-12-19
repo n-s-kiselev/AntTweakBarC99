@@ -93,6 +93,7 @@ void CTwVar_InitBase(CTwVar *_Var, ETwVarKind _Kind)
     _Var->m_Visible = true;
     _Var->m_FullWidth = false;
     _Var->m_AlignRight = false;
+    _Var->m_ValueAlign = TW_ALIGN_AUTO;
     _Var->m_LeftMargin = 0;
     _Var->m_TopMargin = 0;
     _Var->m_ColorPtr = &COLOR32_WHITE;
@@ -966,6 +967,7 @@ enum EVarAttribs
     V_FULL_WIDTH,
     V_ALIGN_RIGHT,
     V_ALIGN_LEFT,
+    V_VALUE_ALIGN,
     V_ENDTAG
 };
 
@@ -990,8 +992,76 @@ int CTwVar_HasCommonAttrib(const char *_Attrib, bool *_HasValue)
         return V_ALIGN_RIGHT;
     else if( _stricmp(_Attrib, "align_left")==0 )
         return V_ALIGN_LEFT;
+    else if( _stricmp(_Attrib, "valuealign")==0 )
+        return V_VALUE_ALIGN;
 
     return 0; // not found
+}
+
+// Parses a "valuealign" value: default (back to the per-type default), left,
+// center or right. Sets the last error and returns false otherwise.
+static bool ParseValueAlign(const char *_Value, ETwTextAlign *_Align)
+{
+    if( _Value==NULL || strlen(_Value)==0 )
+    {
+        CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+        return false;
+    }
+    if( _stricmp(_Value, "default")==0 )
+        *_Align = TW_ALIGN_AUTO;
+    else if( _stricmp(_Value, "left")==0 )
+        *_Align = TW_ALIGN_LEFT;
+    else if( _stricmp(_Value, "center")==0 )
+        *_Align = TW_ALIGN_CENTER;
+    else if( _stricmp(_Value, "right")==0 )
+        *_Align = TW_ALIGN_RIGHT;
+    else
+    {
+        CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+        return false;
+    }
+    return true;
+}
+
+static const char *const g_ValueAlignNames[] = { "default", "left", "center", "right" };
+
+// Where _Var's value text sits in the value column: its "valuealign" param, or
+// by default centred for an enum list and left-aligned for everything else.
+static ETwTextAlign CTwVar_ValueAlign(const CTwVar *_Var)
+{
+    if( _Var->m_ValueAlign!=TW_ALIGN_AUTO )
+        return (ETwTextAlign)_Var->m_ValueAlign;
+    if( !CTwVar_IsGroup(_Var) && IsEnumType(((const CTwVarAtom *)_Var)->m_Type) )
+        return TW_ALIGN_CENTER;
+    return TW_ALIGN_LEFT;
+}
+
+// Appends blank glyphs exactly _Px pixels wide: whole spaces, then
+// one-pixel hair spaces (TwFonts.h) for the rest. All rows of a text object
+// are drawn from one fixed x, so aligned text can only be moved by what the
+// string itself starts with.
+static void TwAppendPaddingPx(sds *_Str, int _Px, const CTexFont *_Font)
+{
+    int space = _Font->m_CharWidth[(int)' '];
+    int hair = _Font->m_CharWidth[TW_CHAR_HAIR_SPACE];
+    if( space>0 )
+        for( ; _Px>=space; _Px-=space )
+            *_Str = sdscatlen(*_Str, " ", 1);
+    if( hair>0 )
+        for( ; _Px>=hair; _Px-=hair )
+            *_Str = sdscatlen(*_Str, TW_STR_HAIR_SPACE, 1);
+}
+
+// Appends the padding that puts text _TextPx wide at _Align inside a span
+// _SpanPx wide; nothing for left alignment or text that fills the span.
+static void TwAppendAlignPadding(sds *_Str, int _SpanPx, int _TextPx, ETwTextAlign _Align, const CTexFont *_Font)
+{
+    int pad = _SpanPx - _TextPx;
+    if( _Align==TW_ALIGN_CENTER )
+        pad /= 2;
+    else if( _Align!=TW_ALIGN_RIGHT )
+        pad = 0;
+    TwAppendPaddingPx(_Str, pad, _Font);
 }
 
 // _Invert stores the logical negation of the parsed value, for an attribute
@@ -1165,6 +1235,18 @@ int CTwVar_SetCommonAttrib(CTwVar *_Var, int _AttribID, const char *_Value, TwBa
         return SetBoolAttrib(&_Var->m_AlignRight, _Value, _Bar, false);
     case V_ALIGN_LEFT:
         return SetBoolAttrib(&_Var->m_AlignRight, _Value, _Bar, true);
+    case V_VALUE_ALIGN:
+    {
+        ETwTextAlign Align;
+        if( !ParseValueAlign(_Value, &Align) )
+            return 0;
+        if( _Var->m_ValueAlign!=Align )
+        {
+            _Var->m_ValueAlign = (unsigned char)Align;
+            CTwBar_NotUpToDate(_Bar);
+        }
+        return 1;
+    }
     default:
         CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownAttrib);
         return 0;
@@ -1205,6 +1287,11 @@ ERetType CTwVar_GetCommonAttrib(const CTwVar *_Var, int _AttribID, TwBar *_Bar, 
     case V_ALIGN_LEFT:
         tw_da_append(outDoubles, _Var->m_AlignRight ? 0 : 1);
         return RET_DOUBLE;
+    case V_VALUE_ALIGN:
+    {
+        *outString = sdscat(*outString, g_ValueAlignNames[CTwVar_ValueAlign(_Var)]);
+        return RET_STRING;
+    }
     default:
         CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownAttrib);
         return RET_ERROR;
@@ -2885,6 +2972,8 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_Iconifiable = true;
     Bar->m_Contained = g_TwMgr->m_Contained;
     Bar->m_Snap = true;
+    Bar->m_LabelAlignRight = false;
+    Bar->m_ValueAlign = TW_ALIGN_AUTO;
     Bar->m_DragFreeX = 0;
     Bar->m_DragFreeY = 0;
 
@@ -2966,6 +3055,26 @@ const CTwVar *CTwBar_Find(const CTwBar *_Bar, const char *_Name, CTwVarGroup **_
 
 //  ---------------------------------------------------------------------------
 
+// The bar's "labelalign"/"valuealign": copies one alignment to every variable
+// under _Group, struct members included. Labels change only on plain rows,
+// never on groups, which always keep their label on the left; values change on
+// groups too, since a struct's summary is a value.
+static void CTwVarGroup_SetAlignRecursive(CTwVarGroup *_Group, bool _Labels, bool _LabelRight, ETwTextAlign _ValueAlign)
+{
+    for( size_t i=0; i<_Group->m_Vars.count; ++i )
+    {
+        CTwVar *Var = _Group->m_Vars.items[i];
+        if( Var==NULL )
+            continue;
+        if( !_Labels )
+            Var->m_ValueAlign = (unsigned char)_ValueAlign;
+        else if( !CTwVar_IsGroup(Var) )
+            Var->m_AlignRight = _LabelRight;
+        if( CTwVar_IsGroup(Var) )
+            CTwVarGroup_SetAlignRecursive((CTwVarGroup *)Var, _Labels, _LabelRight, _ValueAlign);
+    }
+}
+
 enum EBarAttribs
 {
     BAR_LABEL = 1,
@@ -2993,7 +3102,9 @@ enum EBarAttribs
     BAR_COLOR_SCHEME,
     BAR_CONTAINED,
     BAR_BUTTON_ALIGN,
-    BAR_SNAP
+    BAR_SNAP,
+    BAR_LABEL_ALIGN,
+    BAR_VALUE_ALIGN
 };
 
 int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
@@ -3052,6 +3163,10 @@ int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
         return BAR_BUTTON_ALIGN;
     else if( _stricmp(_Attrib, "snap")==0 )
         return BAR_SNAP;
+    else if( _stricmp(_Attrib, "labelalign")==0 )
+        return BAR_LABEL_ALIGN;
+    else if( _stricmp(_Attrib, "valuealign")==0 )
+        return BAR_VALUE_ALIGN;
 
     return 0; // not found
 }
@@ -3439,6 +3554,31 @@ int CTwBar_SetAttrib(CTwBar *_Bar, int _AttribID, const char *_Value)
         return CTwMgr_SetAttrib(g_TwMgr, MGR_COLOR_SCHEME, _Value);
     case BAR_SNAP:
         return SetBoolAttrib(&_Bar->m_Snap, _Value, _Bar, false);
+    case BAR_LABEL_ALIGN:
+        if( _Value==NULL || strlen(_Value)==0 )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+            return 0;
+        }
+        if( _stricmp(_Value, "left")==0 || _stricmp(_Value, "right")==0 )
+        {
+            _Bar->m_LabelAlignRight = (_stricmp(_Value, "right")==0);
+            CTwVarGroup_SetAlignRecursive(&_Bar->m_VarRoot, true, _Bar->m_LabelAlignRight, TW_ALIGN_AUTO);
+            CTwBar_NotUpToDate(_Bar);
+            return 1;
+        }
+        CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+        return 0;
+    case BAR_VALUE_ALIGN:
+    {
+        ETwTextAlign Align;
+        if( !ParseValueAlign(_Value, &Align) )
+            return 0;
+        _Bar->m_ValueAlign = (unsigned char)Align;
+        CTwVarGroup_SetAlignRecursive(&_Bar->m_VarRoot, false, false, Align);
+        CTwBar_NotUpToDate(_Bar);
+        return 1;
+    }
     case BAR_CONTAINED:
         if( _Value && strlen(_Value)>0 )
         {
@@ -3590,6 +3730,12 @@ ERetType CTwBar_GetAttrib(const CTwBar *_Bar, int _AttribID, CDoubleArray *outDo
     case BAR_SNAP:
         tw_da_append(outDoubles, _Bar->m_Snap);
         return RET_DOUBLE;
+    case BAR_LABEL_ALIGN:
+        *outString = sdscat(*outString, _Bar->m_LabelAlignRight ? "right" : "left");
+        return RET_STRING;
+    case BAR_VALUE_ALIGN:
+        *outString = sdscat(*outString, g_ValueAlignNames[_Bar->m_ValueAlign]);
+        return RET_STRING;
     case BAR_BUTTON_ALIGN:
         if( _Bar->m_ButtonAlign==BUTTON_ALIGN_LEFT )
             *outString = sdscat(*outString, "left");
@@ -4392,7 +4538,26 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
             // still clip normally, just against the wider label_width_limit_px set above.
             bool ClipBypass = _Bar->m_HierTags.items[h].m_Var->m_DontClip
                             || (_Bar->m_HierTags.items[h].m_Var->m_FullWidth && IsMultilineTextVar(_Bar->m_HierTags.items[h].m_Var));
-            if( AlignRight )
+            // Enum popup entries follow their list's "valuealign". The popup is sized
+            // to its widest entry, and its labels are drawn group_indent_px+4 right of
+            // the column the clip width is measured from (see the popup creation in
+            // CTwBar_MouseButton), so that is the span the entries are aligned in. An
+            // entry that does not fit falls through to the ordinary clip on the right.
+            ETwTextAlign PopupAlign = TW_ALIGN_LEFT;
+            int popup_span_px = label_width_limit_px - group_indent_px - 4 - x;
+            int popup_text_px = 0;
+            if( _Bar->m_IsPopupList && _Bar->m_VarEnumLinkedToPopupList!=NULL )
+            {
+                PopupAlign = CTwVar_ValueAlign(&_Bar->m_VarEnumLinkedToPopupList->m_Base);
+                for( i=0; i<Len; ++i )
+                    popup_text_px += _Font->m_CharWidth[(int)Text[i]];
+            }
+            if( PopupAlign!=TW_ALIGN_LEFT && popup_text_px<=popup_span_px )
+            {
+                TwAppendAlignPadding(CurrentLabel, popup_span_px, popup_text_px, PopupAlign, _Font);
+                *CurrentLabel = sdscatlen(*CurrentLabel, (const char *)Text, Len);
+            }
+            else if( AlignRight )
             {
                 // "align_right": every row is drawn through one fixed-position DrawText call,
                 // so per-row alignment can only be expressed through the string content - the
@@ -4429,9 +4594,7 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
                     }
                     measured_label_width_px = NbEtc*DotWidth+truncated_label_width_px;
                 }
-                if( space_glyph_width_px>0 )
-                    for( s=0; s<available_text_width_px-measured_label_width_px; s+=space_glyph_width_px )
-                        *CurrentLabel = sdscatlen(*CurrentLabel, " ", 1);
+                TwAppendPaddingPx(CurrentLabel, available_text_width_px-measured_label_width_px, _Font);
                 if( Truncated )
                     for( int d=0; d<NbEtc; ++d )
                         *CurrentLabel = sdscatlen(*CurrentLabel, ".", 1);
@@ -4613,6 +4776,19 @@ void CTwBar_ListValues(CTwBar *_Bar, CSdsArray *_Values, CColor32Array *_Colors,
                 }
                 else if( i<Len-2 && x+(NbEtc+2)*(_Font->m_CharWidth[(int)'.'])>=wmax )
                     Etc = 1;
+            }
+            // "valuealign": a value that fits is shifted inside the value column;
+            // one clipped with ".." already spans it. Values drawn other than as
+            // one line of text (buttons, custom types, multiline text, help) keep
+            // their place.
+            ETwTextAlign Align = CTwVar_ValueAlign(_Bar->m_HierTags.items[h].m_Var);
+            if( Etc==0 && Align!=TW_ALIGN_LEFT && HasBgColor && !IsMultilineValueVar(_Bar->m_HierTags.items[h].m_Var) )
+            {
+                sds Aligned = sdsempty();
+                TwAppendAlignPadding(&Aligned, wmax, x, Align, _Font);
+                Aligned = sdscatsds(Aligned, *CurrentValue);
+                sdsfree(*CurrentValue);
+                *CurrentValue = Aligned;
             }
         }
         else

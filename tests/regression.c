@@ -52,6 +52,17 @@ static void set_int(TwBar *bar, const char *variable, const char *parameter, int
     expect_param(bar, variable, parameter, value);
 }
 
+static void expect_string_param(TwBar *bar, const char *variable, const char *parameter, const char *expected)
+{
+    char actual[64] = "";
+    CHECK(TwGetParam(bar, variable, parameter, TW_PARAM_CSTRING, (unsigned int)sizeof(actual), actual) == 1);
+    if (strcmp(actual, expected) != 0) {
+        fprintf(stderr, "%s/%s: expected '%s', got '%s'\n", variable ? variable : "bar", parameter, expected, actual);
+        exit(EXIT_FAILURE);
+    }
+    ++checks;
+}
+
 static void TW_CALL button_callback(void *data) { ++*(int *)data; }
 
 static void test_parameters(void)
@@ -73,6 +84,33 @@ static void test_parameters(void)
     expect_param(bar, "number", "full_width", 0);
     expect_param(bar, "number", "align_right", 0);
     expect_param(bar, "number", "align_left", 1);
+    // valuealign: enum lists default to centred values, everything else to left.
+    expect_string_param(bar, "number", "valuealign", "left");
+    expect_string_param(bar, "choice", "valuealign", "center");
+    CHECK(TwDefine("Params/number valuealign=right"));
+    expect_string_param(bar, "number", "valuealign", "right");
+    CHECK(TwDefine("Params/choice valuealign=left"));
+    expect_string_param(bar, "choice", "valuealign", "left");
+    reject_definition("Params/number valuealign=middle");
+    expect_string_param(bar, "number", "valuealign", "right");
+    CHECK(TwDefine("Params/number valuealign=left"));
+    CHECK(TwDefine("Params/choice valuealign=center"));
+    // Bar-wide labelalign/valuealign copy one alignment to every variable;
+    // labelalign leaves groups alone, valuealign=default restores the defaults.
+    expect_string_param(bar, NULL, "labelalign", "left");
+    expect_string_param(bar, NULL, "valuealign", "default");
+    CHECK(TwDefine("Params labelalign=right valuealign=right"));
+    expect_string_param(bar, NULL, "labelalign", "right");
+    expect_param(bar, "number", "align_right", 1);
+    expect_param(bar, "Nested", "align_right", 0);
+    expect_string_param(bar, "number", "valuealign", "right");
+    expect_string_param(bar, "choice", "valuealign", "right");
+    CHECK(TwDefine("Params labelalign=left valuealign=default"));
+    expect_param(bar, "number", "align_right", 0);
+    expect_string_param(bar, "number", "valuealign", "left");
+    expect_string_param(bar, "choice", "valuealign", "center");
+    reject_definition("Params labelalign=center");
+    reject_definition("Params valuealign=middle");
     expect_param(bar, "text", "lines", 3);
     expect_param(bar, "Nested", "opened", 1);
     expect_param(bar, NULL, "visible", 1);

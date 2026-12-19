@@ -98,6 +98,10 @@ bool IsCustomType(int _Type);
 // calling its methods directly (`Atom->HasAttrib(...)`) - unchanged.
 typedef enum ETwVarKind { TW_VARKIND_ATOM, TW_VARKIND_GROUP } ETwVarKind;
 
+// "valuealign" param: where a value's text sits in the value column. AUTO
+// resolves per type, see CTwVar_ValueAlign in TwBar.c.
+typedef enum ETwTextAlign { TW_ALIGN_AUTO, TW_ALIGN_LEFT, TW_ALIGN_CENTER, TW_ALIGN_RIGHT } ETwTextAlign;
+
 typedef struct CTwVar
 {
     ETwVarKind              m_Kind;
@@ -109,6 +113,7 @@ typedef struct CTwVar
     bool                    m_Visible;
     bool                    m_FullWidth;    // "full_width" param: no label, widget spans label+value width (see CTwBar_RowWidgetX0 in TwBar.c)
     bool                    m_AlignRight;   // "align_right"/"align_left" params: label alignment within the label column (see CTwBar_ListLabels in TwBar.c); align_left is stored as !m_AlignRight, so the two are always mutually exclusive by construction
+    unsigned char           m_ValueAlign;   // ETwTextAlign, "valuealign" param (TW_ALIGN_AUTO until set)
     signed short            m_LeftMargin;
     signed short            m_TopMargin;
     const color32 *         m_ColorPtr;
@@ -470,6 +475,8 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_Iconifiable;
     bool                    m_Contained;
     bool                    m_Snap;             // edge snapping while dragged (toggled by the title's U button)
+    bool                    m_LabelAlignRight;  // last "labelalign" set on the bar (it is copied to every variable)
+    unsigned char           m_ValueAlign;       // last "valuealign" set on the bar, ETwTextAlign (copied to every variable)
     int                     m_DragFreeX, m_DragFreeY; // drag position before snapping, so a snapped bar can be pulled off an edge
     TwStyle                 m_Style;
     TwBarLayout             m_Layout;
