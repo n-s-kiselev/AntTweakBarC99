@@ -52,6 +52,11 @@
 
 #include "raylib.h"
 #include "rlgl.h"       // rlDrawRenderBatchActive(), to flush raylib's batch
+// raylib's desktop platform runs on its own bundled GLFW (vendor/raylib/src/
+// external/glfw). Its header is used only for the transparent cursor below,
+// which raylib's API cannot express.
+#define GLFW_INCLUDE_NONE
+#include "external/glfw/include/GLFW/glfw3.h"
 #include <AntTweakBar.h>
 #include <stdio.h>
 
@@ -71,6 +76,7 @@ static float atb_raylib_g_WheelPos = 0.0f;
 static float atb_raylib_g_ContentScaleX = 1.0f, atb_raylib_g_ContentScaleY = 1.0f;
 
 static int atb_raylib_g_CursorHidden = 0;
+static GLFWcursor *atb_raylib_g_BlankCursor = NULL;
 
 static inline float atb_raylib_ContentScaleX(void) { return atb_raylib_g_ContentScaleX; }
 static inline float atb_raylib_ContentScaleY(void) { return atb_raylib_g_ContentScaleY; }
@@ -119,8 +125,21 @@ static inline void TW_CALL atb_raylib_CursorCB(ETwCursor _Cursor, const unsigned
     // TW_CURSOR_HIDDEN is an input mode, not a cursor shape: the RotoSlider
     // hides the pointer while it is dragged. The flag remembers that, so the
     // cursor is shown again once, on the next request for a visible one.
+    // The window also gets a fully transparent cursor: on macOS, dragging out of
+    // the window and back in can show the cursor again despite HideCursor(),
+    // and it would then show the last shape set (the [o] button's crosshair).
     if (_Cursor == TW_CURSOR_HIDDEN) {
         if (!atb_raylib_g_CursorHidden) {
+            GLFWwindow *window = glfwGetCurrentContext(); // raylib's one window
+            if (atb_raylib_g_BlankCursor == NULL) {
+                static unsigned char blank[16*16*4]; // all zero: fully transparent
+                GLFWimage img;
+                img.width = 16; img.height = 16;
+                img.pixels = blank;
+                atb_raylib_g_BlankCursor = glfwCreateCursor(&img, 0, 0);
+            }
+            if (window != NULL && atb_raylib_g_BlankCursor != NULL)
+                glfwSetCursor(window, atb_raylib_g_BlankCursor);
             HideCursor();
             atb_raylib_g_CursorHidden = 1;
         }
@@ -237,6 +256,10 @@ static inline void atb_raylib_Detach(void)
         atb_raylib_g_CursorHidden = 0;
     }
     SetMouseCursor(MOUSE_CURSOR_DEFAULT);
+    if (atb_raylib_g_BlankCursor != NULL) {
+        glfwDestroyCursor(atb_raylib_g_BlankCursor);
+        atb_raylib_g_BlankCursor = NULL;
+    }
 }
 
 //  ---------------------------------------------------------------------------

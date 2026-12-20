@@ -118,6 +118,7 @@ static float atb_glfw_g_ContentScaleX = 1.0f, atb_glfw_g_ContentScaleY = 1.0f;
 static GLFWcursor *atb_glfw_g_StandardCursors[TW_CURSOR_CUSTOM] = { NULL };
 static GLFWcursor *atb_glfw_g_LastCustomCursor = NULL;
 static int atb_glfw_g_CursorHidden = 0;
+static GLFWcursor *atb_glfw_g_BlankCursor = NULL;
 
 //  ---------------------------------------------------------------------------
 //  Window registry
@@ -211,7 +212,19 @@ static inline void TW_CALL atb_glfw_CursorCB(ETwCursor _Cursor, const unsigned c
     // TW_CURSOR_HIDDEN is an input mode, not a cursor shape: the RotoSlider
     // hides the pointer while it is dragged. The flag remembers that, so the
     // mode is restored once, on the next request for a visible cursor.
+    // The window also gets a fully transparent cursor: on macOS, dragging out of
+    // the window and back in can show the cursor again despite the hidden mode,
+    // and it would then show the last shape set (the [o] button's crosshair).
     if (_Cursor == TW_CURSOR_HIDDEN) {
+        if (atb_glfw_g_BlankCursor == NULL) {
+            static unsigned char blank[16*16*4]; // all zero: fully transparent
+            GLFWimage img;
+            img.width = 16; img.height = 16;
+            img.pixels = blank;
+            atb_glfw_g_BlankCursor = glfwCreateCursor(&img, 0, 0);
+        }
+        if (atb_glfw_g_BlankCursor != NULL)
+            glfwSetCursor(window, atb_glfw_g_BlankCursor);
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
         atb_glfw_g_CursorHidden = 1;
         return;
@@ -259,6 +272,10 @@ static inline void atb_glfw_DestroyCursorCache(void)
     if (atb_glfw_g_LastCustomCursor != NULL) {
         glfwDestroyCursor(atb_glfw_g_LastCustomCursor);
         atb_glfw_g_LastCustomCursor = NULL;
+    }
+    if (atb_glfw_g_BlankCursor != NULL) {
+        glfwDestroyCursor(atb_glfw_g_BlankCursor);
+        atb_glfw_g_BlankCursor = NULL;
     }
 }
 
