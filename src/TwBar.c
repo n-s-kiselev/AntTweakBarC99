@@ -2908,7 +2908,7 @@ size_t CTwVar_GetDataSize(TwType _Type)
 
 // Indexed by ETwGlyph: the two group fold handles (drawn into the atlas by
 // TwFonts.c), then the letters of the F, U and minimized-help buttons.
-static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?" };
+static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?", "+", "-" };
 
 CTwBar *CTwBar_Create(const char *_Name)
 {
@@ -3927,13 +3927,6 @@ CTwVarGroup *CTwVarGroup_New(void)
     CTwVarGroup *Grp = (CTwVarGroup *)malloc(sizeof(CTwVarGroup));
     CTwVarGroup_Init(Grp);
     return Grp;
-}
-
-//  ---------------------------------------------------------------------------
-
-static inline int IncrBtnWidth(int _CharHeight) 
-{ 
-    return ((2*_CharHeight)/3+2)&0xfffe; // force even value 
 }
 
 //  ---------------------------------------------------------------------------
@@ -5012,18 +5005,27 @@ CCustomRecord *CTwBar_CustomMap_Find(CTwBar *_Bar, CStructProxy *_Key)
 
 //  ---------------------------------------------------------------------------
 
-// Draws one button letter centred on the square button box whose top-left
-// corner is (_Xm,_Ym) and whose side is _Wm, as the button frames are drawn.
+// Defined with the RotoSlider drawing code, also used for the [o] button.
+static void DrawDisc(int _X, int _Y, int _Diameter, color32 _Color);
+
+// Draws one glyph centred in the rectangle (_X0,_Y0)-(_X1,_Y1), inclusive.
 // Vertically it is the capital height, not the whole text cell, that is
-// centred, so the letter does not sit high in the box.
-static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _Xm, int _Ym, int _Wm, color32 _Color)
+// centred, so the glyph does not sit high in the box.
+static void CTwBar_DrawGlyphInRect(CTwBar *_Bar, enum ETwGlyph _Glyph, int _X0, int _Y0, int _X1, int _Y1, color32 _Color)
 {
     ITwGraph *Gr = g_TwMgr->m_Graph;
     const CTexFont *font = _Bar->m_Font;
     unsigned char ch = (unsigned char)g_GlyphStrings[_Glyph][0];
-    int x = _Xm + (_Wm+2 - font->m_CharWidth[ch])/2;
-    int y = _Ym + (_Wm+1)/2 - (font->m_Baseline - font->m_CapHeight/2);
+    int x = _X0 + (_X1-_X0+1 - font->m_CharWidth[ch])/2;
+    int y = _Y0 + (_Y1-_Y0+1)/2 - (font->m_Baseline - font->m_CapHeight/2);
     Gr->DrawText(Gr, _Bar->m_GlyphTextObj[_Glyph], x, y, _Color, 0);
+}
+
+// One button letter centred on the square button box whose top-left corner is
+// (_Xm,_Ym) and whose side is _Wm, as the button frames are drawn.
+static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _Xm, int _Ym, int _Wm, color32 _Color)
+{
+    CTwBar_DrawGlyphInRect(_Bar, _Glyph, _Xm, _Ym, _Xm+_Wm+1, _Ym+_Wm, _Color);
 }
 
 void CTwBar_Update(CTwBar *_Bar)
@@ -5548,8 +5550,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_Width-3, _Bar->m_PosY+_Bar->m_Font->m_CharHeight-3, _Bar->m_PosX+_Bar->m_Width-3, _Bar->m_PosY+4, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
         }
 
-        int xm = _Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight, wm=_Bar->m_Font->m_CharHeight-6;
-        wm = (wm<6) ? 6 : wm;
+        int xm = _Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight, wm=TitleBtnSide(_Bar->m_Font->m_CharHeight);
         if( _Bar->m_Iconifiable ) // Draw minimize button
         {
             DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
@@ -5918,11 +5919,9 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         */
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-3*bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-2*bw-1, y0+_Bar->m_Font->m_CharHeight-2, (_Bar->m_HighlightDecrBtn && !IsMin)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightDecrBtn && !IsMin)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightDecrBtn && !IsMin)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightDecrBtn && !IsMin)?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-2*bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-bw-1, y0+_Bar->m_Font->m_CharHeight-2, (_Bar->m_HighlightIncrBtn && !IsMax)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightIncrBtn && !IsMax)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightIncrBtn && !IsMax)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_Bar->m_HighlightIncrBtn && !IsMax)?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
-                        // [-]
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-3*bw+3+(bw>8?1:0), y0+_Bar->m_Font->m_CharHeight/2, _Bar->m_PosX+_Bar->m_VarX2-2*bw-2-(bw>8?1:0), y0+_Bar->m_Font->m_CharHeight/2, IsMin?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, IsMin?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, false);
-                        // [+]
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-2*bw+3, y0+_Bar->m_Font->m_CharHeight/2, _Bar->m_PosX+_Bar->m_VarX2-bw-2, y0+_Bar->m_Font->m_CharHeight/2, IsMax?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, IsMax?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, false);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw-bw/2, y0+_Bar->m_Font->m_CharHeight/2-bw/2+2, _Bar->m_PosX+_Bar->m_VarX2-bw-bw/2, y0+_Bar->m_Font->m_CharHeight/2+bw/2-1, IsMax?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, IsMax?_Bar->m_ColValTextRO:_Bar->m_ColTitleText, false);
+                        // [-] and [+]: glyphs of the bar's font, in the two button rectangles above
+                        CTwBar_DrawGlyphInRect(_Bar, TW_GLYPH_MINUS, _Bar->m_PosX+_Bar->m_VarX2-3*bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-2*bw-1, y0+_Bar->m_Font->m_CharHeight-2, IsMin?_Bar->m_ColValTextRO:_Bar->m_ColTitleText);
+                        CTwBar_DrawGlyphInRect(_Bar, TW_GLYPH_PLUS, _Bar->m_PosX+_Bar->m_VarX2-2*bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-bw-1, y0+_Bar->m_Font->m_CharHeight-2, IsMax?_Bar->m_ColValTextRO:_Bar->m_ColTitleText);
                     }
                     else if( _Bar->m_DrawListBtn )
                     {
@@ -5977,12 +5976,9 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-3*bw+bw/2-1, y0+_Bar->m_Font->m_CharHeight/2+1, _Bar->m_PosX+_Bar->m_VarX2-3*bw+bw/2+2, y0+_Bar->m_Font->m_CharHeight/2+1, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
                         Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-3*bw+bw/2+0, y0+_Bar->m_Font->m_CharHeight/2+2, _Bar->m_PosX+_Bar->m_VarX2-3*bw+bw/2+1, y0+_Bar->m_Font->m_CharHeight/2+2, _Bar->m_ColTitleText, _Bar->m_ColTitleText, false);
                         */
-                        int dy = 0;
                         Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+1, y0+1, _Bar->m_PosX+_Bar->m_VarX2-1, y0+_Bar->m_Font->m_CharHeight-2, _Bar->m_HighlightRotoBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightRotoBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightRotoBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn, _Bar->m_HighlightRotoBtn?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+0, y0+_Bar->m_Font->m_CharHeight/2-1+dy, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+1, y0+_Bar->m_Font->m_CharHeight/2-1+dy, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2-1, y0+_Bar->m_Font->m_CharHeight/2+0+dy, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+2, y0+_Bar->m_Font->m_CharHeight/2+0+dy, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2-1, y0+_Bar->m_Font->m_CharHeight/2+1+dy, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+2, y0+_Bar->m_Font->m_CharHeight/2+1+dy, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+0, y0+_Bar->m_Font->m_CharHeight/2+2+dy, _Bar->m_PosX+_Bar->m_VarX2-bw+bw/2+1, y0+_Bar->m_Font->m_CharHeight/2+2+dy, _Bar->m_ColTitleText, _Bar->m_ColTitleText, true);
+                        // The dot: a disc the size of the RotoSlider's centre dot.
+                        DrawDisc(_Bar->m_PosX+_Bar->m_VarX2-bw/2, y0+_Bar->m_Font->m_CharHeight/2, _Bar->m_Style.geometry.roto_center_dot_diameter_px, _Bar->m_ColTitleText);
                     }
                 }
                 
@@ -6194,8 +6190,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
         if( !_Bar->m_IsHelpBar )
         {
             // Draw maximize button
-            int xm = _Bar->m_MinPosX+2, wm=_Bar->m_Font->m_CharHeight-6;
-            wm = (wm<6) ? 6 : wm;
+            int xm = _Bar->m_MinPosX+2, wm=TitleBtnSide(_Bar->m_Font->m_CharHeight);
             if( _DrawPart&DRAW_BG )
                 DrawButtonFill(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
             if( _DrawPart&DRAW_CONTENT )
@@ -6207,8 +6202,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
         else
         {
             // Draw help button
-            int xm = _Bar->m_MinPosX+2, wm=_Bar->m_Font->m_CharHeight-6;
-            wm = (wm<6) ? 6 : wm;
+            int xm = _Bar->m_MinPosX+2, wm=TitleBtnSide(_Bar->m_Font->m_CharHeight);
             if( _DrawPart&DRAW_BG )
                 DrawButtonFill(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_HighlightMaximize?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
             if( _DrawPart&DRAW_CONTENT )
@@ -7985,13 +7979,9 @@ static void CRotoSlider_ClearInteraction(CRotoSlider *_Roto)
 }
 
 // RotoSlider colours. Sizes are in TwStyleGeometry (TwBar.h), scaled with the font.
-#define TW_ROTO_DRAW_BACKDROP   1           // dark disc under the widget, over the panel text (0: none)
-#define TW_ROTO_BACKDROP_DARKEN 0.35f       // backdrop = panel background darkened by this
-#define TW_ROTO_BACKDROP_ALPHA  0xb3000000u // 0.7
-#define TW_ROTO_RING_COLOR      0x99ffffffu // white, alpha 0.6
+#define TW_ROTO_WHITE           0x99ffffffu // white, alpha 0.6: ring, cursor line, handle, centre dot
 #define TW_ROTO_MIN_COLOR       0xffe8c340u // yellow: the min bound and moves towards it
 #define TW_ROTO_MAX_COLOR       0xffb07cffu // light violet: the max bound and moves towards it
-#define TW_ROTO_CURSOR_COLOR    0xffffffffu // cursor line, handle, centre dot, turn count
 
 // Point at _Radius from _Origin along _AngleRad (counter-clockwise, screen y down).
 static void RotoPolar(CPoint _Origin, float _Radius, float _AngleRad, float *_X, float *_Y)
@@ -8024,14 +8014,7 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
     const int ringIn = style->roto_ring_radius_px - style->roto_ring_width_px/2;
     const int ringOut = ringIn + style->roto_ring_width_px - 1;
 
-    // 1. Backdrop, so the widget stays readable over the panel's text.
-    if( TW_ROTO_DRAW_BACKDROP )
-    {
-        color32 dark = ColorBlend(_Bar->m_ColBg, 0xff000000u, TW_ROTO_BACKDROP_DARKEN);
-        DrawDisc(origin.x, origin.y, 2*(style->roto_ring_radius_px+style->roto_backdrop_margin_px), (dark&0x00ffffffu)|TW_ROTO_BACKDROP_ALPHA);
-    }
-
-    // 2. Ring, and 3. the progress arc on it: from the anchor angle (m_Angle0)
+    // 1. Ring, and 2. the progress arc on it: from the anchor angle (m_Angle0)
     // by the unwrapped angle turned since (m_AngleDT), in the colour of the
     // bound the value moves towards. No arc while the value has not changed;
     // past a full turn the arc fills the ring and hides it.
@@ -8040,7 +8023,7 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
     float a0 = (float)roto->m_Angle0;
     float a1 = a0 + (float)roto->m_AngleDT;
     bool fullArc = (change!=0 && fabsf(a1-a0)>=360.0f);
-    DrawRingArc(origin.x, origin.y, ringIn, ringOut, 0, 360, fullArc ? arcColor : TW_ROTO_RING_COLOR);
+    DrawRingArc(origin.x, origin.y, ringIn, ringOut, 0, 360, fullArc ? arcColor : TW_ROTO_WHITE);
     if( change!=0 && !fullArc && fabsf(a1-a0)>=1.0f )
     {
         DrawRingArc(origin.x, origin.y, ringIn, ringOut, a0, a1, arcColor);
@@ -8055,7 +8038,7 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
 
     if( roto->m_HasPrevious )
     {
-        // 4. Bound ticks, only when the whole range fits in one turn: one
+        // 3. Bound ticks, only when the whole range fits in one turn: one
         // yellow tick where the value reaches min, two violet ticks with max
         // exactly between them. A longer range has no ticks.
         double varMin = -DOUBLE_MAX, varMax = DOUBLE_MAX, varStep = 1;
@@ -8084,17 +8067,20 @@ void CTwBar_DrawRotoSlider(CTwBar *_Bar)
         }
     }
 
-    // 5. Cursor line, stopping short of the handle; 6. handle at the hidden cursor.
+    // 4. Cursor line, stopping short of the handle; 5. handle at the hidden cursor.
     const CPoint cursor = roto->m_Current;
     float dx = (float)(cursor.x-origin.x), dy = (float)(cursor.y-origin.y);
     float dist = sqrtf(dx*dx+dy*dy);
-    float lineLen = dist - (0.5f*(float)style->roto_handle_diameter_px+(float)style->roto_cursor_line_gap_px);
+    // The handle is a disc the size of a title-bar button (F, U). The line stops the
+    // gap short of its edge.
+    const int handleRadius = style->roto_handle_diameter_px/2;
+    float lineLen = dist - (float)(handleRadius+style->roto_cursor_line_gap_px);
     if( lineLen>0 )
-        DrawThickSegment((float)origin.x, (float)origin.y, (float)origin.x+dx*lineLen/dist, (float)origin.y+dy*lineLen/dist, style->roto_cursor_line_width_px, TW_ROTO_CURSOR_COLOR);
-    DrawDisc(cursor.x, cursor.y, style->roto_handle_diameter_px, TW_ROTO_CURSOR_COLOR);
+        DrawThickSegment((float)origin.x, (float)origin.y, (float)origin.x+dx*lineLen/dist, (float)origin.y+dy*lineLen/dist, style->roto_cursor_line_width_px, TW_ROTO_WHITE);
+    DrawDisc(cursor.x, cursor.y, style->roto_handle_diameter_px, TW_ROTO_WHITE);
 
-    // 7. Centre dot.
-    DrawDisc(origin.x, origin.y, style->roto_center_dot_diameter_px, TW_ROTO_CURSOR_COLOR);
+    // 6. Centre dot.
+    DrawDisc(origin.x, origin.y, style->roto_center_dot_diameter_px, TW_ROTO_WHITE);
 }
 
 double CTwBar_GetRotoSliderValue(const CTwBar *_Bar)

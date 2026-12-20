@@ -391,7 +391,6 @@ typedef struct TwStyleGeometry
     int roto_activation_radius_px;
     int roto_ring_radius_px;        // middle of the ring
     int roto_ring_width_px;         // ring and progress arc
-    int roto_backdrop_margin_px;    // backdrop disc radius = ring radius + this
     int roto_tick_overhang_px;      // bound tick length = ring width + 2*this
     int roto_max_tick_gap_px;       // between the two max ticks
     int roto_tick_width_px;
@@ -416,6 +415,19 @@ typedef struct TwBarLayout
     int row_height_px;
 } TwBarLayout;
 
+// Width of the [+], [-] and [o] value buttons for a font _CharHeight pixels high.
+static inline int IncrBtnWidth(int _CharHeight)
+{
+    return ((2*_CharHeight)/3+2)&0xfffe; // force even value
+}
+
+// Side of the square title-bar buttons (F, U, minimize, ...) for a font _CharHeight
+// pixels high; the frame spans one pixel more.
+static inline int TitleBtnSide(int _CharHeight)
+{
+    return (_CharHeight-6<6) ? 6 : _CharHeight-6;
+}
+
 static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
 {
     int h = _Font->m_CharHeight;
@@ -428,20 +440,19 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
     _Style->geometry.title_height_px = h + 2;
     /* RotoSlider artwork was authored for the normal 14 px font. */
     _Style->geometry.roto_activation_radius_px = (24*h+7)/14;
-    _Style->geometry.roto_ring_radius_px = (32*h+7)/14;
+    _Style->geometry.roto_ring_radius_px = 5*IncrBtnWidth(h)/2;   // 2.5 widths of the [+] and [-] buttons
     _Style->geometry.roto_ring_width_px = max((2*h+7)/14, 2);
-    _Style->geometry.roto_backdrop_margin_px = (14*h+7)/14;
     _Style->geometry.roto_tick_overhang_px = max((5*h+7)/14, 1);
     _Style->geometry.roto_max_tick_gap_px = max((6*h+7)/14, 2);
     _Style->geometry.roto_tick_width_px = max((2*h+7)/14, 1);
-    _Style->geometry.roto_cursor_line_width_px = 1;   // at every font size
+    _Style->geometry.roto_cursor_line_width_px = _Style->geometry.roto_tick_width_px;
     _Style->geometry.roto_cursor_line_gap_px = (4*h+7)/14;
-    _Style->geometry.roto_handle_diameter_px = max((12*h+7)/14, 3);
+    _Style->geometry.roto_handle_diameter_px = 2*((TitleBtnSide(h)+2)/2);   // a title-bar button, even so it centres on whole pixels
     _Style->geometry.roto_center_dot_diameter_px = max((4*h+7)/14, 2);
 }
 
 // Single-glyph text objects every bar keeps built (CTwBar::m_GlyphTextObj).
-enum ETwGlyph { TW_GLYPH_FOLD_CLOSED, TW_GLYPH_FOLD_OPEN, TW_GLYPH_FONT, TW_GLYPH_SNAP, TW_GLYPH_HELP, TW_NUM_GLYPHS };
+enum ETwGlyph { TW_GLYPH_FOLD_CLOSED, TW_GLYPH_FOLD_OPEN, TW_GLYPH_FONT, TW_GLYPH_SNAP, TW_GLYPH_HELP, TW_GLYPH_PLUS, TW_GLYPH_MINUS, TW_NUM_GLYPHS };
 
 struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a pointer type before this full definition loads)
 {
