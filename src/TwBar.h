@@ -241,6 +241,7 @@ typedef struct CTwVarAtom
     bool                    m_NoSlider;
     int                     m_KeyIncr[2];   // [0]=key_code [1]=modifiers
     int                     m_KeyDecr[2];   // [0]=key_code [1]=modifiers
+    int                     m_RotoSteps;    // "rotosteps" param: RotoSlider steps per turn, 0 = automatic
 
     union CTwVal            m_Val;
 } CTwVarAtom;
@@ -388,15 +389,16 @@ typedef struct TwStyleGeometry
     int content_bottom_inset_px;
     int title_height_px;
     int roto_activation_radius_px;
-    int roto_ring_inner_radius_px;
-    int roto_ring_outer_radius_px;
-    int roto_bound_spoke_length_px;
-    int roto_max_bound_dot_radius_px;
-    int roto_min_bound_dot_radius_px;
-    int roto_stroke_offset_px;
-    int roto_tail_outline_px;
-    int roto_tail_arc_offset_px[6];
-    int roto_tail_dot_radius_px[6];
+    int roto_ring_radius_px;        // middle of the ring
+    int roto_ring_width_px;         // ring and progress arc
+    int roto_backdrop_margin_px;    // backdrop disc radius = ring radius + this
+    int roto_tick_overhang_px;      // bound tick length = ring width + 2*this
+    int roto_max_tick_gap_px;       // between the two max ticks
+    int roto_tick_width_px;
+    int roto_cursor_line_width_px;
+    int roto_cursor_line_gap_px;    // the cursor line stops this far before the handle
+    int roto_handle_diameter_px;
+    int roto_center_dot_diameter_px;
 } TwStyleGeometry;
 
 typedef struct TwStyle
@@ -426,22 +428,16 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
     _Style->geometry.title_height_px = h + 2;
     /* RotoSlider artwork was authored for the normal 14 px font. */
     _Style->geometry.roto_activation_radius_px = (24*h+7)/14;
-    _Style->geometry.roto_ring_inner_radius_px = (31*h+7)/14;
-    _Style->geometry.roto_ring_outer_radius_px = (33*h+7)/14;
-    _Style->geometry.roto_bound_spoke_length_px = (40*h+7)/14;
-    _Style->geometry.roto_max_bound_dot_radius_px = (7*h+7)/14;
-    _Style->geometry.roto_min_bound_dot_radius_px = (4*h+7)/14;
-    _Style->geometry.roto_stroke_offset_px = max((h+7)/14, 1);
-    _Style->geometry.roto_tail_outline_px = max((h+7)/14, 1);
-    {
-        static const int arc_offsets[6] = { 36, 17, 0, -16, -30, -43 };
-        static const int dot_radii[6] = { 8, 7, 6, 5, 4, 3 };
-        for( int i=0; i<6; ++i )
-        {
-            _Style->geometry.roto_tail_arc_offset_px[i] = (arc_offsets[i]*h+(arc_offsets[i]>=0?7:-7))/14;
-            _Style->geometry.roto_tail_dot_radius_px[i] = max((dot_radii[i]*h+7)/14, 1);
-        }
-    }
+    _Style->geometry.roto_ring_radius_px = (32*h+7)/14;
+    _Style->geometry.roto_ring_width_px = max((2*h+7)/14, 2);
+    _Style->geometry.roto_backdrop_margin_px = (14*h+7)/14;
+    _Style->geometry.roto_tick_overhang_px = max((5*h+7)/14, 1);
+    _Style->geometry.roto_max_tick_gap_px = max((6*h+7)/14, 2);
+    _Style->geometry.roto_tick_width_px = max((2*h+7)/14, 1);
+    _Style->geometry.roto_cursor_line_width_px = 1;   // at every font size
+    _Style->geometry.roto_cursor_line_gap_px = (4*h+7)/14;
+    _Style->geometry.roto_handle_diameter_px = max((12*h+7)/14, 3);
+    _Style->geometry.roto_center_dot_diameter_px = max((4*h+7)/14, 2);
 }
 
 // Single-glyph text objects every bar keeps built (CTwBar::m_GlyphTextObj).
@@ -513,10 +509,6 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     color32                 m_ColInfoText;
     color32                 m_ColHelpBg;
     color32                 m_ColHelpText;
-    color32                 m_ColRoto;
-    color32                 m_ColRotoVal;
-    color32                 m_ColRotoMin;
-    color32                 m_ColRotoMax;
     color32                 m_ColEditBg;
     color32                 m_ColEditText;
     color32                 m_ColEditSelBg;

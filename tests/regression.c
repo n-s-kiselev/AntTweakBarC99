@@ -95,6 +95,21 @@ static void test_parameters(void)
     expect_string_param(bar, "number", "valuealign", "right");
     CHECK(TwDefine("Params/number valuealign=left"));
     CHECK(TwDefine("Params/choice valuealign=center"));
+    // rotosteps: RotoSlider steps per turn. Automatic is 256, or three times
+    // a range shorter than a third of that (0..10 step 1 -> 30); reads back
+    // the steps in use, and 0 returns to automatic.
+    expect_param(bar, "number", "rotosteps", 30);
+    CHECK(TwDefine("Params/number rotosteps=1000"));
+    expect_param(bar, "number", "rotosteps", 1000);
+    reject_definition("Params/number rotosteps=-1");
+    reject_definition("Params/number rotosteps=12x");
+    reject_definition("Params/choice rotosteps=100");
+    expect_param(bar, "number", "rotosteps", 1000);
+    CHECK(TwDefine("Params/number max=1000"));
+    CHECK(TwDefine("Params/number rotosteps=0"));
+    expect_param(bar, "number", "rotosteps", 256);
+    CHECK(TwDefine("Params/number max=10"));
+    expect_param(bar, "number", "rotosteps", 30);
     // Bar-wide labelalign/valuealign copy one alignment to every variable;
     // labelalign leaves groups alone, valuealign=default restores the defaults.
     expect_string_param(bar, NULL, "labelalign", "left");
@@ -275,6 +290,17 @@ static void test_scene(FILE *output, int font_size, int scale)
     g_TwMgr->m_CanRepeatMousePressed = false;
     CHECK(TwMouseMotion(bar->m_Roto.m_Origin.x + 50, bar->m_Roto.m_Origin.y));
     capture(output, "roto-active");
+    /* Turn 60 degrees counter-clockwise, outside the activation radius at every
+     * font size: 0..10 gives 30 steps per turn, so the value moves by +4 or +5
+     * depending on rounding. The value follows one motion event late, hence
+     * the repeated last position. */
+    int roto_r = bar->m_Style.geometry.roto_activation_radius_px + 20;
+    CPoint roto_o = bar->m_Roto.m_Origin;
+    CHECK(TwMouseMotion(roto_o.x + roto_r, roto_o.y));
+    CHECK(TwMouseMotion(roto_o.x + roto_r / 2, roto_o.y - roto_r * 866 / 1000));
+    CHECK(TwMouseMotion(roto_o.x + roto_r / 2, roto_o.y - roto_r * 866 / 1000));
+    CHECK(number == 7 || number == 8);
+    capture(output, "roto-turned");
     CHECK(TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT));
     CHECK(!bar->m_Roto.m_Active);
     CHECK(number >= 0 && number <= 10);

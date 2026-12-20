@@ -6321,11 +6321,11 @@ void CTwMgr_UpdateHelpBar(CTwMgr *_Mgr)
     AppendHelpString(RotoGrp,
         "The RotoSlider allows rapid editing of numerical values. "
         "To modify a numerical value, click on its label or on its roto [.] "
-        "button, then move the mouse outside of the grey circle while keeping "
+        "button, then move the mouse outside of the circle while keeping "
         "the mouse button pressed, and turn around the circle to increase or "
         "decrease the numerical value. "
-        "The two grey lines depict the min and max bounds. "
-        "Moving the mouse far form the circle allows precise increase or "
+        "The yellow tick marks the min bound, the two violet ticks the max bound. "
+        "Moving the mouse far from the circle allows precise increase or "
         "decrease, while moving near the circle allows fast increase or decrease.",
         0, _Mgr->m_HelpBar->m_VarX2-_Mgr->m_HelpBar->m_VarX0, TW_TYPE_HELP_ATOM, RotoSliderHelpLines);
 

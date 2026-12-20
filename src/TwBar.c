@@ -183,6 +183,7 @@ void CTwVarAtom_Init(CTwVarAtom *_Atom)
     _Atom->m_ClientData = NULL;
     _Atom->m_ReadOnly = false;
     _Atom->m_NoSlider = false;
+    _Atom->m_RotoSteps = 0;
     _Atom->m_KeyIncr[0] = 0;
     _Atom->m_KeyIncr[1] = 0;
     _Atom->m_KeyDecr[0] = 0;
@@ -1314,8 +1315,33 @@ enum EVarAtomAttribs
     VA_FALSE,
     VA_ENUM,
     VA_VALUE,
-    VA_LINES
+    VA_LINES,
+    VA_ROTO_STEPS
 };
+
+static inline bool IsNumericAtomType(ETwType _Type)
+{
+    return _Type>=TW_TYPE_CHAR && _Type<=TW_TYPE_DOUBLE;
+}
+
+// RotoSlider steps per turn for _Atom: its "rotosteps" if set, otherwise the
+// bar's default (m_RotoNbSubdiv), or three turns per range for ranges shorter than a
+// third of that, so a small range fits in a third of a turn.
+static int CTwBar_RotoStepsFor(const CTwBar *_Bar, const CTwVarAtom *_Atom)
+{
+    if( _Atom->m_RotoSteps>0 )
+        return _Atom->m_RotoSteps;
+    int Steps = _Bar->m_RotoNbSubdiv;
+    double min=-DOUBLE_MAX, max=DOUBLE_MAX, step=1;
+    CTwVarAtom_MinMaxStepToDouble(_Atom, &min, &max, &step);
+    if( fabs(step)>0 && min>-DOUBLE_MAX && max<DOUBLE_MAX )
+    {
+        double dsubdiv = fabs(max-min)/fabs(step)+0.5;
+        if( dsubdiv<_Bar->m_RotoNbSubdiv/3 )
+            Steps = 3*(int)dsubdiv;
+    }
+    return Steps;
+}
 
 int CTwVarAtom_HasAttrib(const CTwVarAtom *_Atom, const char *_Attrib, bool *_HasValue)
 {
@@ -1345,6 +1371,8 @@ int CTwVarAtom_HasAttrib(const CTwVarAtom *_Atom, const char *_Attrib, bool *_Ha
         return VA_VALUE;
     else if( _stricmp(_Attrib, "lines")==0 )
         return VA_LINES;
+    else if( _stricmp(_Attrib, "rotosteps")==0 )
+        return VA_ROTO_STEPS;
 
     return CTwVar_HasCommonAttrib(_Attrib, _HasValue);
 }
@@ -1730,6 +1758,29 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             CTwBar_NotUpToDate(_Bar);
             return 1;
         }
+    case VA_ROTO_STEPS:
+        if( _Value==NULL || strlen(_Value)==0 )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+            return 0;
+        }
+        else if( !IsNumericAtomType(_Atom->m_Type) )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
+            return 0;
+        }
+        else
+        {
+            int Steps = 0;
+            char Extra;
+            if( sscanf(_Value, "%d%c", &Steps, &Extra)!=1 || Steps<0 )   // 0: automatic again
+            {
+                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+                return 0;
+            }
+            _Atom->m_RotoSteps = Steps;
+            return 1;
+        }
     default:
         return CTwVar_SetCommonAttrib(&_Atom->m_Base, _AttribID, _Value, _Bar, _VarParent, _VarIndex);
     }
@@ -1918,6 +1969,15 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
             CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
             return RET_ERROR;
         }
+    case VA_ROTO_STEPS:
+        if( IsNumericAtomType(_Atom->m_Type) && _Bar!=NULL )
+        {
+            // The steps actually used: automatic ones depend on min/max/step.
+            tw_da_append(outDoubles, CTwBar_RotoStepsFor((const CTwBar *)_Bar, _Atom));
+            return RET_DOUBLE;
+        }
+        CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
+        return RET_ERROR;
     default:
         return CTwVar_GetCommonAttrib(&_Atom->m_Base, _AttribID, _Bar, _VarParent, _VarIndex, outDoubles, outString);
     }
@@ -3795,11 +3855,6 @@ void CTwBar_UpdateColors(CTwBar *_Bar)
     _Bar->m_ColShortcutText = lightText ? 0xffffb060 : 0xff802000;
     _Bar->m_ColShortcutBg = lightText ? Color32FromARGBf(0.4f*a, 0.2f, 0.2f, 0.2f) : Color32FromARGBf(0.4f*a, 0.8f, 0.8f, 0.8f);
     _Bar->m_ColInfoText = Color32FromARGBf(1.0f, 0.5f, 0.5f, 0.5f);
-
-    _Bar->m_ColRoto = lightText ? Color32FromARGBf(0.8f, 0.85f, 0.85f, 0.85f) : Color32FromARGBf(0.8f, 0.1f, 0.1f, 0.1f);
-    _Bar->m_ColRotoVal = Color32FromARGBf(1, 0.88f, 0.20f, 0.66f);
-    _Bar->m_ColRotoMin = Color32FromARGBf(1, 0.30f, 0.38f, 0.82f);
-    _Bar->m_ColRotoMax = Color32FromARGBf(1, 0.96f, 0.34f, 0.34f);
 
     _Bar->m_ColEditText = lightText ? COLOR32_WHITE : COLOR32_BLACK;
     _Bar->m_ColEditBg = lightText ? 0xff575757 : 0xffc7c7c7; // must be opaque
@@ -7806,10 +7861,10 @@ static void DrawRingArc(int _X, int _Y, int _InnerRadius, int _OuterRadius, floa
     if( fabsf(sweep)>2.0f*(float)M_PI )
         sweep = (sweep>0) ? 2.0f*(float)M_PI : -2.0f*(float)M_PI;
 
-    // About 4 pixels of outer rim per segment, like DrawArc.
+    // About 4 pixels of outer rim per segment, like DrawArc, and at least 8.
     int numSegments = (int)ceilf(fabsf(sweep)*rOut/4.0f);
-    if( numSegments<1 )
-        numSegments = 1;
+    if( numSegments<8 )
+        numSegments = 8;
     if( numSegments>TW_RING_MAX_SEGMENTS )
         numSegments = TW_RING_MAX_SEGMENTS;
 
@@ -7839,59 +7894,75 @@ static void DrawRingArc(int _X, int _Y, int _InnerRadius, int _OuterRadius, floa
     DrawArc(_X, _Y, _OuterRadius+1, _StartAngleDeg, _EndAngleDeg, _Color);
 }
 
-// Filled disc, drawn as horizontal scanlines (DrawArc only strokes an outline).
-static void DrawFilledCircle(int _X, int _Y, int _Radius, color32 _Color, bool _AntiAliased)
+static inline int RoundPx(float _V)
+{
+    return (int)floorf(_V+0.5f);
+}
+
+// Filled disc _Diameter pixels across around (_X,_Y): a fan of triangles in one
+// batch, its rim traced by antialiased lines through the same vertices. An odd
+// diameter centres the disc half a pixel right and down of (_X,_Y), since the
+// vertices are whole pixels.
+static void DrawDisc(int _X, int _Y, int _Diameter, color32 _Color)
 {
     ITwGraph *Gr = g_TwMgr->m_Graph;
-    for( int y=-_Radius; y<=_Radius; ++y )
+    if( _Diameter<=0 )
+        return;
+    float r = 0.5f*(float)_Diameter;
+    float cx = (float)_X + ((_Diameter&1) ? 0.5f : 0.0f);
+    float cy = (float)_Y + ((_Diameter&1) ? 0.5f : 0.0f);
+    // About 4 pixels of rim per segment, at least 8.
+    int n = (int)ceilf(2.0f*(float)M_PI*r/4.0f);
+    if( n<8 )
+        n = 8;
+    if( n>TW_RING_MAX_SEGMENTS )
+        n = TW_RING_MAX_SEGMENTS;
+    int vertices[TW_RING_MAX_SEGMENTS*3*2];
+    color32 colors[TW_RING_MAX_SEGMENTS*3];
+    int *v = vertices;
+    int px = RoundPx(cx+r), py = RoundPx(cy);
+    int x0 = RoundPx(cx), y0 = RoundPx(cy);
+    for( int i=1; i<=n; ++i )
     {
-        int x = (int)sqrtf((float)(_Radius*_Radius-y*y));
-        Gr->DrawLine(Gr, _X-x, _Y+y, _X+x, _Y+y, _Color, _Color, _AntiAliased);
+        float a = 2.0f*(float)M_PI*(float)i/(float)n;
+        int qx = RoundPx(cx+r*cosf(a)), qy = RoundPx(cy-r*sinf(a));
+        *v++ = x0; *v++ = y0;  *v++ = px; *v++ = py;  *v++ = qx; *v++ = qy;
+        Gr->DrawLine(Gr, px, py, qx, qy, _Color, _Color, true);
+        px = qx;
+        py = qy;
     }
+    for( int i=0; i<n*3; ++i )
+        colors[i] = _Color;
+    Gr->DrawTriangles(Gr, n, vertices, colors, TW_GRAPH_CULL_NONE);
 }
 
-// Point on the circle of radius _Radius around _Origin, _ArcOffset pixels of
-// arc away from _Angle. Angles are in radians, counter-clockwise, so y is
-// subtracted (screen y points down).
-static CPoint RotoPointOnCircle(CPoint _Origin, float _Radius, float _Angle, float _ArcOffset)
+// Straight stroke _Width pixels wide, centred on the segment, butt ends: two
+// triangles, with both long sides traced by antialiased lines.
+static void DrawThickSegment(float _X0, float _Y0, float _X1, float _Y1, int _Width, color32 _Color)
 {
-    float angle = _Angle + _ArcOffset/_Radius;
-    return CPoint_Make(_Origin.x + (int)(_Radius*cosf(angle)+0.5f),
-                       _Origin.y - (int)(_Radius*sinf(angle)+0.5f));
-}
-
-// Angle of the mouse cursor on the roto circle, and the radius it is at.
-// Returns false when the cursor is exactly on the origin, where no angle is
-// defined.
-static bool RotoCursorPolar(const CRotoSlider *_Roto, float *_OutRadius, float *_OutAngle)
-{
-    CPoint d = CPoint_Sub(_Roto->m_Current, _Roto->m_Origin);
-    float radius = sqrtf((float)(d.x*d.x+d.y*d.y));
-    if( radius<=0 )
-        return false;
-    *_OutRadius = radius;
-    *_OutAngle = -atan2f((float)d.y, (float)d.x);
-    return true;
-}
-
-// Bold stroke: the same line drawn three times, offset by a pixel in x and in y.
-static void RotoDrawThickLine(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, int _Offset, color32 _Color)
-{
-    _Gr->DrawLine(_Gr, _X0,   _Y0,   _X1,   _Y1,   _Color, _Color, true);
-    _Gr->DrawLine(_Gr, _X0+_Offset, _Y0,   _X1+_Offset, _Y1,   _Color, _Color, true);
-    _Gr->DrawLine(_Gr, _X0,   _Y0+1, _X1,   _Y1+1, _Color, _Color, true);
-}
-
-// One of the two bound markers (min/max): a thick spoke from the roto origin
-// out to the bound angle, capped by a filled dot with a thin white contrast
-// ring, echoing GLFW3's own high-contrast cursor style.
-static void RotoDrawBound(ITwGraph *_Gr, CPoint _Origin, double _AngleRad, color32 _Color, int _SpokeLength, int _StrokeOffset, int _DotRadius, bool _AntiAliased)
-{
-    int x1 = _Origin.x + (int)(_SpokeLength*cos(_AngleRad));
-    int y1 = _Origin.y + (int)(_SpokeLength*sin(_AngleRad)+0.5);
-    RotoDrawThickLine(_Gr, _Origin.x, _Origin.y, x1, y1, _StrokeOffset, _Color);
-    DrawFilledCircle(x1, y1, _DotRadius, _Color, _AntiAliased);
-    DrawArc(x1, y1, _DotRadius, 0, 360, COLOR32_WHITE);
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    float dx = _X1-_X0, dy = _Y1-_Y0;
+    float len = sqrtf(dx*dx+dy*dy);
+    if( len<=0 || _Width<=0 )
+        return;
+    if( _Width==1 )
+    {
+        // Offsetting a 1 px stroke by half a pixel each side would round the
+        // two edges unevenly and shift the line; draw it centred instead.
+        Gr->DrawLine(Gr, RoundPx(_X0), RoundPx(_Y0), RoundPx(_X1), RoundPx(_Y1), _Color, _Color, true);
+        return;
+    }
+    float h = 0.5f*(float)_Width;
+    float nx = -dy/len*h, ny = dx/len*h;
+    int ax = RoundPx(_X0+nx), ay = RoundPx(_Y0+ny);
+    int bx = RoundPx(_X1+nx), by = RoundPx(_Y1+ny);
+    int cx = RoundPx(_X1-nx), cy = RoundPx(_Y1-ny);
+    int ex = RoundPx(_X0-nx), ey = RoundPx(_Y0-ny);
+    int vertices[2*3*2] = { ax, ay, bx, by, cx, cy,  ax, ay, cx, cy, ex, ey };
+    color32 colors[2*3] = { _Color, _Color, _Color, _Color, _Color, _Color };
+    Gr->DrawTriangles(Gr, 2, vertices, colors, TW_GRAPH_CULL_NONE);
+    Gr->DrawLine(Gr, ax, ay, bx, by, _Color, _Color, true);
+    Gr->DrawLine(Gr, ex, ey, cx, cy, _Color, _Color, true);
 }
 
 //  ---------------------------------------------------------------------------
@@ -7913,84 +7984,117 @@ static void CRotoSlider_ClearInteraction(CRotoSlider *_Roto)
     _Roto->m_AngleDT = 0;
 }
 
+// RotoSlider colours. Sizes are in TwStyleGeometry (TwBar.h), scaled with the font.
+#define TW_ROTO_DRAW_BACKDROP   1           // dark disc under the widget, over the panel text (0: none)
+#define TW_ROTO_BACKDROP_DARKEN 0.35f       // backdrop = panel background darkened by this
+#define TW_ROTO_BACKDROP_ALPHA  0xb3000000u // 0.7
+#define TW_ROTO_RING_COLOR      0x99ffffffu // white, alpha 0.6
+#define TW_ROTO_MIN_COLOR       0xffe8c340u // yellow: the min bound and moves towards it
+#define TW_ROTO_MAX_COLOR       0xffb07cffu // light violet: the max bound and moves towards it
+#define TW_ROTO_CURSOR_COLOR    0xffffffffu // cursor line, handle, centre dot, turn count
+
+// Point at _Radius from _Origin along _AngleRad (counter-clockwise, screen y down).
+static void RotoPolar(CPoint _Origin, float _Radius, float _AngleRad, float *_X, float *_Y)
+{
+    *_X = (float)_Origin.x + _Radius*cosf(_AngleRad);
+    *_Y = (float)_Origin.y - _Radius*sinf(_AngleRad);
+}
+
+// Radial tick across the ring at _AngleRad, shifted _Shift pixels along the ring.
+static void RotoDrawTick(CPoint _Origin, const TwStyleGeometry *_Style, float _AngleRad, float _Shift, color32 _Color)
+{
+    float half = 0.5f*(float)_Style->roto_ring_width_px + (float)_Style->roto_tick_overhang_px;
+    float r = (float)_Style->roto_ring_radius_px;
+    float tx = -sinf(_AngleRad)*_Shift, ty = -cosf(_AngleRad)*_Shift;
+    float x0, y0, x1, y1;
+    RotoPolar(_Origin, r-half, _AngleRad, &x0, &y0);
+    RotoPolar(_Origin, r+half, _AngleRad, &x1, &y1);
+    DrawThickSegment(x0+tx, y0+ty, x1+tx, y1+ty, _Style->roto_tick_width_px, _Color);
+}
+
 void CTwBar_DrawRotoSlider(CTwBar *_Bar)
 {
     ITwGraph *Gr = g_TwMgr->m_Graph;
-    if( Gr==NULL || !Gr->IsDrawing(Gr) )
+    if( Gr==NULL || !Gr->IsDrawing(Gr) || !_Bar->m_Roto.m_Active )
         return;
 
-    if( _Bar->m_Roto.m_Active )
+    const TwStyleGeometry *style = &_Bar->m_Style.geometry;
+    const CRotoSlider *roto = &_Bar->m_Roto;
+    const CPoint origin = roto->m_Origin;
+    const int ringIn = style->roto_ring_radius_px - style->roto_ring_width_px/2;
+    const int ringOut = ringIn + style->roto_ring_width_px - 1;
+
+    // 1. Backdrop, so the widget stays readable over the panel's text.
+    if( TW_ROTO_DRAW_BACKDROP )
     {
-        const TwStyleGeometry *style = &_Bar->m_Style.geometry;
-        const CPoint origin = _Bar->m_Roto.m_Origin;
+        color32 dark = ColorBlend(_Bar->m_ColBg, 0xff000000u, TW_ROTO_BACKDROP_DARKEN);
+        DrawDisc(origin.x, origin.y, 2*(style->roto_ring_radius_px+style->roto_backdrop_margin_px), (dark&0x00ffffffu)|TW_ROTO_BACKDROP_ALPHA);
+    }
 
-        DrawRingArc(origin.x, origin.y, style->roto_ring_inner_radius_px, style->roto_ring_outer_radius_px, 0, 360, _Bar->m_ColRoto);
-
-        if( _Bar->m_Roto.m_HasPrevious )
+    // 2. Ring, and 3. the progress arc on it: from the anchor angle (m_Angle0)
+    // by the unwrapped angle turned since (m_AngleDT), in the colour of the
+    // bound the value moves towards. No arc while the value has not changed;
+    // past a full turn the arc fills the ring and hides it.
+    double change = roto->m_HasPrevious ? roto->m_CurrentValue - roto->m_ValueAngle0 : 0;
+    color32 arcColor = (change>0) ? TW_ROTO_MAX_COLOR : TW_ROTO_MIN_COLOR;
+    float a0 = (float)roto->m_Angle0;
+    float a1 = a0 + (float)roto->m_AngleDT;
+    bool fullArc = (change!=0 && fabsf(a1-a0)>=360.0f);
+    DrawRingArc(origin.x, origin.y, ringIn, ringOut, 0, 360, fullArc ? arcColor : TW_ROTO_RING_COLOR);
+    if( change!=0 && !fullArc && fabsf(a1-a0)>=1.0f )
+    {
+        DrawRingArc(origin.x, origin.y, ringIn, ringOut, a0, a1, arcColor);
+        float capR = (float)(ringIn+ringOut+1)*0.5f;   // round caps
+        for( int end=0; end<2; ++end )
         {
-            double varMax = CTwBar_GetRotoSliderMax(_Bar);
-            double varMin = CTwBar_GetRotoSliderMin(_Bar);
-            double varStep = CTwBar_GetRotoSliderStep(_Bar);
-            if( varMax<DOUBLE_MAX && varMin>-DOUBLE_MAX && fabs(varStep)>DOUBLE_EPS && _Bar->m_Roto.m_Subdiv>0 )
-            {
-                double dtMax = 360.0*(varMax-_Bar->m_Roto.m_ValueAngle0)/((double)_Bar->m_Roto.m_Subdiv*varStep);//+2;
-                double dtMin = 360.0*(varMin-_Bar->m_Roto.m_ValueAngle0)/((double)_Bar->m_Roto.m_Subdiv*varStep);//-2;
-
-                if( dtMax>=0 && dtMax<360 && dtMin<=0 && dtMin>-360 && fabs(dtMax-dtMin)<=360 )
-                {
-                    double da = 2.0*M_PI/_Bar->m_Roto.m_Subdiv;
-
-                    RotoDrawBound(Gr, origin, -M_PI*(_Bar->m_Roto.m_Angle0+dtMax)/180-da, _Bar->m_ColRotoMax, style->roto_bound_spoke_length_px, style->roto_stroke_offset_px, style->roto_max_bound_dot_radius_px, false);
-                    RotoDrawBound(Gr, origin, -M_PI*(_Bar->m_Roto.m_Angle0+dtMin)/180+da, _Bar->m_ColRotoMin, style->roto_bound_spoke_length_px, style->roto_stroke_offset_px, style->roto_min_bound_dot_radius_px, true);
-                }
-            }
+            float x, y;
+            RotoPolar(origin, capR, (float)M_PI*(end ? a1 : a0)/180, &x, &y);
+            DrawDisc(RoundPx(x), RoundPx(y), style->roto_ring_width_px, arcColor);
         }
+    }
 
-        float radius, cursorAngle;
-        if( RotoCursorPolar(&_Bar->m_Roto, &radius, &cursorAngle) )
+    if( roto->m_HasPrevious )
+    {
+        // 4. Bound ticks, only when the whole range fits in one turn: one
+        // yellow tick where the value reaches min, two violet ticks with max
+        // exactly between them. A longer range has no ticks.
+        double varMin = -DOUBLE_MAX, varMax = DOUBLE_MAX, varStep = 1;
+        CTwVarAtom_MinMaxStepToDouble(roto->m_Var, &varMin, &varMax, &varStep);
+        if( varMax<DOUBLE_MAX && varMin>-DOUBLE_MAX && fabs(varStep)>DOUBLE_EPS && roto->m_Subdiv>0 )
         {
-            // Comet tail of dots along the roto circle, shrinking from front to
-            // back. Offsets are in pixels of arc, so the tail keeps its apparent
-            // length at any radius. The middle dot (offset 0) sits exactly at
-            // the cursor angle; the others are purely decorative motion-trail
-            // marks ahead of and behind it.
-            const CPoint cursor = _Bar->m_Roto.m_Current;
-            RotoDrawThickLine(Gr, origin.x, origin.y, cursor.x, cursor.y, style->roto_stroke_offset_px, _Bar->m_ColRotoVal);
-
-            for( int i=0; i<6; ++i )
+            double rangeSteps = (varMax-varMin)/fabs(varStep);
+            if( rangeSteps<=(double)roto->m_Subdiv+1e-9 )
             {
-                CPoint dot = RotoPointOnCircle(origin, radius, cursorAngle, (float)style->roto_tail_arc_offset_px[i]);
-                DrawFilledCircle(dot.x, dot.y, style->roto_tail_dot_radius_px[i]+style->roto_tail_outline_px, COLOR32_WHITE, true);
-                DrawFilledCircle(dot.x, dot.y, style->roto_tail_dot_radius_px[i], _Bar->m_ColRotoVal, true);
-                // NSK commented:
-                // The white outline is already included in the style metrics.
-            }
-
-            // Sweep arc showing how far the value has turned from the anchor
-            // angle (m_Angle0) set when this drag last crossed
-            // m_RotoMinRadius. Its far end is a0+m_AngleDT: m_AngleDT is the
-            // directed, unwrapped sum of every incremental angle crossed
-            // since then (see CTwBar_RotoSliderOnMouseMove), so the arc keeps
-            // growing past +-180 degrees in the direction the user is
-            // actually turning instead of snapping to the shortest way back
-            // to the live cursor angle.
-            if( _Bar->m_Roto.m_HasPrevious )
-            {
-                float a0 = (float)_Bar->m_Roto.m_Angle0;
-                float diff = (float)_Bar->m_Roto.m_AngleDT;
-                if( fabsf(diff)>=1.0f )
-                {
-                    // Same sign as the value change since the anchor (see
-                    // preciseInc above): counterclockwise/increasing draws in
-                    // the upper-limit color, clockwise/decreasing in the
-                    // lower-limit color.
-                    float a1 = a0+diff;
-                    color32 col = (diff>=0) ? _Bar->m_ColRotoMax : _Bar->m_ColRotoMin;
-                    DrawRingArc(origin.x, origin.y, style->roto_ring_inner_radius_px, style->roto_ring_outer_radius_px, a0, a1, col);
-                }
+                double turn = (double)roto->m_Subdiv*fabs(varStep);   // value change per turn
+                double dtMax = 360.0*(varMax-roto->m_ValueAngle0)/turn;
+                double dtMin = 360.0*(varMin-roto->m_ValueAngle0)/turn;
+                // A range one step short of a full turn (for instance an 8-bit
+                // type without limits: 255 steps of 256) would leave the min
+                // tick a fraction of a degree off the max pair's centre; such
+                // a range draws both bounds at one angle.
+                if( rangeSteps>=(double)roto->m_Subdiv-1-1e-9 )
+                    dtMax = dtMin+360.0;
+                float aMax = (float)(M_PI*(roto->m_Angle0+dtMax)/180);
+                float aMin = (float)(M_PI*(roto->m_Angle0+dtMin)/180);
+                float gap = 0.5f*(float)style->roto_max_tick_gap_px;
+                RotoDrawTick(origin, style, aMin, 0, TW_ROTO_MIN_COLOR);
+                RotoDrawTick(origin, style, aMax, -gap, TW_ROTO_MAX_COLOR);
+                RotoDrawTick(origin, style, aMax, gap, TW_ROTO_MAX_COLOR);
             }
         }
     }
+
+    // 5. Cursor line, stopping short of the handle; 6. handle at the hidden cursor.
+    const CPoint cursor = roto->m_Current;
+    float dx = (float)(cursor.x-origin.x), dy = (float)(cursor.y-origin.y);
+    float dist = sqrtf(dx*dx+dy*dy);
+    float lineLen = dist - (0.5f*(float)style->roto_handle_diameter_px+(float)style->roto_cursor_line_gap_px);
+    if( lineLen>0 )
+        DrawThickSegment((float)origin.x, (float)origin.y, (float)origin.x+dx*lineLen/dist, (float)origin.y+dy*lineLen/dist, style->roto_cursor_line_width_px, TW_ROTO_CURSOR_COLOR);
+    DrawDisc(cursor.x, cursor.y, style->roto_handle_diameter_px, TW_ROTO_CURSOR_COLOR);
+
+    // 7. Centre dot.
+    DrawDisc(origin.x, origin.y, style->roto_center_dot_diameter_px, TW_ROTO_CURSOR_COLOR);
 }
 
 double CTwBar_GetRotoSliderValue(const CTwBar *_Bar)
@@ -8149,16 +8253,7 @@ void CTwBar_RotoSliderOnLButtonDown(CTwBar *_Bar, int _X, int _Y)
         //CTwBar_SetRotoSliderValue(_Bar, CTwBar_GetRotoSliderSteppedValue(_Bar));  Not here
         //DrawManip();
 
-        _Bar->m_Roto.m_Subdiv = _Bar->m_RotoNbSubdiv;
-        // re-adjust m_Subdiv if needed:
-        double min=-DOUBLE_MAX, max=DOUBLE_MAX, step=1;
-        CTwVarAtom_MinMaxStepToDouble(_Bar->m_Roto.m_Var, &min, &max, &step);
-        if( fabs(step)>0 && min>-DOUBLE_MAX && max<DOUBLE_MAX )
-        {
-            double dsubdiv = fabs(max-min)/fabs(step)+0.5;
-            if( dsubdiv<_Bar->m_RotoNbSubdiv/3 )
-                _Bar->m_Roto.m_Subdiv = 3*(int)dsubdiv;
-        }
+        _Bar->m_Roto.m_Subdiv = CTwBar_RotoStepsFor(_Bar, _Bar->m_Roto.m_Var);
 
         ANT_SET_CURSOR(Hidden);
     }
@@ -8422,7 +8517,7 @@ bool CTwBar_EditInPlaceAcceptVar(CTwBar *_Bar, const CTwVarAtom* _Var)
     (void)_Bar;
     if( _Var==NULL )
         return false;
-    if( _Var->m_Type>=TW_TYPE_CHAR && _Var->m_Type<=TW_TYPE_DOUBLE )
+    if( IsNumericAtomType(_Var->m_Type) )
         return true;
     if( _Var->m_Type==TW_TYPE_CDSTRING )
         return true;
