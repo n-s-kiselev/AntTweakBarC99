@@ -35,9 +35,23 @@ This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar
   - `full_width` — a widget spans the whole label+value width, with no
     separate label column; useful for buttons, separators, and wrapped
     multiline text.
-- **Reworked RotoSlider visualization** — the drag feedback now draws
-  around a hidden cursor, with white contrast rings and a comet-tail sweep
-  arc that correctly tracks direction past 180 degrees.
+  - `valuealign=default|left|center|right` — place a value's text in the
+    value column; by default enum lists are centred and everything else
+    stays left.
+  - Bar parameters `labelalign=left|right` and `valuealign` set the
+    alignment of every variable in a bar at once.
+- **Edge snapping** — with `TwDefine(" GLOBAL snapdistance=12 ")` a bar
+  being dragged is pulled flush to a window edge it comes near. Each bar
+  can opt out with its `snap` parameter or with the **U** button in its
+  title.
+- **Reworked RotoSlider** — the drag feedback is a thin ring with a
+  progress arc, yellow towards min and violet towards max, that tracks
+  direction past 180 degrees. Ticks mark the bounds when the whole range
+  fits in one turn, and a disc replaces the hidden cursor. It scales with
+  the font, and the new `rotosteps` parameter sets the steps per turn.
+- **Scalable TrueType font** — every font is rasterized from one embedded
+  Rubik face, so text and button glyphs stay sharp at any size and
+  `fontscaling`.
 - **Single cross-platform build** — one `nob.c` script that needs only a C compiler, replaces per-platform Makefiles and Visual Studio project files.
 
 See also this repository [AntTweakBar-Legacy](https://github.com/n-s-kiselev/AntTweakBar-Legacy) for the legacy GLFW2/FreeGLUT/OpenGL compatibility wersion of the library easy to compile and test on MacOs, Windows or Linux with [nob.h](https://github.com/tsoding/nob.h) build system which itsef depends only on your C compiler.
