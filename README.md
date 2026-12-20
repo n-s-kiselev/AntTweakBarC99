@@ -41,9 +41,10 @@ This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar
   - Bar parameters `labelalign=left|right` and `valuealign` set the
     alignment of every variable in a bar at once.
 - **Edge snapping** — with `TwDefine(" GLOBAL snapdistance=12 ")` a bar
-  being dragged is pulled flush to a window edge it comes near. Each bar
-  can opt out with its `snap` parameter or with the **U** button in its
-  title.
+  being dragged or resized by a corner is pulled flush to a window edge or
+  to another bar it comes near, and lines up corner to corner with a bar
+  it already touches. Each bar can opt out with its `snap` parameter or
+  with the **U** button in its title.
 - **Reworked RotoSlider** — the drag feedback is a thin ring with a
   progress arc, yellow towards min and violet towards max, that tracks
   direction past 180 degrees. Ticks mark the bounds when the whole range

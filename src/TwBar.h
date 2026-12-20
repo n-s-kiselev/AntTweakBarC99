@@ -485,6 +485,7 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_LabelAlignRight;  // last "labelalign" set on the bar (it is copied to every variable)
     unsigned char           m_ValueAlign;       // last "valuealign" set on the bar, ETwTextAlign (copied to every variable)
     int                     m_DragFreeX, m_DragFreeY; // drag position before snapping, so a snapped bar can be pulled off an edge
+    int                     m_ResizeFree[4];  // corner resize: the rectangle {x0,y0,x1,y1} before snapping, for the same reason
     TwStyle                 m_Style;
     TwBarLayout             m_Layout;
 

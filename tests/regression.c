@@ -457,6 +457,164 @@ static void test_snap(void)
     ++checks;
 }
 
+/* Drags a bar's corner by (dx, dy) per step: right/bottom pick the corner. */
+static void drag_corner(CTwBar *bar, int right, int bottom, int dx, int dy, int steps)
+{
+    int ch = bar->m_Font->m_CharHeight;
+    int x = right ? bar->m_PosX + bar->m_Width - ch / 2 : bar->m_PosX + ch / 2;
+    int y = bottom ? bar->m_PosY + bar->m_Height - ch / 2 : bar->m_PosY + ch / 2;
+    CHECK(TwMouseMotion(x, y));
+    CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+    CHECK(bar->m_MouseDragResizeUL || bar->m_MouseDragResizeUR || bar->m_MouseDragResizeLL || bar->m_MouseDragResizeLR);
+    for (int i = 0; i < steps; ++i) {
+        x += dx;
+        y += dy;
+        TwMouseMotion(x, y);
+    }
+    TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT);
+    CHECK(!bar->m_MouseDrag);
+}
+
+/* Places a bar with TwDefine and redraws, so its geometry is up to date. */
+static void place(const char *name, int x, int y, int w, int h)
+{
+    char def[128];
+    snprintf(def, sizeof def, "%s position='%d %d' size='%d %d'", name, x, y, w, h);
+    CHECK(TwDefine(def));
+    CHECK(TwDraw());
+}
+
+/* Bars snap to each other, flush and corner to corner, and corner resizing snaps
+ * too. Own TwInit/TwTerminate cycle, like test_snap. */
+static void test_snap_bars(void)
+{
+    CHECK(TwInit(TW_OPENGL_CORE, NULL));
+    CHECK(TwWindowSize(800, 600));
+    TwBar *ha = TwNewBar("A");
+    TwBar *hb = TwNewBar("B");
+    CHECK(ha && hb);
+    CTwBar *a = (CTwBar *)ha, *b = (CTwBar *)hb;
+    place("A", 100, 100, 200, 150);
+    place("B", 400, 300, 200, 150);
+    int w = b->m_Width, h = b->m_Height;
+    int ax1 = a->m_PosX + a->m_Width, ay1 = a->m_PosY + a->m_Height;
+
+    /* snapdistance=0: corner resizing follows the mouse exactly. */
+    drag_corner(b, 1, 1, 15, 7, 1);
+    CHECK(b->m_PosX == 400 && b->m_PosY == 300 && b->m_Width == w + 15 && b->m_Height == h + 7);
+    drag_corner(b, 0, 0, -9, -4, 1);
+    CHECK(b->m_PosX == 391 && b->m_PosY == 296 && b->m_Width == w + 24 && b->m_Height == h + 11);
+
+    set_int(NULL, NULL, "snapdistance", 10);
+    place("B", 400, 300, 200, 150);
+
+    /* Flush right of A; tops 30 px apart, so only the X axis snaps. */
+    drag_title(b, ax1 + 6 - 400, a->m_PosY + 30 - 300, 1);
+    CHECK(b->m_PosX == ax1 && b->m_PosY == a->m_PosY + 30);
+    /* Tops 4 px apart: they line up too, corner to corner. */
+    place("B", 400, 300, 200, 150);
+    drag_title(b, ax1 + 6 - 400, a->m_PosY + 4 - 300, 1);
+    CHECK(b->m_PosX == ax1 && b->m_PosY == a->m_PosY);
+
+    /* Pulled off slowly: held until the free position passes 10 px. */
+    {
+        int x = b->m_PosX + b->m_Width / 2, y = b->m_PosY + b->m_Font->m_CharHeight / 2;
+        CHECK(TwMouseMotion(x, y));
+        CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+        for (int i = 1; i <= 10; ++i) {
+            TwMouseMotion(x + i, y);
+            CHECK(b->m_PosX == ax1);
+        }
+        TwMouseMotion(x + 11, y);
+        CHECK(b->m_PosX == ax1 + 11);
+        TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT);
+    }
+
+    /* Stacked below A: flush under it, left edges lined up. */
+    place("B", 400, 400, 200, 150);
+    drag_title(b, a->m_PosX + 7 - 400, ay1 + 5 - 400, 1);
+    CHECK(b->m_PosY == ay1 && b->m_PosX == a->m_PosX);
+
+    /* Far below A, next to its right edge: A is not near, nothing snaps. */
+    place("B", 400, 420, 200, 100);
+    drag_title(b, ax1 + 5 - 400, 0, 1);
+    CHECK(b->m_PosX == ax1 + 5 && b->m_PosY == 420);
+
+    /* A minimized or hidden is no target; B with snap=false does not snap;
+     * A's own snap flag does not matter. */
+    CHECK(TwDefine("A iconified=true"));
+    place("B", 400, 130, 200, 150);
+    drag_title(b, ax1 + 6 - 400, 0, 1);
+    CHECK(b->m_PosX == ax1 + 6);
+    CHECK(TwDefine("A iconified=false"));
+    CHECK(TwDefine("A visible=false"));
+    place("B", 400, 130, 200, 150);
+    drag_title(b, ax1 + 6 - 400, 0, 1);
+    CHECK(b->m_PosX == ax1 + 6);
+    CHECK(TwDefine("A visible=true"));
+    CHECK(TwDefine("B snap=false"));
+    place("B", 400, 130, 200, 150);
+    drag_title(b, ax1 + 6 - 400, 0, 1);
+    CHECK(b->m_PosX == ax1 + 6);
+    CHECK(TwDefine("B snap=true"));
+    CHECK(TwDefine("A snap=false"));
+    place("B", 400, 130, 200, 150);
+    drag_title(b, ax1 + 6 - 400, 0, 1);
+    CHECK(b->m_PosX == ax1);
+    CHECK(TwDefine("A snap=true"));
+
+    /* Corner resizing: the right edge to the window's right edge... */
+    place("B", 400, 300, 200, 150);
+    w = b->m_Width;
+    drag_corner(b, 1, 1, 800 - 6 - (400 + w), 0, 1);
+    CHECK(b->m_PosX == 400 && b->m_PosX + b->m_Width == 800);
+    /* ...held there while pulled back up to 10 px, then let go. */
+    {
+        int ch = b->m_Font->m_CharHeight;
+        int x = b->m_PosX + b->m_Width - ch / 2, y = b->m_PosY + b->m_Height - ch / 2;
+        CHECK(TwMouseMotion(x, y));
+        CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+        CHECK(b->m_MouseDragResizeLR);
+        for (int i = 1; i <= 10; ++i) {
+            TwMouseMotion(x - i, y);
+            CHECK(b->m_PosX + b->m_Width == 800);
+        }
+        TwMouseMotion(x - 11, y);
+        CHECK(b->m_PosX + b->m_Width == 789);
+        TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT);
+    }
+    /* ...the right edge flush against A's left edge, from the left of A... */
+    place("A", 500, 100, 200, 150);
+    place("B", 100, 120, 200, 150);
+    drag_corner(b, 1, 1, a->m_PosX - 6 - (b->m_PosX + b->m_Width), 0, 1);
+    CHECK(b->m_PosX + b->m_Width == a->m_PosX);
+    /* ...and the top-left corner to the window's top-left corner. */
+    {
+        place("B", 7, 5, 200, 150);
+        int x1 = b->m_PosX + b->m_Width, y1 = b->m_PosY + b->m_Height;
+        CHECK(TwDefine("A visible=false")); /* A would be a target for B's top edge */
+        drag_corner(b, 0, 0, -1, -1, 1);
+        CHECK(b->m_PosX == 0 && b->m_PosY == 0);
+        CHECK(b->m_PosX + b->m_Width == x1 && b->m_PosY + b->m_Height == y1);
+        CHECK(TwDefine("A visible=true"));
+    }
+    /* A snap that would make the bar smaller than its minimum is skipped. */
+    {
+        int mw = 8 * b->m_Font->m_CharHeight;
+        place("B", 800 - mw + 4, 400, mw, 150);
+        CHECK(b->m_Width == mw);
+        drag_corner(b, 1, 1, 2, 0, 1);
+        CHECK(b->m_PosX == 800 - mw + 4 && b->m_Width == mw + 2);
+    }
+
+    set_int(NULL, NULL, "snapdistance", 0);
+    CHECK(TwDeleteBar(hb));
+    CHECK(TwDeleteBar(ha));
+    CHECK(TwTerminate());
+    CHECK(TestGraph_LiveTextObjects() == 0);
+    ++checks;
+}
+
 /* The wheel over a bar belongs to the bar even when it scrolls nothing, so an
  * application zooming its scene on unhandled wheel events leaves it alone. */
 static void test_wheel(void)
@@ -528,6 +686,7 @@ int main(int argc, char **argv)
         for (int font = 1; font <= 3; ++font)
             test_scene(output, font, scale);
     test_snap();
+    test_snap_bars();
     test_wheel();
     CHECK(fclose(output) == 0);
     if (record) {

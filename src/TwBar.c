@@ -3036,6 +3036,8 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_ValueAlign = TW_ALIGN_AUTO;
     Bar->m_DragFreeX = 0;
     Bar->m_DragFreeY = 0;
+    for( int k=0; k<4; ++k )
+        Bar->m_ResizeFree[k] = 0;
 
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     for( int g=0; g<TW_NUM_GLYPHS; ++g )
@@ -4967,19 +4969,128 @@ static bool CTwBar_InSnapButton(const CTwBar *_Bar, int _X, int _Y)
     return CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*h && _X<_Bar->m_PosX+3*h && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+h;
 }
 
-// Snaps one axis of a dragged bar: _Free is the bar's unsnapped coordinate,
-// _Size its extent along that axis, _Extent the window's. An edge within
-// _Dist pixels - inside or outside the window - wins; if both are, the nearer
-// one does, the low (left/top) edge on a tie.
-static int SnapToEdges(int _Free, int _Size, int _Extent, int _Dist)
+// One snapping candidate for CTwBar_SnapDelta: moving the edges by _Delta. Kept if it
+// is within _Dist, strictly nearer than the best so far (so the first found wins a
+// tie), and - for a contained bar - does not put a moving edge outside the window.
+static void SnapConsider(int _Delta, int _Dist, bool _Contained, int _Lo, int _Hi, bool _MoveLo, bool _MoveHi, int _Extent, int *_Best, bool *_Found)
 {
-    int dLow = abs(_Free);
-    int dHigh = abs(_Free+_Size-_Extent);
-    if( dLow<=_Dist && dLow<=dHigh )
+    if( abs(_Delta)>_Dist || (*_Found && abs(_Delta)>=abs(*_Best)) )
+        return;
+    if( _Contained && ((_MoveLo && _Lo+_Delta<0) || (_MoveHi && _Hi+_Delta>_Extent)) )
+        return;
+    *_Best = _Delta;
+    *_Found = true;
+}
+
+// Snaps one axis of a bar being dragged (_Lo and _Hi both true: the bar moves) or
+// resized (only the edge being pulled). _Free is the bar's unsnapped rectangle
+// {x0, y0, x1, y1} (x1, y1 exclusive), _Axis 0 for X, 1 for Y. Returns how far to
+// move the moving edge(s), 0 when nothing is within _Dist. Candidates, nearest wins,
+// the first found on a tie:
+// - the window: the low edge to 0, the high edge to the window's extent;
+// - another visible, expanded bar O, flush against it (our low edge to O's high
+//   edge, our high edge to O's low edge), when the two overlap on the other axis,
+//   give or take _Dist;
+// - O's same edge (low to low, high to high), when on the other axis the two touch,
+//   give or take _Dist. A bar placed next to another thus lines up with its corner
+//   only when it is already that close to it.
+static int CTwBar_SnapDelta(const CTwBar *_Bar, const int _Free[4], int _Axis, bool _Lo, bool _Hi, int _Dist)
+{
+    if( _Dist<=0 )
         return 0;
-    if( dHigh<=_Dist )
-        return _Extent-_Size;
-    return _Free;
+    const int a = _Axis, b = 1-_Axis;
+    const int lo = _Free[a], hi = _Free[a+2];
+    const int otherLo = _Free[b], otherHi = _Free[b+2];
+    const int extent = (a==0) ? g_TwMgr->m_WndWidth : g_TwMgr->m_WndHeight;
+    const bool contained = _Bar->m_Contained;
+    int best = 0;
+    bool found = false;
+
+    if( _Lo )
+        SnapConsider(0-lo, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+    if( _Hi )
+        SnapConsider(extent-hi, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+
+    for( size_t i=0; i<g_TwMgr->m_Bars.count; ++i )
+    {
+        const CTwBar *o = (const CTwBar *)g_TwMgr->m_Bars.items[i];
+        if( o==NULL || o==_Bar || !o->m_Visible || CTwBar_IsMinimized(o) || o->m_IsPopupList )
+            continue;
+        const int r[4] = { o->m_PosX, o->m_PosY, o->m_PosX+o->m_Width, o->m_PosY+o->m_Height };
+        bool overlap = otherLo<=r[b+2]+_Dist && otherHi>=r[b]-_Dist;
+        bool touch = abs(otherLo-r[b+2])<=_Dist || abs(otherHi-r[b])<=_Dist;
+        if( overlap )
+        {
+            if( _Lo )
+                SnapConsider(r[a+2]-lo, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+            if( _Hi )
+                SnapConsider(r[a]-hi, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+        }
+        if( touch )
+        {
+            if( _Lo )
+                SnapConsider(r[a]-lo, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+            if( _Hi )
+                SnapConsider(r[a+2]-hi, _Dist, contained, lo, hi, _Lo, _Hi, extent, &best, &found);
+        }
+    }
+    return best;
+}
+
+// Snap distance in effect for _Bar: 0 when it or the manager has snapping off.
+static int CTwBar_SnapDistance(const CTwBar *_Bar)
+{
+    return _Bar->m_Snap ? g_TwMgr->m_SnapDistance : 0;
+}
+
+// Corner resizing keeps the unsnapped rectangle in m_ResizeFree, as dragging keeps
+// m_DragFreeX/Y, so a snapped edge comes off once the pointer has travelled past the
+// snap distance. Start: on button press. Begin: before a resize branch applies the
+// mouse motion (it then works on the unsnapped geometry). End: after it, snapping the
+// edges being pulled. With snapping off, Begin and End change nothing.
+static void CTwBar_ResizeStart(CTwBar *_Bar)
+{
+    _Bar->m_ResizeFree[0] = _Bar->m_PosX;
+    _Bar->m_ResizeFree[1] = _Bar->m_PosY;
+    _Bar->m_ResizeFree[2] = _Bar->m_PosX+_Bar->m_Width;
+    _Bar->m_ResizeFree[3] = _Bar->m_PosY+_Bar->m_Height;
+}
+
+static void CTwBar_ResizeBegin(CTwBar *_Bar)
+{
+    if( CTwBar_SnapDistance(_Bar)<=0 )
+        return;
+    _Bar->m_PosX = _Bar->m_ResizeFree[0];
+    _Bar->m_PosY = _Bar->m_ResizeFree[1];
+    _Bar->m_Width = _Bar->m_ResizeFree[2]-_Bar->m_ResizeFree[0];
+    _Bar->m_Height = _Bar->m_ResizeFree[3]-_Bar->m_ResizeFree[1];
+}
+
+// _Left/_Top: the left and top edges are pulled (else the right and bottom ones).
+static void CTwBar_ResizeEnd(CTwBar *_Bar, bool _Left, bool _Top)
+{
+    CTwBar_ResizeStart(_Bar);   // the branch's result is the new unsnapped rectangle
+    int dist = CTwBar_SnapDistance(_Bar);
+    if( dist<=0 )
+        return;
+    const int *f = _Bar->m_ResizeFree;
+    // The smallest size CTwBar_Update allows; a snap that would go below it is skipped.
+    const int minSize[2] = { 8*_Bar->m_Font->m_CharHeight, 5*_Bar->m_Font->m_CharHeight };
+    const bool lowEdge[2] = { _Left, _Top };
+    int r[4] = { f[0], f[1], f[2], f[3] };
+    for( int a=0; a<2; ++a )
+    {
+        int d = CTwBar_SnapDelta(_Bar, f, a, lowEdge[a], !lowEdge[a], dist);
+        int e = lowEdge[a] ? a : a+2;
+        if( d!=0 && (r[a+2]-r[a]) + (lowEdge[a] ? -d : d) >= minSize[a] )
+            r[e] += d;
+    }
+    _Bar->m_PosX = r[0];
+    _Bar->m_PosY = r[1];
+    _Bar->m_Width = r[2]-r[0];
+    _Bar->m_Height = r[3]-r[1];
+    if( _Bar->m_ValuesWidthRatio>0 )
+        _Bar->m_ValuesWidth = (int)(_Bar->m_ValuesWidthRatio * _Bar->m_Width + 0.5);
 }
 
 static int ClampText(sds *_Text, const CTexFont *_Font, int _WidthMax)
@@ -6486,9 +6597,12 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 _Bar->m_DragFreeX = fx;
                 _Bar->m_DragFreeY = fy;
                 // A distance of 0 leaves the free position unchanged.
-                int snapDist = _Bar->m_Snap ? g_TwMgr->m_SnapDistance : 0;
-                _Bar->m_PosX = vpx + SnapToEdges(fx-vpx, _Bar->m_Width, vpw, snapDist);
-                _Bar->m_PosY = vpy + SnapToEdges(fy-vpy, _Bar->m_Height, vph, snapDist);
+                {
+                    int snapDist = CTwBar_SnapDistance(_Bar);
+                    const int freeRect[4] = { fx, fy, fx+_Bar->m_Width, fy+_Bar->m_Height };
+                    _Bar->m_PosX = fx + CTwBar_SnapDelta(_Bar, freeRect, 0, true, true, snapDist);
+                    _Bar->m_PosY = fy + CTwBar_SnapDelta(_Bar, freeRect, 1, true, true, snapDist);
+                }
                 _Bar->m_ScrollY0 += _Bar->m_PosY-y;
                 _Bar->m_ScrollY1 += _Bar->m_PosY-y;
                 CTwBar_MultilineOffsetScrollY(_Bar, _Bar->m_PosY-y);
@@ -6552,6 +6666,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             }
             else if( _Bar->m_MouseDragResizeUL )
             {
+                CTwBar_ResizeBegin(_Bar);
                 int w = _Bar->m_Width;
                 int h = _Bar->m_Height;
                 _Bar->m_PosX += _X-_Bar->m_MouseOriginX;
@@ -6587,6 +6702,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 }
                 if (_Bar->m_ValuesWidthRatio > 0) 
                     _Bar->m_ValuesWidth = (int)(_Bar->m_ValuesWidthRatio * _Bar->m_Width + 0.5);
+                CTwBar_ResizeEnd(_Bar, true, true);
                 ANT_SET_CURSOR(TopLeft);
                 CTwBar_NotUpToDate(_Bar);
                 if( _Bar->m_IsHelpBar )
@@ -6601,6 +6717,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             }
             else if( _Bar->m_MouseDragResizeUR )
             {
+                CTwBar_ResizeBegin(_Bar);
                 int h = _Bar->m_Height;
                 _Bar->m_PosY += _Y-_Bar->m_MouseOriginY;
                 _Bar->m_Width += _X-_Bar->m_MouseOriginX;
@@ -6631,6 +6748,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 }
                 if (_Bar->m_ValuesWidthRatio > 0) 
                     _Bar->m_ValuesWidth = (int)(_Bar->m_ValuesWidthRatio * _Bar->m_Width + 0.5);
+                CTwBar_ResizeEnd(_Bar, false, true);
                 ANT_SET_CURSOR(TopRight);
                 CTwBar_NotUpToDate(_Bar);
                 if( _Bar->m_IsHelpBar )
@@ -6645,6 +6763,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             }
             else if( _Bar->m_MouseDragResizeLL )
             {
+                CTwBar_ResizeBegin(_Bar);
                 int w = _Bar->m_Width;
                 _Bar->m_PosX += _X-_Bar->m_MouseOriginX;
                 _Bar->m_Width -= _X-_Bar->m_MouseOriginX;
@@ -6675,6 +6794,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 }
                 if (_Bar->m_ValuesWidthRatio > 0) 
                     _Bar->m_ValuesWidth = (int)(_Bar->m_ValuesWidthRatio * _Bar->m_Width + 0.5);
+                CTwBar_ResizeEnd(_Bar, true, false);
                 ANT_SET_CURSOR(BottomLeft);
                 CTwBar_NotUpToDate(_Bar);
                 if( _Bar->m_IsHelpBar )
@@ -6689,6 +6809,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             }
             else if( _Bar->m_MouseDragResizeLR )
             {
+                CTwBar_ResizeBegin(_Bar);
                 _Bar->m_Width += _X-_Bar->m_MouseOriginX;
                 _Bar->m_Height += _Y-_Bar->m_MouseOriginY;
                 _Bar->m_MouseOriginX = _X;
@@ -6714,6 +6835,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 }
                 if (_Bar->m_ValuesWidthRatio > 0) 
                     _Bar->m_ValuesWidth = (int)(_Bar->m_ValuesWidthRatio * _Bar->m_Width + 0.5);
+                CTwBar_ResizeEnd(_Bar, false, false);
                 ANT_SET_CURSOR(BottomRight);
                 CTwBar_NotUpToDate(_Bar);
                 if( _Bar->m_IsHelpBar )
@@ -7193,6 +7315,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         {
             _Bar->m_MouseDrag = true;
             _Bar->m_MouseDragResizeUL = true;
+            CTwBar_ResizeStart(_Bar);
             _Bar->m_MouseOriginX = _X;
             _Bar->m_MouseOriginY = _Y;
             _Bar->m_ValuesWidthRatio = (_Bar->m_Width>0) ? (double)_Bar->m_ValuesWidth/_Bar->m_Width : 0;
@@ -7208,6 +7331,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         {
             _Bar->m_MouseDrag = true;
             _Bar->m_MouseDragResizeUR = true;
+            CTwBar_ResizeStart(_Bar);
             _Bar->m_MouseOriginX = _X;
             _Bar->m_MouseOriginY = _Y;
             _Bar->m_ValuesWidthRatio = (_Bar->m_Width>0) ? (double)_Bar->m_ValuesWidth/_Bar->m_Width : 0;
@@ -7223,6 +7347,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         {
             _Bar->m_MouseDrag = true;
             _Bar->m_MouseDragResizeLL = true;
+            CTwBar_ResizeStart(_Bar);
             _Bar->m_MouseOriginX = _X;
             _Bar->m_MouseOriginY = _Y;
             _Bar->m_ValuesWidthRatio = (_Bar->m_Width>0) ? (double)_Bar->m_ValuesWidth/_Bar->m_Width : 0;
@@ -7238,6 +7363,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         {
             _Bar->m_MouseDrag = true;
             _Bar->m_MouseDragResizeLR = true;
+            CTwBar_ResizeStart(_Bar);
             _Bar->m_MouseOriginX = _X;
             _Bar->m_MouseOriginY = _Y;
             _Bar->m_ValuesWidthRatio = (_Bar->m_Width>0) ? (double)_Bar->m_ValuesWidth/_Bar->m_Width : 0;
