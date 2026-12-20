@@ -4312,6 +4312,26 @@ static int CTwBar_MultilineOffsetForRowX(const CTexFont *_Font, const char *_Str
     return i;
 }
 
+// Outline of an isosceles triangle: a horizontal base from _Xl to _Xr at _YBase and an
+// apex above or below its middle at _YApex. The base is a plain line like the button
+// frames, the two sides are antialiased. _Fill, unless fully transparent (0), fills
+// the inside first: a hovered scroll arrow, like the hovered scroll handle. Used for
+// the scroll arrows and the minimize/maximize/list buttons; _Xr-_Xl should be even
+// so the apex is on a pixel.
+static void DrawTriangleOutline(ITwGraph *_Gr, int _Xl, int _Xr, int _YBase, int _YApex, color32 _Color, color32 _Fill)
+{
+    int xa = (_Xl+_Xr)/2;
+    if( _Fill!=0 )
+    {
+        int vertices[6] = { _Xl, _YBase, _Xr, _YBase, xa, _YApex };
+        color32 colors[3] = { _Fill, _Fill, _Fill };
+        _Gr->DrawTriangles(_Gr, 1, vertices, colors, TW_GRAPH_CULL_NONE);
+    }
+    _Gr->DrawLine(_Gr, _Xl, _YBase, _Xr, _YBase, _Color, _Color, false);
+    _Gr->DrawLine(_Gr, _Xl, _YBase, xa, _YApex, _Color, _Color, true);
+    _Gr->DrawLine(_Gr, _Xr, _YBase, xa, _YApex, _Color, _Color, true);
+}
+
 // Draws every visible multiline-text block: its continuous value background, and its own
 // scrollbar in the same style as the bar's own (CTwBar_DrawHierHandle), but positioned
 // inside the value column at its own right edge rather than in the bar's outer gutter to
@@ -4354,8 +4374,8 @@ static void CTwBar_DrawMultilineWidgets(CTwBar *_Bar)
         int sy0 = ML->m_ScrollY0;
         int sy1 = ML->m_ScrollY1;
         color32 ColTint = (_Bar->m_ColBg&0xffffff)|0x11000000;
-        color32 ColUpArrow = ML->m_HighlightUpScroll ? ((_Bar->m_ColLine&0xffffff)|0x4f000000) : _Bar->m_ColLine;
-        color32 ColDnArrow = ML->m_HighlightDnScroll ? ((_Bar->m_ColLine&0xffffff)|0x4f000000) : _Bar->m_ColLine;
+        color32 FillUpArrow = ML->m_HighlightUpScroll ? _Bar->m_ColHighBtn : 0;
+        color32 FillDnArrow = ML->m_HighlightDnScroll ? _Bar->m_ColHighBtn : 0;
         color32 ColHandle = ML->m_HighlightScroll ? _Bar->m_ColHighBtn : _Bar->m_ColBtn;
 
         // Solid gutter background over the block's full height, arrows included: the bar's own
@@ -4368,14 +4388,11 @@ static void CTwBar_DrawMultilineWidgets(CTwBar *_Bar)
         Gr->DrawLine(Gr, x1-1, sy0+1, x1-1, sy1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
         Gr->DrawLine(Gr, x0+2, sy1+1, x1, sy1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
 
-        // up & down arrow
-        for( int i=0; i<(x1-x0-2)/2; ++i )
+        // up & down arrow: outlines over the area the old stacked lines filled
         {
-            Gr->DrawLine(Gr, x0+2+i, y0+w-2*i, x1-i, y0+w-2*i, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, x0+1+i, y0+w-1-2*i, x1-1-i, y0+w-1-2*i, ColUpArrow, ColUpArrow, false);
-
-            Gr->DrawLine(Gr, x0+2+i, y1-w+2+2*i, x1-i, y1-w+2+2*i, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-            Gr->DrawLine(Gr, x0+1+i, y1-w+1+2*i, x1-1-i, y1-w+1+2*i, ColDnArrow, ColDnArrow, false);
+            int rise = 2*((x1-x0-2)/2-1);
+            DrawTriangleOutline(Gr, x0+1, x1-1, y0+w-1, y0+w-1-rise, _Bar->m_ColLine, FillUpArrow);
+            DrawTriangleOutline(Gr, x0+1, x1-1, y1-w+1, y1-w+1+rise, _Bar->m_ColLine, FillDnArrow);
         }
 
         // middle lines
@@ -5387,26 +5404,24 @@ static void DrawButtonOutline(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 
     _Gr->DrawLine(_Gr, _Xm+_Wm+1, _Ym+1+_Wm, _Xm, _Ym+1+_Wm, _Shadow, _Shadow, false);
 }
 
-// Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a stack
-// of horizontal lines two pixels apart, each one pixel shorter at both ends
-// than the one before, with a shadow line under each. Centred in the
-// _Wm x _Wm button whose top-left corner is (_Xm,_Ym), pointing down
-// (minimize, list) or up (maximize).
-static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, color32 _Color, color32 _Shadow)
+// Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a triangle,
+// outlined, or with _Solid filled in the same colour. Centred in the _Wm x _Wm
+// button whose top-left corner is (_Xm,_Ym), pointing down (minimize, list) or up
+// (maximize).
+static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, bool _Solid, color32 _Color)
 {
     int halfBase = (_Wm*3)/10 - 1;          // base about 60% of the button, less one line
     if( halfBase<2 )
         halfBase = 2;
-    int height = 2*halfBase;                // two pixels per line
+    int height = 2*halfBase;                // the old stack of lines, two pixels per line
     int cx = _Xm + _Wm/2;
     int top = _Ym + (_Wm-height)/2;
-    for( int i=0; i<halfBase; ++i )
-    {
-        int y = _PointsDown ? top+2*i : top+height-2-2*i;
-        int xl = cx-halfBase+i, xr = cx+halfBase+1-i;
-        _Gr->DrawLine(_Gr, xl+1, y+1, xr+1, y+1, _Shadow, _Shadow, false);
-        _Gr->DrawLine(_Gr, xl, y, xr, y, _Color, _Color, false);
-    }
+    int bottom = top+height-2;
+    color32 fill = _Solid ? _Color : 0;
+    if( _PointsDown )
+        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, top, bottom, _Color, fill);
+    else
+        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, bottom, top, _Color, fill);
 }
 
 void CTwBar_DrawHierHandle(CTwBar *_Bar)
@@ -5430,7 +5445,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
     int dh0 = (_Bar->m_Font->m_CharHeight+_Bar->m_Sep-1-w)/2;
     if( dh0<0 )
         dh0 = 0;
-    int i, h=0;
+    int h=0;
 
     if( !_Bar->m_IsPopupList )
     {
@@ -5494,14 +5509,13 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, x1-1, _Bar->m_ScrollY0+1, x1-1, _Bar->m_ScrollY1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             Gr->DrawLine(Gr, x0+2, _Bar->m_ScrollY1+1, x1, _Bar->m_ScrollY1+1, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
             
-            // up & down arrow
-            for( i=0; i<(x1-x0-2)/2; ++i )
+            // up & down arrow: outlines over the area the old stacked lines filled
             {
-                Gr->DrawLine(Gr, x0+2+i, y0+w-2*i, x1-i, y0+w-2*i, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, x0+1+i, y0+w-1-2*i, x1-1-i, y0+w-1-2*i, _Bar->m_HighlightUpScroll?((_Bar->m_ColLine&0xffffff)|0x4f000000):_Bar->m_ColLine, _Bar->m_HighlightUpScroll?((_Bar->m_ColLine&0xffffff)|0x4f000000):_Bar->m_ColLine, false);
-
-                Gr->DrawLine(Gr, x0+2+i, y1-w+2+2*i, x1-i, y1-w+2+2*i, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
-                Gr->DrawLine(Gr, x0+1+i, y1-w+1+2*i, x1-1-i, y1-w+1+2*i, _Bar->m_HighlightDnScroll?((_Bar->m_ColLine&0xffffff)|0x4f000000):_Bar->m_ColLine, _Bar->m_HighlightDnScroll?((_Bar->m_ColLine&0xffffff)|0x4f000000):_Bar->m_ColLine, false);
+                int rise = 2*((x1-x0-2)/2-1);
+                color32 fillUp = _Bar->m_HighlightUpScroll ? _Bar->m_ColHighBtn : 0;
+                color32 fillDn = _Bar->m_HighlightDnScroll ? _Bar->m_ColHighBtn : 0;
+                DrawTriangleOutline(Gr, x0+1, x1-1, y0+w-1, y0+w-1-rise, _Bar->m_ColLine, fillUp);
+                DrawTriangleOutline(Gr, x0+1, x1-1, y1-w+1, y1-w+1+rise, _Bar->m_ColLine, fillDn);
             }
 
             // middle lines
@@ -5555,7 +5569,7 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
         {
             DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
             DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
+            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, true, _Bar->m_ColTitleText);
         }
 
         if( g_TwMgr->m_FontResizable ) // Draw font button
@@ -5933,7 +5947,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                             int bx0 = _Bar->m_PosX+_Bar->m_VarX2-bw+1, by0 = y0+1;
                             int bwid = bw-2, bhgt = _Bar->m_Font->m_CharHeight-3;
                             int side = (bwid<bhgt) ? bwid : bhgt;
-                            DrawButtonTriangle(Gr, bx0+(bwid-side)/2, by0+(bhgt-side)/2, side, true, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
+                            DrawButtonTriangle(Gr, bx0+(bwid-side)/2, by0+(bhgt-side)/2, side, true, false, _Bar->m_ColTitleText);
                         }
                     }
                     // Bool [<>] button: not drawn any more. The value cell itself now
@@ -6196,7 +6210,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             if( _DrawPart&DRAW_CONTENT )
             {
                 DrawButtonOutline(Gr, xm, _Bar->m_MinPosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-                DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, _Bar->m_ColTitleText, _Bar->m_ColLineShadow);
+                DrawButtonTriangle(Gr, xm, _Bar->m_MinPosY+3, wm, false, true, _Bar->m_ColTitleText);
             }
         }
         else
