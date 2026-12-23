@@ -14,6 +14,7 @@
 #include "TwBar.h"
 #include "TwColors.h"
 #include "TwTime.h"
+#include "TwPlot.h"
 
 extern const char *g_ErrNotFound;
 const char *g_ErrUnknownAttrib  = "Unknown parameter"; // shared with TwMgr.c (see its own `extern const char *g_ErrUnknownAttrib;`)
@@ -225,7 +226,7 @@ void CTwVarAtom_ValueToString(const CTwVarAtom *_Atom, sds *_Str)
     assert(_Str!=NULL);
     static const char *ErrStr = "unreachable";
     char Tmp[1024];
-    if( _Atom->m_Type==TW_TYPE_UNDEF || _Atom->m_Type==TW_TYPE_HELP_ATOM || _Atom->m_Type==TW_TYPE_HELP_GRP || _Atom->m_Type==TW_TYPE_BUTTON )  // has no value
+    if( _Atom->m_Type==TW_TYPE_UNDEF || _Atom->m_Type==TW_TYPE_HELP_ATOM || _Atom->m_Type==TW_TYPE_HELP_GRP || _Atom->m_Type==TW_TYPE_BUTTON || _Atom->m_Type==TW_TYPE_PLOT1D )  // has no value
     {
         *_Str = sdscpy(*_Str, "");
         return;
@@ -1316,7 +1317,10 @@ enum EVarAtomAttribs
     VA_ENUM,
     VA_VALUE,
     VA_LINES,
-    VA_ROTO_STEPS
+    VA_ROTO_STEPS,
+    VA_XRANGE,      // tw_type_plot1d only
+    VA_YRANGE,      // tw_type_plot1d only
+    VA_PLOTCOLOR    // tw_type_plot1d only
 };
 
 static inline bool IsNumericAtomType(ETwType _Type)
@@ -1373,6 +1377,12 @@ int CTwVarAtom_HasAttrib(const CTwVarAtom *_Atom, const char *_Attrib, bool *_Ha
         return VA_LINES;
     else if( _stricmp(_Attrib, "rotosteps")==0 )
         return VA_ROTO_STEPS;
+    else if( _stricmp(_Attrib, "xrange")==0 )
+        return VA_XRANGE;
+    else if( _stricmp(_Attrib, "yrange")==0 )
+        return VA_YRANGE;
+    else if( _stricmp(_Attrib, "plotcolor")==0 )
+        return VA_PLOTCOLOR;
 
     return CTwVar_HasCommonAttrib(_Attrib, _HasValue);
 }
@@ -1740,6 +1750,19 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
             return 0;
         }
+        else if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        {
+            int NbLines = 0;
+            char Extra;
+            if( sscanf(_Value, "%d%c", &NbLines, &Extra)!=1 || NbLines<TW_PLOT_MIN_LINES )
+            {
+                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+                return 0;
+            }
+            _Atom->m_Val.m_Plot.m_NbLines = NbLines;
+            CTwBar_NotUpToDate(_Bar);
+            return 1;
+        }
         else if( _Atom->m_Type!=TW_TYPE_CDSTRING && !IsCSStringType(_Atom->m_Type) )
         {
             CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
@@ -1779,6 +1802,68 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
                 return 0;
             }
             _Atom->m_RotoSteps = Steps;
+            return 1;
+        }
+    case VA_XRANGE:
+    case VA_YRANGE:
+        if( _Value==NULL || strlen(_Value)==0 )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+            return 0;
+        }
+        else if( _Atom->m_Type!=TW_TYPE_PLOT1D )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
+            return 0;
+        }
+        else
+        {
+            int Axis = (_AttribID==VA_XRANGE) ? 0 : 1;
+            struct CTwPlotVal *Plot = &_Atom->m_Val.m_Plot;
+            double Lo = 0, Hi = 0;
+            char Extra;
+            if( _stricmp(_Value, "auto")==0 )   // back to following the data
+            {
+                Plot->m_HasFixed[Axis] = false;
+                Plot->m_Auto[Axis] = true;
+                return 1;
+            }
+            if( sscanf(_Value, "%lf %lf %c", &Lo, &Hi, &Extra)!=2 || !isfinite(Lo) || !isfinite(Hi) || !(Lo<Hi) )
+            {
+                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+                return 0;
+            }
+            Plot->m_Fixed[Axis][0] = Plot->m_View[Axis][0] = Lo;
+            Plot->m_Fixed[Axis][1] = Plot->m_View[Axis][1] = Hi;
+            Plot->m_HasFixed[Axis] = true;
+            Plot->m_Auto[Axis] = true;
+            return 1;
+        }
+    case VA_PLOTCOLOR:
+        if( _Value==NULL || strlen(_Value)==0 )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
+            return 0;
+        }
+        else if( _Atom->m_Type!=TW_TYPE_PLOT1D )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
+            return 0;
+        }
+        else
+        {
+            // "r g b" or "a r g b", 0-255, as the bar's own "color"
+            int v[4];
+            int n = sscanf(_Value, "%d%d%d%d", &v[0], &v[1], &v[2], &v[3]);
+            bool Ok = (n==3 || n==4);
+            for( int i=0; Ok && i<n; ++i )
+                Ok = (v[i]>=0 && v[i]<=255);
+            if( !Ok )
+            {
+                CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+                return 0;
+            }
+            _Atom->m_Val.m_Plot.m_Color = (n==3) ? Color32FromARGBi(255, v[0], v[1], v[2]) : Color32FromARGBi(v[0], v[1], v[2], v[3]);
             return 1;
         }
     default:
@@ -1959,7 +2044,12 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
         CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
         return RET_ERROR;
     case VA_LINES:
-        if( _Atom->m_Type==TW_TYPE_CDSTRING || IsCSStringType(_Atom->m_Type) )
+        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        {
+            tw_da_append(outDoubles,  _Atom->m_Val.m_Plot.m_NbLines );
+            return RET_DOUBLE;
+        }
+        else if( _Atom->m_Type==TW_TYPE_CDSTRING || IsCSStringType(_Atom->m_Type) )
         {
             tw_da_append(outDoubles,  _Atom->m_Val.m_Multiline.m_NbLines );
             return RET_DOUBLE;
@@ -1974,6 +2064,30 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
         {
             // The steps actually used: automatic ones depend on min/max/step.
             tw_da_append(outDoubles, CTwBar_RotoStepsFor((const CTwBar *)_Bar, _Atom));
+            return RET_DOUBLE;
+        }
+        CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
+        return RET_ERROR;
+    case VA_XRANGE:
+    case VA_YRANGE:
+        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        {
+            // The range shown now, whether fixed, autoscaled or panned.
+            int Axis = (_AttribID==VA_XRANGE) ? 0 : 1;
+            tw_da_append(outDoubles, _Atom->m_Val.m_Plot.m_View[Axis][0]);
+            tw_da_append(outDoubles, _Atom->m_Val.m_Plot.m_View[Axis][1]);
+            return RET_DOUBLE;
+        }
+        CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
+        return RET_ERROR;
+    case VA_PLOTCOLOR:
+        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        {
+            int a = 0, r = 0, g = 0, b = 0;
+            Color32ToARGBi(_Atom->m_Val.m_Plot.m_Color, &a, &r, &g, &b);
+            tw_da_append(outDoubles, r);
+            tw_da_append(outDoubles, g);
+            tw_da_append(outDoubles, b);
             return RET_DOUBLE;
         }
         CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
@@ -2386,6 +2500,15 @@ void CTwVarAtom_SetDefaults(CTwVarAtom *_Atom)
         break;
     case TW_TYPE_CDSTRING:
         _Atom->m_NoSlider = true;
+        break;
+    case TW_TYPE_PLOT1D:
+        // A graph always spans the row: its label is drawn inside it.
+        _Atom->m_NoSlider = true;
+        _Atom->m_Base.m_FullWidth = true;
+        _Atom->m_Val.m_Plot.m_NbLines = TW_PLOT_MIN_LINES;
+        _Atom->m_Val.m_Plot.m_Auto[0] = _Atom->m_Val.m_Plot.m_Auto[1] = true;
+        _Atom->m_Val.m_Plot.m_View[0][1] = _Atom->m_Val.m_Plot.m_View[1][1] = 1;
+        _Atom->m_Val.m_Plot.m_HighlightBtn = -1;
         break;
     default:
         {} // nothing
@@ -2888,6 +3011,8 @@ size_t CTwVar_GetDataSize(TwType _Type)
         return 8;
     case TW_TYPE_CDSTRING:
         return sizeof(char *);
+    case TW_TYPE_PLOT1D:
+        return sizeof(TwPlot1D);
     default:
         if( g_TwMgr && _Type>=TW_TYPE_STRUCT_BASE && _Type<TW_TYPE_STRUCT_BASE+(int)g_TwMgr->m_Structs.count )
         {
@@ -2908,7 +3033,7 @@ size_t CTwVar_GetDataSize(TwType _Type)
 
 // Indexed by ETwGlyph: the two group fold handles (drawn into the atlas by
 // TwFonts.c), then the letters of the F, U and minimized-help buttons.
-static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?", "+", "-" };
+static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?", "+", "-", "A", "L", "U" };
 
 CTwBar *CTwBar_Create(const char *_Name)
 {
@@ -2990,6 +3115,7 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_MouseDragResizeLL = false;
     Bar->m_MouseDragValWidth = false;
     Bar->m_MultilineScrollDragVar = NULL;
+    Bar->m_PlotDragVar = NULL;
     Bar->m_MouseOriginX = 0;
     Bar->m_MouseOriginY = 0;
     Bar->m_ValuesWidthRatio = 0;
@@ -3046,6 +3172,7 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_ValuesTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ShortcutTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_HeadersTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
+    Bar->m_PlotTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     Bar->m_ShortcutLine = -1;
 
     Bar->m_RotoMinRadius = Bar->m_Style.geometry.roto_activation_radius_px;
@@ -3092,6 +3219,8 @@ void CTwBar_Destroy(CTwBar *_Bar)
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_ShortcutTextObj);
     if( _Bar->m_HeadersTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_HeadersTextObj);
+    if( _Bar->m_PlotTextObj )
+        g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_PlotTextObj);
     tw_da_free(&_Bar->m_HierTags);
     tw_da_free(&_Bar->m_CustomRecords);
     CEditInPlace_Free(&_Bar->m_EditInPlace); // no longer runs automatically - see CTwBar_Create's matching CEditInPlace_Init
@@ -3951,7 +4080,8 @@ static inline int CTwBar_RowWidgetX0(const CTwBar *_Bar, const CTwVar *_Var, int
 //  Multiline-text widget: string variables configured with the "lines=N" (N>=2)
 //  param, and the help bar's own read-only help-text atoms, both laid out as a
 //  block of N consecutive rows (one CHierTag each, m_SubLine 0..N-1) with their
-//  own scrollbar - see docs/plans/multiline-text-widget.md.
+//  own scrollbar - see docs/plans/multiline-text-widget.md. Graphs (TW_TYPE_PLOT1D)
+//  take a block of rows the same way, see CTwVar_BlockLines.
 
 // A multiline-text atom's own scrollbar column (screen X bounds), inside the value
 // column at its own right edge. Recomputed from the bar's *current* layout rather than
@@ -3993,6 +4123,23 @@ static inline bool IsMultilineHelpVar(const CTwVar *_Var) // TW_TYPE_HELP_ATOM/H
         return false;
     ETwType Type = ((const CTwVarAtom *)_Var)->m_Type;
     return Type==TW_TYPE_HELP_ATOM || Type==TW_TYPE_HELP_GRP;
+}
+
+// Graph widget (TW_TYPE_PLOT1D): like a multiline-text atom it reserves a block of
+// m_Plot.m_NbLines rows, but draws a graph over them instead of text (see TwPlot.h).
+static inline bool IsPlotVar(const CTwVar *_Var)
+{
+    return _Var!=NULL && !CTwVar_IsGroup(_Var) && ((const CTwVarAtom *)_Var)->m_Type==TW_TYPE_PLOT1D;
+}
+
+// Rows the hierarchy reserves for _Var: a block for multiline text and graphs, one otherwise.
+static inline int CTwVar_BlockLines(const CTwVar *_Var)
+{
+    if( IsMultilineTextVar(_Var) )
+        return ((const CTwVarAtom *)_Var)->m_Val.m_Multiline.m_NbLines;
+    if( IsPlotVar(_Var) )
+        return ((const CTwVarAtom *)_Var)->m_Val.m_Plot.m_NbLines;
+    return 1;
 }
 
 // The multiline-text atom whose block starts at HierTag row _Line, or NULL if that
@@ -4420,11 +4567,9 @@ void CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_CurrLine, int _CurrLevel, const 
     assert(_Var!=NULL);
     if( !_Var->m_IsRoot )
     {
-        // A multiline-text atom reserves N consecutive rows in the hierarchy instead of the
-        // usual one, all pointing at the same var and distinguished by m_SubLine.
-        int NbSubLines = 1;
-        if( IsMultilineTextVar(_Var) )
-            NbSubLines = ((const CTwVarAtom *)_Var)->m_Val.m_Multiline.m_NbLines;
+        // A multiline-text atom or a graph reserves N consecutive rows in the hierarchy instead
+        // of the usual one, all pointing at the same var and distinguished by m_SubLine.
+        int NbSubLines = CTwVar_BlockLines(_Var);
         for( int SubLine=0; SubLine<NbSubLines; ++SubLine )
         {
             if( (*_CurrLine)>=_First && (*_CurrLine)<=_Last )
@@ -5706,6 +5851,446 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
+//  Graph widget (TW_TYPE_PLOT1D): placement in the bar, drawing and mouse. The
+//  graph itself (ranges, grid, curve) is TwPlot.c's.
+
+// Where the graph of HierTag row _Line sits on screen, if _Line is the first
+// visible row of a graph's block. The block's first row is a header (label and
+// cursor readout) and its last row holds the x axis buttons; between them is the
+// framed graph, with a column on its left for the y axis buttons. The block
+// may reach past the variable area while the bar is scrolled, so the parts on
+// screen are kept too: the rows (m_VisY0..m_VisY1) and the graph inside its
+// frame (m_Clip).
+typedef struct CTwPlotPlace
+{
+    CTwVarAtom *    m_Atom;
+    TwPlotRect      m_Block;
+    TwPlotRect      m_Frame;
+    TwPlotRect      m_Area;
+    TwPlotRect      m_Clip;
+    int             m_VisY0, m_VisY1;
+} CTwPlotPlace;
+
+static bool CTwBar_PlotPlaceAt(const CTwBar *_Bar, int _Line, CTwPlotPlace *_P)
+{
+    const CHierTag *Tag = &_Bar->m_HierTags.items[_Line];
+    if( !IsPlotVar(Tag->m_Var) || (_Line>0 && _Bar->m_HierTags.items[_Line-1].m_Var==Tag->m_Var) )
+        return false;
+    int rowh = _Bar->m_Layout.row_height_px;
+    _P->m_Atom = (CTwVarAtom *)Tag->m_Var;
+    _P->m_Block.x0 = CTwBar_RowWidgetX0(_Bar, Tag->m_Var, Tag->m_Level);
+    _P->m_Block.x1 = _Bar->m_PosX + _Bar->m_VarX2;
+    _P->m_Block.y0 = CTwBar_LayoutRowY(_Bar, _Line) - Tag->m_SubLine*rowh;
+    _P->m_Block.y1 = _P->m_Block.y0 + _P->m_Atom->m_Val.m_Plot.m_NbLines*rowh - _Bar->m_LineSep - 1;
+    _P->m_Frame = _P->m_Block;
+    _P->m_Frame.x0 += TitleBtnSide(_Bar->m_Font->m_CharHeight) + 5;   // the y lock buttons, their shadow and a gap
+    _P->m_Frame.y0 += rowh;
+    _P->m_Frame.y1 -= rowh;
+    _P->m_Area.x0 = _P->m_Frame.x0+1;
+    _P->m_Area.y0 = _P->m_Frame.y0+1;
+    _P->m_Area.x1 = _P->m_Frame.x1-1;
+    _P->m_Area.y1 = _P->m_Frame.y1-1;
+    _P->m_VisY0 = max(_P->m_Block.y0, _Bar->m_PosY+_Bar->m_VarY0);
+    _P->m_VisY1 = min(_P->m_Block.y1, _Bar->m_PosY+_Bar->m_VarY1);
+    _P->m_Clip = _P->m_Area;
+    _P->m_Clip.y0 = max(_P->m_Clip.y0, _P->m_VisY0);
+    _P->m_Clip.y1 = min(_P->m_Clip.y1, _P->m_VisY1);
+    return true;
+}
+
+static inline bool CTwPlotPlace_InGraph(const CTwPlotPlace *_P, int _X, int _Y)
+{
+    return _X>=_P->m_Clip.x0 && _X<=_P->m_Clip.x1 && _Y>=_P->m_Clip.y0 && _Y<=_P->m_Clip.y1;
+}
+
+// The client's data, read anew on every use so the graph follows it live.
+static TwPlot1D CTwBar_PlotData(const CTwVarAtom *_Atom)
+{
+    TwPlot1D Data;
+    memset(&Data, 0, sizeof(Data));
+    if( _Atom->m_Ptr!=NULL )
+        Data = *(const TwPlot1D *)_Atom->m_Ptr;
+    else if( _Atom->m_GetCallback!=NULL )
+        _Atom->m_GetCallback(&Data, _Atom->m_ClientData);
+    return Data;
+}
+
+// Axes in autoscale fit the part of the curve that the other axis lets
+// through. For y that is the x range shown (so x is updated first). For x it is
+// whatever of y does not itself follow the data: all of the y range shown when
+// y is off autoscale, else only y's locked bounds and "yrange" limits - letting
+// a free y bound count would make the two axes chase each other. "xrange"/
+// "yrange" limit the result; data entirely outside the limits shows the limits.
+// A locked bound stays where it is; should the data then lie past it, the free
+// bound keeps the autoscale span on the right side of it.
+static void CTwPlot_UpdateAutoView(struct CTwPlotVal *_Plot, const TwPlot1D *_Data)
+{
+    for( int a=0; a<2; ++a )
+        if( _Plot->m_Auto[a] )
+        {
+            double r[2];
+            if( a==TW_PLOT_Y )
+                TwPlot_AutoRangeIn(_Data, TW_PLOT_Y, _Plot->m_View[TW_PLOT_X], r);
+            else
+            {
+                double YWin[2] = { _Plot->m_View[TW_PLOT_Y][0], _Plot->m_View[TW_PLOT_Y][1] };
+                if( _Plot->m_Auto[TW_PLOT_Y] )
+                    for( int e=0; e<2; ++e )
+                        if( !_Plot->m_Lock[TW_PLOT_Y][e] )
+                            YWin[e] = _Plot->m_HasFixed[TW_PLOT_Y] ? _Plot->m_Fixed[TW_PLOT_Y][e] : (e ? INFINITY : -INFINITY);
+                TwPlot_AutoRangeIn(_Data, TW_PLOT_X, YWin, r);
+            }
+            if( _Plot->m_HasFixed[a] )
+            {
+                double lo = max(r[0], _Plot->m_Fixed[a][0]), hi = min(r[1], _Plot->m_Fixed[a][1]);
+                r[0] = (lo<hi) ? lo : _Plot->m_Fixed[a][0];
+                r[1] = (lo<hi) ? hi : _Plot->m_Fixed[a][1];
+            }
+            double span = r[1]-r[0];
+            for( int e=0; e<2; ++e )
+                if( !_Plot->m_Lock[a][e] )
+                    _Plot->m_View[a][e] = r[e];
+            if( !(_Plot->m_View[a][0]<_Plot->m_View[a][1]) )
+            {
+                if( _Plot->m_Lock[a][0] && !_Plot->m_Lock[a][1] )
+                    _Plot->m_View[a][1] = _Plot->m_View[a][0]+span;
+                else if( _Plot->m_Lock[a][1] && !_Plot->m_Lock[a][0] )
+                    _Plot->m_View[a][0] = _Plot->m_View[a][1]-span;
+            }
+        }
+}
+
+// Each axis has three buttons, all like the bar title's: the locks of its
+// minimum and maximum (L locked, U unlocked) at the ends of the axis, and its
+// autoscale button A half way between them. The x ones sit in the row under the
+// frame, level with its left and right edges; the y ones in the column left of
+// the frame, level with its bottom and top edges.
+enum { TW_PLOT_BTN_MIN = 0, TW_PLOT_BTN_MAX = 1, TW_PLOT_BTN_AUTO = 2, TW_PLOT_NB_BTNS = 6 };
+
+// Top-left corner and side of button _Btn (axis*3+TW_PLOT_BTN_...). A button
+// with its shadow spans _Wm+2 pixels.
+static void CTwBar_PlotButtonPos(const CTwBar *_Bar, const CTwPlotPlace *_P, int _Btn, int *_Xm, int *_Ym, int *_Wm)
+{
+    int w = TitleBtnSide(_Bar->m_Font->m_CharHeight);
+    const TwPlotRect *f = &_P->m_Frame;
+    int Which = _Btn%3;
+    *_Wm = w;
+    if( _Btn/3==TW_PLOT_X )
+    {
+        *_Xm = (Which==TW_PLOT_BTN_MIN) ? f->x0 : (Which==TW_PLOT_BTN_MAX) ? f->x1-w-1 : (f->x0+f->x1-w-1)/2;
+        *_Ym = f->y1+3;
+    }
+    else
+    {
+        *_Xm = f->x0-3-w-1;
+        *_Ym = (Which==TW_PLOT_BTN_MIN) ? f->y1-w-1 : (Which==TW_PLOT_BTN_MAX) ? f->y0 : (f->y0+f->y1-w-1)/2;
+    }
+}
+
+// A button is drawn, and clickable, only while all of it is on screen.
+static bool CTwBar_PlotButtonShown(const CTwBar *_Bar, const CTwPlotPlace *_P, int _Btn, int *_Xm, int *_Ym, int *_Wm)
+{
+    CTwBar_PlotButtonPos(_Bar, _P, _Btn, _Xm, _Ym, _Wm);
+    return *_Ym>=_P->m_VisY0 && *_Ym+*_Wm+1<=_P->m_VisY1;
+}
+
+// The button under (_X,_Y), or -1.
+static int CTwBar_PlotButtonAt(const CTwBar *_Bar, const CTwPlotPlace *_P, int _X, int _Y)
+{
+    for( int k=0; k<TW_PLOT_NB_BTNS; ++k )
+    {
+        int xm, ym, wm;
+        if( CTwBar_PlotButtonShown(_Bar, _P, k, &xm, &ym, &wm) && _X>=xm && _X<=xm+wm+1 && _Y>=ym && _Y<=ym+wm+1 )
+            return k;
+    }
+    return -1;
+}
+
+// Draws one line of text, only if all of it is inside _Clip: text is not clipped.
+static void CTwBar_PlotText(CTwBar *_Bar, const TwPlotRect *_Clip, const char *_Text, int _X, int _Y, color32 _Color)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    int w = TwPlot_TextWidth(_Bar->m_Font, _Text);
+    if( _X<_Clip->x0 || _X+w>_Clip->x1 || _Y<_Clip->y0 || _Y+_Bar->m_Font->m_CharHeight>_Clip->y1 )
+        return;
+    Gr->BuildText(Gr, _Bar->m_PlotTextObj, &_Text, NULL, NULL, 1, _Bar->m_Font, 0, 0);
+    Gr->DrawText(Gr, _Bar->m_PlotTextObj, _X, _Y, _Color, 0);
+}
+
+static void CTwBar_DrawPlots(CTwBar *_Bar)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    int ch = _Bar->m_Font->m_CharHeight;
+    color32 ColText = _Bar->m_ColValText & 0xffffff;
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+    {
+        CTwPlotPlace P;
+        if( !CTwBar_PlotPlaceAt(_Bar, h, &P) )
+            continue;
+        struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
+        TwPlot1D Data = CTwBar_PlotData(P.m_Atom);
+        CTwPlot_UpdateAutoView(Plot, &Data);
+        color32 ColCurve = (Plot->m_Color!=0) ? Plot->m_Color : _Bar->m_ColValText;
+
+        // Background and frame of the graph, over its visible part only.
+        const TwPlotRect *f = &P.m_Frame;
+        int vy0 = max(f->y0, P.m_VisY0), vy1 = min(f->y1, P.m_VisY1);
+        if( vy0<=vy1 )
+        {
+            Gr->DrawRect(Gr, f->x0, vy0, f->x1, vy1, _Bar->m_ColValBg, _Bar->m_ColValBg, _Bar->m_ColValBg, _Bar->m_ColValBg);
+            color32 ColFrame = ColText | 0x40000000;
+            Gr->DrawLine(Gr, f->x0, vy0, f->x0, vy1+1, ColFrame, ColFrame, false);
+            Gr->DrawLine(Gr, f->x1, vy0, f->x1, vy1+1, ColFrame, ColFrame, false);
+            if( f->y0>=vy0 )
+                Gr->DrawLine(Gr, f->x0, f->y0, f->x1, f->y0, ColFrame, ColFrame, false);
+            if( f->y1<=vy1 )
+                Gr->DrawLine(Gr, f->x0, f->y1, f->x1, f->y1, ColFrame, ColFrame, false);
+
+            TwPlotDrawArgs A;
+            A.m_Graph = Gr;
+            A.m_Font = _Bar->m_Font;
+            A.m_TextObj = _Bar->m_PlotTextObj;
+            A.m_Data = &Data;
+            memcpy(A.m_View, Plot->m_View, sizeof(A.m_View));
+            A.m_Area = P.m_Area;
+            A.m_Clip = P.m_Clip;
+            A.m_ColGrid = ColText | 0x26000000;
+            A.m_ColAxis = ColText | 0x70000000;
+            A.m_ColNumbers = ColText | 0x90000000;
+            A.m_ColCurve = ColCurve;
+            TwPlot_Draw(&A);
+        }
+
+        // Header row: the variable's label on the left, the cursor readout on the right.
+        TwPlotRect Header = { P.m_Block.x0, P.m_VisY0, P.m_Block.x1, P.m_VisY1 };
+        const char *Label = (sdslen(P.m_Atom->m_Base.m_Label)>0) ? P.m_Atom->m_Base.m_Label : P.m_Atom->m_Base.m_Name;
+        int LabelX = P.m_Block.x0+3;
+        int LabelRight = LabelX + TwPlot_TextWidth(_Bar->m_Font, Label);
+        CTwBar_PlotText(_Bar, &Header, Label, LabelX, P.m_Block.y0, _Bar->m_ColLabelText);
+        int ReadoutRight = P.m_Block.x1 - 3;
+
+        // Axis buttons. An A letter is bright while its axis is panned or zoomed
+        // away from autoscale, faded while the axis follows the data.
+        for( int k=0; k<TW_PLOT_NB_BTNS; ++k )
+        {
+            int xm, ym, wm;
+            if( !CTwBar_PlotButtonShown(_Bar, &P, k, &xm, &ym, &wm) )
+                continue;
+            int Axis = k/3, Which = k%3;
+            int Glyph = TW_GLYPH_AUTOSCALE;
+            color32 ColGlyph = _Bar->m_ColTitleText;
+            if( Which==TW_PLOT_BTN_AUTO )
+            {
+                if( Plot->m_Auto[Axis] )
+                    ColGlyph = (ColGlyph&0xffffff)|0x60000000;
+            }
+            else
+                Glyph = Plot->m_Lock[Axis][Which] ? TW_GLYPH_LOCKED : TW_GLYPH_UNLOCKED;
+            DrawButtonFill(Gr, xm, ym, wm, (Plot->m_HighlightBtn==k && _Bar->m_DrawHandles) ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+            DrawButtonOutline(Gr, xm, ym, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+            CTwBar_DrawButtonGlyph(_Bar, Glyph, xm, ym, wm, ColGlyph);
+        }
+
+        // Cursor: a line under the mouse, a dot on the nearest sample, and its x and y.
+        if( Plot->m_Hover && _Bar->m_DrawHandles && CTwPlotPlace_InGraph(&P, Plot->m_HoverX, Plot->m_HoverY) )
+        {
+            color32 ColCursor = ColText | 0x60000000;
+            Gr->DrawLine(Gr, Plot->m_HoverX, P.m_Clip.y0, Plot->m_HoverX, P.m_Clip.y1+1, ColCursor, ColCursor, false);
+            double x = TwPlot_FromPixel(Plot->m_View[0], P.m_Area.x0, P.m_Area.x1, Plot->m_HoverX);
+            int i = TwPlot_NearestSample(&Data, x);
+            if( i>=0 && isfinite(Data.Values[i]) )
+            {
+                double sx = TwPlot_SampleX(&Data, i);
+                double sy = Data.Values[i];
+                double px = TwPlot_ToPixel(Plot->m_View[0], P.m_Area.x0, P.m_Area.x1, sx);
+                double py = TwPlot_ToPixel(Plot->m_View[1], P.m_Area.y1, P.m_Area.y0, sy);
+                int d = _Bar->m_Style.geometry.roto_handle_diameter_px/2*2;
+                if( px>=P.m_Clip.x0 && px<=P.m_Clip.x1 && py>=P.m_Clip.y0 && py<=P.m_Clip.y1 )
+                    DrawDisc((int)floor(px+0.5), (int)floor(py+0.5), d, ColCurve);
+                // Beside the label if it fits, in the short form if only that fits.
+                char Readout[64];
+                snprintf(Readout, sizeof(Readout), "x = %.4g   y = %.4g", sx, sy);
+                if( ReadoutRight-TwPlot_TextWidth(_Bar->m_Font, Readout) < LabelRight+ch )
+                    snprintf(Readout, sizeof(Readout), "%.4g, %.4g", sx, sy);
+                int w = TwPlot_TextWidth(_Bar->m_Font, Readout);
+                if( ReadoutRight-w >= LabelRight+ch/2 )
+                    CTwBar_PlotText(_Bar, &Header, Readout, ReadoutRight-w, P.m_Block.y0, _Bar->m_ColValText);
+            }
+        }
+    }
+}
+
+// The graph whose rows contain (_X,_Y), if any: all of them, the gap under the
+// last one and the margins either side of the frame included, so that no part
+// of a graph's rows falls through to the bar's per-row hover (which would
+// highlight one row and show a read-only variable's "no" cursor).
+static bool CTwBar_PlotAt(const CTwBar *_Bar, int _X, int _Y, CTwPlotPlace *_P)
+{
+    if( _X<=_Bar->m_PosX+2 || _X>=_Bar->m_PosX+_Bar->m_VarX2 )
+        return false;
+    int rowh = _Bar->m_Layout.row_height_px;
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+        if( CTwBar_PlotPlaceAt(_Bar, h, _P) )
+        {
+            int y0 = max(_P->m_Block.y0, _Bar->m_PosY+_Bar->m_VarY0);
+            int y1 = min(_P->m_Block.y0 + _P->m_Atom->m_Val.m_Plot.m_NbLines*rowh - 1, _Bar->m_PosY+_Bar->m_VarY1);
+            if( _Y>=y0 && _Y<=y1 )
+                return true;
+        }
+    return false;
+}
+
+// Where _Atom's graph is now, if any of it is on screen.
+static bool CTwBar_PlotPlaceOf(const CTwBar *_Bar, const CTwVarAtom *_Atom, CTwPlotPlace *_P)
+{
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+        if( CTwBar_PlotPlaceAt(_Bar, h, _P) && _P->m_Atom==_Atom )
+            return true;
+    return false;
+}
+
+static void CTwBar_PlotClearHover(CTwBar *_Bar)
+{
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+        if( IsPlotVar(_Bar->m_HierTags.items[h].m_Var) )
+        {
+            struct CTwPlotVal *Plot = &((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Val.m_Plot;
+            Plot->m_Hover = false;
+            Plot->m_HighlightBtn = -1;
+        }
+}
+
+// Mouse over a graph while nothing is dragged: the cursor readout and the
+// buttons' highlight. False if the mouse is not over a graph.
+static bool CTwBar_PlotHover(CTwBar *_Bar, int _X, int _Y)
+{
+    CTwBar_PlotClearHover(_Bar);
+    CTwPlotPlace P;
+    if( !CTwBar_PlotAt(_Bar, _X, _Y, &P) )
+        return false;
+    struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
+    Plot->m_HighlightBtn = CTwBar_PlotButtonAt(_Bar, &P, _X, _Y);
+    Plot->m_Hover = CTwPlotPlace_InGraph(&P, _X, _Y);
+    Plot->m_HoverX = _X;
+    Plot->m_HoverY = _Y;
+    ANT_SET_CURSOR(Arrow);
+    return true;
+}
+
+// Left button on a graph: an A button returns its axis to autoscale, a lock
+// button toggles without moving the view, the graph itself starts panning, the
+// rest does nothing.
+// Releasing ends the pan.
+static bool CTwBar_PlotMouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, int _X, int _Y)
+{
+    if( !_Pressed && _Bar->m_PlotDragVar!=NULL )
+    {
+        _Bar->m_PlotDragVar = NULL;
+        _Bar->m_MouseDrag = false;
+        ANT_SET_CURSOR(Arrow);
+        return true;
+    }
+    CTwPlotPlace P;
+    if( !_Pressed || _Button!=TW_MOUSE_LEFT || _Bar->m_MouseDrag || !CTwBar_PlotAt(_Bar, _X, _Y, &P) )
+        return false;
+    struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
+    int Btn = CTwBar_PlotButtonAt(_Bar, &P, _X, _Y);
+    if( Btn>=0 )
+    {
+        int Axis = Btn/3, Which = Btn%3;
+        if( Which==TW_PLOT_BTN_AUTO )
+            Plot->m_Auto[Axis] = true;
+        else
+        {
+            // A lock never moves the view. Unlocking lets autoscale move that
+            // bound, and a y lock also bounds the x fit; an axis in autoscale
+            // that would move because of the toggle leaves autoscale instead,
+            // its A button bright to refit it.
+            TwPlot1D Data = CTwBar_PlotData(P.m_Atom);
+            struct CTwPlotVal Before = *Plot, After;
+            Plot->m_Lock[Axis][Which] = !Plot->m_Lock[Axis][Which];
+            After = Before;
+            After.m_Lock[Axis][Which] = Plot->m_Lock[Axis][Which];
+            CTwPlot_UpdateAutoView(&Before, &Data);
+            CTwPlot_UpdateAutoView(&After, &Data);
+            for( int a=0; a<2; ++a )
+                if( Plot->m_Auto[a] && (After.m_View[a][0]!=Before.m_View[a][0] || After.m_View[a][1]!=Before.m_View[a][1]) )
+                {
+                    Plot->m_View[a][0] = Before.m_View[a][0];
+                    Plot->m_View[a][1] = Before.m_View[a][1];
+                    Plot->m_Auto[a] = false;
+                }
+        }
+        return true;
+    }
+    if( !CTwPlotPlace_InGraph(&P, _X, _Y) )
+        return true;
+    _Bar->m_MouseDrag = true;
+    _Bar->m_PlotDragVar = P.m_Atom;
+    _Bar->m_MouseOriginX = _X;
+    _Bar->m_MouseOriginY = _Y;
+    memcpy(_Bar->m_PlotDragView, Plot->m_View, sizeof(_Bar->m_PlotDragView));
+    Plot->m_Hover = false;
+    ANT_SET_CURSOR(Move);
+    return true;
+}
+
+// Panning: the point grabbed stays under the mouse. An axis that moves leaves
+// autoscale; an axis with a locked bound does not move.
+static void CTwBar_PlotDrag(CTwBar *_Bar, int _X, int _Y)
+{
+    CTwPlotPlace P;
+    if( !CTwBar_PlotPlaceOf(_Bar, _Bar->m_PlotDragVar, &P) )
+        return;
+    struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
+    int d[2] = { _X-_Bar->m_MouseOriginX, _Y-_Bar->m_MouseOriginY };
+    double p0[2] = { P.m_Area.x0, P.m_Area.y1 }, p1[2] = { P.m_Area.x1, P.m_Area.y0 };
+    for( int a=0; a<2; ++a )
+    {
+        if( (d[a]==0 && Plot->m_Auto[a]) || Plot->m_Lock[a][0] || Plot->m_Lock[a][1] )
+            continue;
+        const double *v0 = _Bar->m_PlotDragView[a];
+        double shift = TwPlot_FromPixel(v0, p0[a], p1[a], p0[a]+d[a]) - v0[0];
+        Plot->m_View[a][0] = v0[0]-shift;
+        Plot->m_View[a][1] = v0[1]-shift;
+        Plot->m_Auto[a] = false;
+    }
+}
+
+// Wheel over a graph zooms around the mouse: over the x numbers along the bottom
+// only x, over the y numbers along the left only y, elsewhere both. A locked
+// bound stays put: the zoom is around it instead, and an axis locked at both
+// ends does not zoom. Over the header and the buttons it does nothing, and does
+// not scroll the bar either.
+static bool CTwBar_PlotWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _X, int _Y)
+{
+    CTwPlotPlace P;
+    if( !CTwBar_PlotAt(_Bar, _X, _Y, &P) )
+        return false;
+    if( _Pos==_PrevPos || !CTwPlotPlace_InGraph(&P, _X, _Y) )
+        return true;
+    struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
+    int ch = _Bar->m_Font->m_CharHeight;
+    bool InXNumbers = _Y>=P.m_Area.y1-ch;
+    bool InYNumbers = _X<=P.m_Area.x0+2+TwPlot_TextWidth(_Bar->m_Font, "-0.000");
+    bool Zoom[2] = { !InYNumbers || InXNumbers, !InXNumbers || InYNumbers };
+    double Factor = pow(0.8, _Pos-_PrevPos);   // wheel up zooms in
+    double Pivot[2] = { TwPlot_FromPixel(Plot->m_View[0], P.m_Area.x0, P.m_Area.x1, _X),
+                        TwPlot_FromPixel(Plot->m_View[1], P.m_Area.y1, P.m_Area.y0, _Y) };
+    for( int a=0; a<2; ++a )
+    {
+        if( !Zoom[a] || (Plot->m_Lock[a][0] && Plot->m_Lock[a][1]) )
+            continue;
+        if( Plot->m_Lock[a][0] )
+            Pivot[a] = Plot->m_View[a][0];
+        else if( Plot->m_Lock[a][1] )
+            Pivot[a] = Plot->m_View[a][1];
+        TwPlot_Zoom(Plot->m_View[a], Factor, Pivot[a]);
+        Plot->m_Auto[a] = false;
+    }
+    return true;
+}
+
 void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
 {
     PERF( PerfTimer Timer; double DT; )
@@ -5793,8 +6378,10 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             // Draw highlighted line. A row of a multiline-text atom's block never highlights:
             // all K rows are one variable, not K distinct ones, so a per-row highlight band
             // would cut a stray stripe across what is drawn as one seamless paragraph.
+            // Nor does a graph's: it is one widget over all its rows.
             bool HasHighlightedLine = _Bar->m_HighlightedLine>=0 && _Bar->m_HighlightedLine<(int)_Bar->m_HierTags.count
-                                      && !IsMultilineTextVar(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var);
+                                      && !IsMultilineTextVar(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var)
+                                      && !IsPlotVar(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var);
             if( HasHighlightedLine && _Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var!=NULL
                 && (CTwVar_IsGroup(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var)
                     || (!((CTwVarAtom *)_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var)->m_ReadOnly && !_Bar->m_IsHelpBar
@@ -6012,6 +6599,8 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                     }
                 }
             }
+
+            CTwBar_DrawPlots(_Bar);
 
             if( _Bar->m_DrawHandles && !_Bar->m_IsPopupList )
             {
@@ -6384,7 +6973,11 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             CTwBar_MultilineClearHighlights(_Bar); // set again below if the mouse is over one
             //if( InBar && _X>_Bar->m_PosX+_Bar->m_Font->m_CharHeight+1 && _X<_Bar->m_PosX+_Bar->m_VarX2 && _Y>=_Bar->m_PosY+_Bar->m_VarY0 && _Y<_Bar->m_PosY+_Bar->m_VarY1 )
             CTwVarAtom *HoveredMLAtom = InBar ? CTwBar_MultilineScrollbarAtomAt(_Bar, _X, _Y) : NULL;
-            if( HoveredMLAtom!=NULL )
+            if( InBar && CTwBar_PlotHover(_Bar, _X, _Y) )
+            {
+                // over a graph: its own cursor readout, no row highlight
+            }
+            else if( HoveredMLAtom!=NULL )
             {   // mouse over a multiline-text atom's own scrollbar - takes priority
                 // over the generic "mouse over var line" branch just below, since
                 // that scrollbar lives inside the same value-column X range.
@@ -6617,6 +7210,13 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 if( _Bar->m_IsHelpBar )
                     g_TwMgr->m_HelpBarNotUpToDate = true;
                 ANT_SET_CURSOR(WE);
+                Handled = true;
+                _Bar->m_DrawHandles = true;
+            }
+            else if( _Bar->m_PlotDragVar!=NULL )
+            {
+                CTwBar_PlotDrag(_Bar, _X, _Y);
+                ANT_SET_CURSOR(Move);
                 Handled = true;
                 _Bar->m_DrawHandles = true;
             }
@@ -6960,6 +7560,13 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         // Multiline-text atom whose own scrollbar is under the cursor, if any (see the
         // branch using it further below, next to the bar's own scrollbar handling).
         CTwVarAtom *ClickedMLAtom = CTwBar_MultilineScrollbarAtomAt(_Bar, _X, _Y);
+
+        if( CTwBar_PlotMouseButton(_Bar, _Button, _Pressed, _X, _Y) )
+        {
+            if( _Pressed && _Bar->m_EditInPlace.m_Active )
+                CTwBar_EditInPlaceEnd(_Bar, true);
+            return true;
+        }
 
         Handled = (_X>=_Bar->m_PosX && _X<_Bar->m_PosX+_Bar->m_Width && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Height);
         if( _Button==TW_MOUSE_LEFT && _Bar->m_HighlightedLine>=0 && _Bar->m_HighlightedLine<(int)_Bar->m_HierTags.count && _Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var )
@@ -7523,6 +8130,8 @@ bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _M
         // help-text block, which renders through the label column, further left than a
         // CDSTRING's value column - harmless for the value-column case, since
         // CTwBar_MultilineScrollableAtomAtY still scopes to each atom's own Y-span.
+        if( CTwBar_PlotWheel(_Bar, _Pos, _PrevPos, _MouseX, _MouseY) )
+            return true;
         if( _MouseX>=_Bar->m_PosX+_Bar->m_VarX0 && _MouseX<_Bar->m_PosX+_Bar->m_VarX2 )
         {
             CTwVarAtom *MLAtom = CTwBar_MultilineScrollableAtomAtY(_Bar, _MouseY);

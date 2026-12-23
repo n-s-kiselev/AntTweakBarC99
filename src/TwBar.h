@@ -208,6 +208,23 @@ struct CTwMultilineVal
     int  m_ScrollY0, m_ScrollY1;
 };
 
+// Graph widget state of a TW_TYPE_PLOT1D atom (see TwPlot.h). The data itself
+// stays with the client; this is only how it is viewed.
+#define TW_PLOT_MIN_LINES 8   // a header row, six of graph and a row for the x locks
+struct CTwPlotVal
+{
+    int     m_NbLines;          // rows the graph takes, >=TW_PLOT_MIN_LINES ("lines" param)
+    double  m_View[2][2];       // visible range of x and y; recomputed each draw for an axis in autoscale
+    bool    m_Auto[2];          // the axis follows the data (or its fixed range) until panned or zoomed
+    bool    m_HasFixed[2];      // "xrange"/"yrange" given: autoscale stays within it
+    double  m_Fixed[2][2];
+    color32 m_Color;            // "plotcolor"; 0 = the bar's value text color
+    bool    m_Hover;            // mouse over the graph: m_HoverX/Y (screen) drive the cursor readout
+    int     m_HoverX, m_HoverY;
+    bool    m_Lock[2][2];       // [axis][0 min, 1 max]: a locked bound is kept by zoom, pan and autoscale
+    int     m_HighlightBtn;     // button under the mouse, axis*3+TW_PLOT_BTN_..., or -1
+};
+
 typedef union CTwVal
 {
     struct CTwValUChar      m_Char;
@@ -226,6 +243,7 @@ typedef union CTwVal
     struct CTwButtonVal     m_Button;
     struct CTwCustomVal     m_Custom;
     struct CTwMultilineVal  m_Multiline;
+    struct CTwPlotVal       m_Plot;
 } CTwVal;
 
 
@@ -452,7 +470,7 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
 }
 
 // Single-glyph text objects every bar keeps built (CTwBar::m_GlyphTextObj).
-enum ETwGlyph { TW_GLYPH_FOLD_CLOSED, TW_GLYPH_FOLD_OPEN, TW_GLYPH_FONT, TW_GLYPH_SNAP, TW_GLYPH_HELP, TW_GLYPH_PLUS, TW_GLYPH_MINUS, TW_NUM_GLYPHS };
+enum ETwGlyph { TW_GLYPH_FOLD_CLOSED, TW_GLYPH_FOLD_OPEN, TW_GLYPH_FONT, TW_GLYPH_SNAP, TW_GLYPH_HELP, TW_GLYPH_PLUS, TW_GLYPH_MINUS, TW_GLYPH_AUTOSCALE, TW_GLYPH_LOCKED, TW_GLYPH_UNLOCKED, TW_NUM_GLYPHS };
 
 struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a pointer type before this full definition loads)
 {
@@ -554,6 +572,9 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_MouseDragResizeLL;
     bool                    m_MouseDragValWidth;
     CTwVarAtom *            m_MultilineScrollDragVar; // non-NULL while dragging a multiline-text atom's own scrollbar thumb (m_MouseDrag is also set true, mirroring every other drag mode, so CTwBar_IsDragging/event capture need no change)
+    CTwVarAtom *            m_PlotDragVar;  // non-NULL while panning a graph (m_MouseDrag is set too, as for the multiline scrollbar)
+    double                  m_PlotDragView[2][2]; // the graph's view when the pan started
+    void *                  m_PlotTextObj;  // scratch text object for graph numbers and readouts
     int                     m_MouseOriginX;
     int                     m_MouseOriginY;
     double                  m_ValuesWidthRatio;

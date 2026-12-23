@@ -122,9 +122,23 @@ typedef enum ETwType
     TW_TYPE_QUAT4F = TW_TYPE_CDSTRING+2, // 4 floats encoding a quaternion {qx,qy,qz,qs}
     TW_TYPE_QUAT4D,     // 4 doubles encoding a quaternion {qx,qy,qz,qs}
     TW_TYPE_DIR3F,      // direction vector represented by 3 floats
-    TW_TYPE_DIR3D       // direction vector represented by 3 doubles
+    TW_TYPE_DIR3D,      // direction vector represented by 3 doubles
+    TW_TYPE_PLOT1D      // a curve y(x) drawn as a graph; the variable is a TwPlot1D
 } TwType;
 #define TW_TYPE_CSSTRING(n) ((TwType)(0x30000000+((n)&0xfffffff))) // Null-terminated C Static String of size n (defined as char[n], with n<2^28)
+
+// Data of a TW_TYPE_PLOT1D variable: Count samples, sample i drawn at
+// x = XValues[i] if XValues is given (increasing x, any spacing), else at
+// x = X0 + i*DX (DX==0 is taken as 1). The arrays stay owned by the client and
+// are read every time the bar is drawn, so the graph follows the data live.
+typedef struct CTwPlot1D
+{
+    const float *   Values;
+    int             Count;
+    float           X0;
+    float           DX;
+    const float *   XValues;    // optional, NULL for evenly spaced samples
+} TwPlot1D;
 
 typedef void (TW_CALL * TwSetVarCallback)(const void *value, void *clientData);
 typedef void (TW_CALL * TwGetVarCallback)(void *value, void *clientData);
