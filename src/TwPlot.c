@@ -248,7 +248,7 @@ int TwPlot_EmitCurve(const TwPlotXY *_Data, const double _View[2][2], const TwPl
     return e.m_Count;
 }
 
-int TwPlot_NearestPoint(const TwPlotXY *_Data, const double _View[2][2], const TwPlotRect *_Area, const TwPlotRect *_Clip, double _Px, double _Py)
+int TwPlot_NearestPoint(const TwPlotXY *_Data, const double _View[2][2], const TwPlotRect *_Area, const TwPlotRect *_Clip, double _Px, double _Py, double *_OutX, double *_OutY)
 {
     if( !HasPoints(_Data) )
         return -1;
@@ -268,6 +268,8 @@ int TwPlot_NearestPoint(const TwPlotXY *_Data, const double _View[2][2], const T
         {
             Best = i;
             BestD2 = d2;
+            *_OutX = px;
+            *_OutY = py;
         }
     }
     return Best;
@@ -279,6 +281,15 @@ int TwPlot_TextWidth(const CTexFont *_Font, const char *_Text)
     for( const unsigned char *c=(const unsigned char *)_Text; *c; ++c )
         w += _Font->m_CharWidth[*c];
     return w;
+}
+
+void TwPlot_DrawText(ITwGraph *_Gr, const CTexFont *_Font, void *_TextObj, const TwPlotRect *_Clip, const char *_Text, int _X, int _Y, color32 _Color)
+{
+    int w = TwPlot_TextWidth(_Font, _Text);
+    if( _X<_Clip->x0 || _X+w>_Clip->x1 || _Y<_Clip->y0 || _Y+_Font->m_CharHeight>_Clip->y1 )
+        return;
+    _Gr->BuildText(_Gr, _TextObj, &_Text, NULL, NULL, 1, _Font, 0, 0);
+    _Gr->DrawText(_Gr, _TextObj, _X, _Y, _Color, 0);
 }
 
 static int RoundPx(double _V)
@@ -298,13 +309,7 @@ static void DrawNumber(const TwPlotDrawArgs *_A, double _Value, double _Step, in
     if( fabs(_Value) < 1e-6*_Step )
         _Value = 0;   // no "-1.2e-17" at the origin
     snprintf(text, sizeof(text), "%.3g", _Value);
-    int w = TwPlot_TextWidth(_A->m_Font, text);
-    const TwPlotRect *c = &_A->m_Clip;
-    if( _X<c->x0 || _X+w>c->x1 || _Y<c->y0 || _Y+_A->m_Font->m_CharHeight>c->y1 )
-        return;   // only whole numbers: text is not clipped
-    const char *line = text;
-    _A->m_Graph->BuildText(_A->m_Graph, _A->m_TextObj, &line, NULL, NULL, 1, _A->m_Font, 0, 0);
-    _A->m_Graph->DrawText(_A->m_Graph, _A->m_TextObj, _X, _Y, _A->m_ColNumbers, 0);
+    TwPlot_DrawText(_A->m_Graph, _A->m_Font, _A->m_TextObj, &_A->m_Clip, text, _X, _Y, _A->m_ColNumbers);
 }
 
 void TwPlot_Draw(const TwPlotDrawArgs *_A)

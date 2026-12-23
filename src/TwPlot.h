@@ -66,11 +66,15 @@ typedef void (*TwPlotSegmentFn)(void *_Ctx, double _X0, double _Y0, double _X1, 
 int TwPlot_EmitCurve(const TwPlotXY *_Data, const double _View[2][2], const TwPlotRect *_Area, const TwPlotRect *_Clip, TwPlotSegmentFn _Fn, void *_Ctx);
 
 // Index of the valid point drawn nearest (on screen) to pixel (_Px,_Py), among
-// those inside _Clip; -1 if none is.
-int TwPlot_NearestPoint(const TwPlotXY *_Data, const double _View[2][2], const TwPlotRect *_Area, const TwPlotRect *_Clip, double _Px, double _Py);
+// those inside _Clip, its pixel position in *_OutX/*_OutY; -1 if none is.
+int TwPlot_NearestPoint(const TwPlotXY *_Data, const double _View[2][2], const TwPlotRect *_Area, const TwPlotRect *_Clip, double _Px, double _Py, double *_OutX, double *_OutY);
 
 // Pixel width of _Text in _Font.
 int TwPlot_TextWidth(const CTexFont *_Font, const char *_Text);
+
+// Draws one line of text at (_X,_Y) through the scratch _TextObj, only if all of
+// it lies inside _Clip: text is not clipped.
+void TwPlot_DrawText(ITwGraph *_Gr, const CTexFont *_Font, void *_TextObj, const TwPlotRect *_Clip, const char *_Text, int _X, int _Y, color32 _Color);
 
 typedef struct TwPlotDrawArgs
 {

@@ -776,16 +776,18 @@ static void test_plot_math(void)
     CHECK(segments > 100 && segments < 1000);
     checks += 1;
 
+    double npx = 0, npy = 0;
     /* The point nearest the mouse on screen, among those in view; the first of
        two at the same place. The square's (1, 1) is at pixel (66, 16.33). */
-    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 60, 20) == 2);
-    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 30, 35) == 0);
-    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 0, 0) == 1);   /* NaN points skipped */
-    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 99, 0) == 3);
+    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 60, 20, &npx, &npy) == 2);
+    CHECK(fabs(npx - 66) < 1e-9 && fabs(npy - 16.0 - 1.0 / 3.0) < 1e-6);   /* and where it is */
+    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 30, 35, &npx, &npy) == 0);
+    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 0, 0, &npx, &npy) == 1);   /* NaN points skipped */
+    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 99, 0, &npx, &npy) == 3);
     double away[2][2] = { { 5, 6 }, { 5, 6 } };
-    CHECK(TwPlot_NearestPoint(&square, away, &area, &area, 50, 25) == -1);
-    CHECK(TwPlot_NearestPoint(&empty, sview, &area, &area, 50, 25) == -1);
-    checks += 6;
+    CHECK(TwPlot_NearestPoint(&square, away, &area, &area, 50, 25, &npx, &npy) == -1);
+    CHECK(TwPlot_NearestPoint(&empty, sview, &area, &area, 50, 25, &npx, &npy) == -1);
+    checks += 7;
 }
 
 static int plot_rows(CTwBar *bar, const char *name)
@@ -797,6 +799,12 @@ static int plot_rows(CTwBar *bar, const char *name)
 }
 
 /* The XY plot variable: its block of rows and its parameters. */
+/* The range a plot named "sig" shows on one axis now. */
+static void get_range(TwBar *bar, const char *axis, double out[2])
+{
+    CHECK(TwGetParam(bar, "sig", axis, TW_PARAM_DOUBLE, 2, out) == 2);
+}
+
 static void test_plotxy(void)
 {
     CHECK(TwInit(TW_OPENGL_CORE, NULL));
@@ -827,40 +835,35 @@ static void test_plotxy(void)
 
     /* Autoscale, then limited by a range, then free again. */
     double range[2] = { 0, 0 };
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 0) && near(range[1], 1));
     CHECK(TwDefine("Plot/sig yrange='-2 2'"));                     /* data inside: still fitted */
     CHECK(TwDraw());
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 0) && near(range[1], 1));
     values[1] = 3;                                                /* past the limit: cut there */
     CHECK(TwDraw());
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 0) && near(range[1], 2));
     CHECK(TwDefine("Plot/sig yrange='5 6'"));                      /* all outside: the limits */
     CHECK(TwDraw());
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 5) && near(range[1], 6));
     CHECK(TwDefine("Plot/sig yrange=auto"));
     CHECK(TwDraw());
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 0) && near(range[1], 3));
     /* y fits the line within the x range shown: over x in [1.5, 2] the segment
        from (1, 3) to (2, 0) runs from y = 1.5 down to 0. */
     CHECK(TwDefine("Plot/sig xrange='1.5 2'"));
     CHECK(TwDraw());
-    CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
+    get_range(handle, "yrange", range);
     CHECK(near(range[0], 0) && near(range[1], 1.5));
     CHECK(TwDefine("Plot/sig xrange=auto"));
     checks += 6;
 
     CHECK(TwDeleteBar(handle));
     CHECK(TwTerminate());
-}
-
-static void get_range(TwBar *bar, const char *axis, double out[2])
-{
-    CHECK(TwGetParam(bar, "sig", axis, TW_PARAM_DOUBLE, 2, out) == 2);
 }
 
 /* Hover, panning, zooming, the A and lock buttons on an XY plot. */

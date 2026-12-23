@@ -210,19 +210,15 @@ struct CTwMultilineVal
 
 // XY plot widget state of a TW_TYPE_PLOTXY atom (see TwPlot.h). The points
 // themselves stay with the client; this is only how they are viewed.
-#define TW_PLOT_MIN_LINES 8   // a header row, six of graph and a row for the x locks
+#define TW_PLOT_MIN_LINES 8   // a header row, six of plot and a row for the x axis buttons
 struct CTwPlotVal
 {
-    int     m_NbLines;          // rows the graph takes, >=TW_PLOT_MIN_LINES ("lines" param)
-    double  m_View[2][2];       // visible range of x and y; recomputed each draw for an axis in autoscale
-    bool    m_Auto[2];          // the axis follows the data (or its fixed range) until panned or zoomed
-    bool    m_HasFixed[2];      // "xrange"/"yrange" given: autoscale stays within it
-    double  m_Fixed[2][2];
+    int     m_NbLines;          // rows the plot takes, >=TW_PLOT_MIN_LINES ("lines" param)
+    double  m_View[2][2];       // [TW_PLOT_X/Y][lo, hi] visible range; recomputed each draw for an axis in autoscale
+    bool    m_Auto[2];          // the axis follows the data until panned or zoomed
+    double  m_Limit[2][2];      // "xrange"/"yrange": autoscale stays within it; -inf..inf without one
     color32 m_Color;            // "plotcolor"; 0 = the bar's value text color
-    bool    m_Hover;            // mouse over the plot: the point nearest m_HoverX/Y (screen) is marked and read out
-    int     m_HoverX, m_HoverY;
     bool    m_Lock[2][2];       // [axis][0 min, 1 max]: a locked bound is kept by zoom, pan and autoscale
-    int     m_HighlightBtn;     // button under the mouse, axis*3+TW_PLOT_BTN_..., or -1
 };
 
 typedef union CTwVal
@@ -572,9 +568,12 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     bool                    m_MouseDragResizeLL;
     bool                    m_MouseDragValWidth;
     CTwVarAtom *            m_MultilineScrollDragVar; // non-NULL while dragging a multiline-text atom's own scrollbar thumb (m_MouseDrag is also set true, mirroring every other drag mode, so CTwBar_IsDragging/event capture need no change)
-    CTwVarAtom *            m_PlotDragVar;  // non-NULL while panning a graph (m_MouseDrag is set too, as for the multiline scrollbar)
-    double                  m_PlotDragView[2][2]; // the graph's view when the pan started
-    void *                  m_PlotTextObj;  // scratch text object for graph numbers and readouts
+    CTwVarAtom *            m_PlotDragVar;  // non-NULL while panning a plot (m_MouseDrag is set too, as for the multiline scrollbar)
+    double                  m_PlotDragView[2][2]; // the plot's view when the pan started
+    const CTwVarAtom *      m_PlotHoverVar; // the plot under the mouse, or NULL; only compared, never dereferenced
+    int                     m_PlotHoverX, m_PlotHoverY; // where the mouse is over it: inside the frame, the nearest point is read out
+    int                     m_PlotHighlightBtn; // its button under the mouse, axis*3+TW_PLOT_BTN_..., or -1
+    void *                  m_PlotTextObj;  // scratch text object for plot numbers, labels and readouts
     int                     m_MouseOriginX;
     int                     m_MouseOriginY;
     double                  m_ValuesWidthRatio;
