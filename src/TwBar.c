@@ -226,7 +226,7 @@ void CTwVarAtom_ValueToString(const CTwVarAtom *_Atom, sds *_Str)
     assert(_Str!=NULL);
     static const char *ErrStr = "unreachable";
     char Tmp[1024];
-    if( _Atom->m_Type==TW_TYPE_UNDEF || _Atom->m_Type==TW_TYPE_HELP_ATOM || _Atom->m_Type==TW_TYPE_HELP_GRP || _Atom->m_Type==TW_TYPE_BUTTON || _Atom->m_Type==TW_TYPE_PLOT1D )  // has no value
+    if( _Atom->m_Type==TW_TYPE_UNDEF || _Atom->m_Type==TW_TYPE_HELP_ATOM || _Atom->m_Type==TW_TYPE_HELP_GRP || _Atom->m_Type==TW_TYPE_BUTTON || _Atom->m_Type==TW_TYPE_PLOTXY )  // has no value
     {
         *_Str = sdscpy(*_Str, "");
         return;
@@ -1318,9 +1318,9 @@ enum EVarAtomAttribs
     VA_VALUE,
     VA_LINES,
     VA_ROTO_STEPS,
-    VA_XRANGE,      // tw_type_plot1d only
-    VA_YRANGE,      // tw_type_plot1d only
-    VA_PLOTCOLOR    // tw_type_plot1d only
+    VA_XRANGE,      // TW_TYPE_PLOTXY only
+    VA_YRANGE,      // TW_TYPE_PLOTXY only
+    VA_PLOTCOLOR    // TW_TYPE_PLOTXY only
 };
 
 static inline bool IsNumericAtomType(ETwType _Type)
@@ -1750,7 +1750,7 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
             return 0;
         }
-        else if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        else if( _Atom->m_Type==TW_TYPE_PLOTXY )
         {
             int NbLines = 0;
             char Extra;
@@ -1811,7 +1811,7 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
             return 0;
         }
-        else if( _Atom->m_Type!=TW_TYPE_PLOT1D )
+        else if( _Atom->m_Type!=TW_TYPE_PLOTXY )
         {
             CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
             return 0;
@@ -1845,7 +1845,7 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             CTwMgr_SetLastError(g_TwMgr, g_ErrNoValue);
             return 0;
         }
-        else if( _Atom->m_Type!=TW_TYPE_PLOT1D )
+        else if( _Atom->m_Type!=TW_TYPE_PLOTXY )
         {
             CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
             return 0;
@@ -2044,7 +2044,7 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
         CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
         return RET_ERROR;
     case VA_LINES:
-        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        if( _Atom->m_Type==TW_TYPE_PLOTXY )
         {
             tw_da_append(outDoubles,  _Atom->m_Val.m_Plot.m_NbLines );
             return RET_DOUBLE;
@@ -2070,7 +2070,7 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
         return RET_ERROR;
     case VA_XRANGE:
     case VA_YRANGE:
-        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        if( _Atom->m_Type==TW_TYPE_PLOTXY )
         {
             // The range shown now, whether fixed, autoscaled or panned.
             int Axis = (_AttribID==VA_XRANGE) ? 0 : 1;
@@ -2081,7 +2081,7 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
         CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
         return RET_ERROR;
     case VA_PLOTCOLOR:
-        if( _Atom->m_Type==TW_TYPE_PLOT1D )
+        if( _Atom->m_Type==TW_TYPE_PLOTXY )
         {
             int a = 0, r = 0, g = 0, b = 0;
             Color32ToARGBi(_Atom->m_Val.m_Plot.m_Color, &a, &r, &g, &b);
@@ -2501,8 +2501,8 @@ void CTwVarAtom_SetDefaults(CTwVarAtom *_Atom)
     case TW_TYPE_CDSTRING:
         _Atom->m_NoSlider = true;
         break;
-    case TW_TYPE_PLOT1D:
-        // A graph always spans the row: its label is drawn inside it.
+    case TW_TYPE_PLOTXY:
+        // A plot always spans the row; its label is drawn in its header row.
         _Atom->m_NoSlider = true;
         _Atom->m_Base.m_FullWidth = true;
         _Atom->m_Val.m_Plot.m_NbLines = TW_PLOT_MIN_LINES;
@@ -3011,8 +3011,8 @@ size_t CTwVar_GetDataSize(TwType _Type)
         return 8;
     case TW_TYPE_CDSTRING:
         return sizeof(char *);
-    case TW_TYPE_PLOT1D:
-        return sizeof(TwPlot1D);
+    case TW_TYPE_PLOTXY:
+        return sizeof(TwPlotXY);
     default:
         if( g_TwMgr && _Type>=TW_TYPE_STRUCT_BASE && _Type<TW_TYPE_STRUCT_BASE+(int)g_TwMgr->m_Structs.count )
         {
@@ -4080,7 +4080,7 @@ static inline int CTwBar_RowWidgetX0(const CTwBar *_Bar, const CTwVar *_Var, int
 //  Multiline-text widget: string variables configured with the "lines=N" (N>=2)
 //  param, and the help bar's own read-only help-text atoms, both laid out as a
 //  block of N consecutive rows (one CHierTag each, m_SubLine 0..N-1) with their
-//  own scrollbar - see docs/plans/multiline-text-widget.md. Graphs (TW_TYPE_PLOT1D)
+//  own scrollbar - see docs/plans/multiline-text-widget.md. Graphs (TW_TYPE_PLOTXY)
 //  take a block of rows the same way, see CTwVar_BlockLines.
 
 // A multiline-text atom's own scrollbar column (screen X bounds), inside the value
@@ -4125,11 +4125,12 @@ static inline bool IsMultilineHelpVar(const CTwVar *_Var) // TW_TYPE_HELP_ATOM/H
     return Type==TW_TYPE_HELP_ATOM || Type==TW_TYPE_HELP_GRP;
 }
 
-// Graph widget (TW_TYPE_PLOT1D): like a multiline-text atom it reserves a block of
-// m_Plot.m_NbLines rows, but draws a graph over them instead of text (see TwPlot.h).
+// XY plot widget (TW_TYPE_PLOTXY): like a multiline-text atom it reserves a block
+// of m_Plot.m_NbLines rows, but draws the client's points joined by lines over
+// them instead of text (see TwPlot.h).
 static inline bool IsPlotVar(const CTwVar *_Var)
 {
-    return _Var!=NULL && !CTwVar_IsGroup(_Var) && ((const CTwVarAtom *)_Var)->m_Type==TW_TYPE_PLOT1D;
+    return _Var!=NULL && !CTwVar_IsGroup(_Var) && ((const CTwVarAtom *)_Var)->m_Type==TW_TYPE_PLOTXY;
 }
 
 // Rows the hierarchy reserves for _Var: a block for multiline text and graphs, one otherwise.
@@ -5851,8 +5852,8 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
-//  Graph widget (TW_TYPE_PLOT1D): placement in the bar, drawing and mouse. The
-//  graph itself (ranges, grid, curve) is TwPlot.c's.
+//  XY plot widget (TW_TYPE_PLOTXY): placement in the bar, drawing and mouse. The
+//  plot itself (ranges, grid, the line through the points) is TwPlot.c's.
 
 // Where the graph of HierTag row _Line sits on screen, if _Line is the first
 // visible row of a graph's block. The block's first row is a header (label and
@@ -5904,26 +5905,26 @@ static inline bool CTwPlotPlace_InGraph(const CTwPlotPlace *_P, int _X, int _Y)
 }
 
 // The client's data, read anew on every use so the graph follows it live.
-static TwPlot1D CTwBar_PlotData(const CTwVarAtom *_Atom)
+static TwPlotXY CTwBar_PlotData(const CTwVarAtom *_Atom)
 {
-    TwPlot1D Data;
+    TwPlotXY Data;
     memset(&Data, 0, sizeof(Data));
     if( _Atom->m_Ptr!=NULL )
-        Data = *(const TwPlot1D *)_Atom->m_Ptr;
+        Data = *(const TwPlotXY *)_Atom->m_Ptr;
     else if( _Atom->m_GetCallback!=NULL )
         _Atom->m_GetCallback(&Data, _Atom->m_ClientData);
     return Data;
 }
 
-// Axes in autoscale fit the part of the curve that the other axis lets
-// through. For y that is the x range shown (so x is updated first). For x it is
+// Axes in autoscale fit the part of the line through the points that the other
+// axis lets through. For y that is the x range shown (so x is updated first). For x it is
 // whatever of y does not itself follow the data: all of the y range shown when
 // y is off autoscale, else only y's locked bounds and "yrange" limits - letting
 // a free y bound count would make the two axes chase each other. "xrange"/
 // "yrange" limit the result; data entirely outside the limits shows the limits.
 // A locked bound stays where it is; should the data then lie past it, the free
 // bound keeps the autoscale span on the right side of it.
-static void CTwPlot_UpdateAutoView(struct CTwPlotVal *_Plot, const TwPlot1D *_Data)
+static void CTwPlot_UpdateAutoView(struct CTwPlotVal *_Plot, const TwPlotXY *_Data)
 {
     for( int a=0; a<2; ++a )
         if( _Plot->m_Auto[a] )
@@ -6028,7 +6029,7 @@ static void CTwBar_DrawPlots(CTwBar *_Bar)
         if( !CTwBar_PlotPlaceAt(_Bar, h, &P) )
             continue;
         struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
-        TwPlot1D Data = CTwBar_PlotData(P.m_Atom);
+        TwPlotXY Data = CTwBar_PlotData(P.m_Atom);
         CTwPlot_UpdateAutoView(Plot, &Data);
         color32 ColCurve = (Plot->m_Color!=0) ? Plot->m_Color : _Bar->m_ColValText;
 
@@ -6091,22 +6092,18 @@ static void CTwBar_DrawPlots(CTwBar *_Bar)
             CTwBar_DrawButtonGlyph(_Bar, Glyph, xm, ym, wm, ColGlyph);
         }
 
-        // Cursor: a line under the mouse, a dot on the nearest sample, and its x and y.
+        // Cursor: a dot on the visible point nearest the mouse, and its x and y.
         if( Plot->m_Hover && _Bar->m_DrawHandles && CTwPlotPlace_InGraph(&P, Plot->m_HoverX, Plot->m_HoverY) )
         {
-            color32 ColCursor = ColText | 0x60000000;
-            Gr->DrawLine(Gr, Plot->m_HoverX, P.m_Clip.y0, Plot->m_HoverX, P.m_Clip.y1+1, ColCursor, ColCursor, false);
-            double x = TwPlot_FromPixel(Plot->m_View[0], P.m_Area.x0, P.m_Area.x1, Plot->m_HoverX);
-            int i = TwPlot_NearestSample(&Data, x);
-            if( i>=0 && isfinite(Data.Values[i]) )
+            int i = TwPlot_NearestPoint(&Data, Plot->m_View, &P.m_Area, &P.m_Clip, Plot->m_HoverX, Plot->m_HoverY);
+            if( i>=0 )
             {
-                double sx = TwPlot_SampleX(&Data, i);
-                double sy = Data.Values[i];
+                double sx = Data.X[i];
+                double sy = Data.Y[i];
                 double px = TwPlot_ToPixel(Plot->m_View[0], P.m_Area.x0, P.m_Area.x1, sx);
                 double py = TwPlot_ToPixel(Plot->m_View[1], P.m_Area.y1, P.m_Area.y0, sy);
                 int d = _Bar->m_Style.geometry.roto_handle_diameter_px/2*2;
-                if( px>=P.m_Clip.x0 && px<=P.m_Clip.x1 && py>=P.m_Clip.y0 && py<=P.m_Clip.y1 )
-                    DrawDisc((int)floor(px+0.5), (int)floor(py+0.5), d, ColCurve);
+                DrawDisc((int)floor(px+0.5), (int)floor(py+0.5), d, ColCurve);
                 // Beside the label if it fits, in the short form if only that fits.
                 char Readout[64];
                 snprintf(Readout, sizeof(Readout), "x = %.4g   y = %.4g", sx, sy);
@@ -6206,7 +6203,7 @@ static bool CTwBar_PlotMouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool 
             // bound, and a y lock also bounds the x fit; an axis in autoscale
             // that would move because of the toggle leaves autoscale instead,
             // its A button bright to refit it.
-            TwPlot1D Data = CTwBar_PlotData(P.m_Atom);
+            TwPlotXY Data = CTwBar_PlotData(P.m_Atom);
             struct CTwPlotVal Before = *Plot, After;
             Plot->m_Lock[Axis][Which] = !Plot->m_Lock[Axis][Which];
             After = Before;

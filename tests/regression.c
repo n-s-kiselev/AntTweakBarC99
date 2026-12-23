@@ -661,52 +661,63 @@ static void test_plot_math(void)
     CHECK(near(TwPlot_NiceStep(9, 1), 10));
     checks += 5;
 
-    float values[5] = { 1, -3, 5, 2, 0 };
-    TwPlot1D data = { values, 5, 10, 0.5f, NULL };
+    /* Autoscale: exactly the extent of the points, on both axes. */
+    float px5[5] = { 10, 10.5f, 11, 11.5f, 12 };
+    float py5[5] = { 1, -3, 5, 2, 0 };
+    TwPlotXY data = { px5, py5, 5 };
     double range[2];
     TwPlot_AutoRange(&data, TW_PLOT_X, range);
     CHECK(near(range[0], 10) && near(range[1], 12));
     TwPlot_AutoRange(&data, TW_PLOT_Y, range);
-    CHECK(near(range[0], -3.4) && near(range[1], 5.4));          /* 5% margins */
-    float flat[3] = { 2, 2, 2 };
-    TwPlot1D flatData = { flat, 3, 0, 0, NULL };                        /* DX 0 means 1 */
-    TwPlot_AutoRange(&flatData, TW_PLOT_X, range);
-    CHECK(near(range[0], 0) && near(range[1], 2));
+    CHECK(near(range[0], -3) && near(range[1], 5));
+    float px3[3] = { 0, 1, 2 }, flat[3] = { 2, 2, 2 };
+    TwPlotXY flatData = { px3, flat, 3 };
     TwPlot_AutoRange(&flatData, TW_PLOT_Y, range);
-    CHECK(near(range[0], 1.5) && near(range[1], 2.5));
-    float holes[4] = { NAN, 1, INFINITY, 3 };
-    TwPlot1D holeData = { holes, 4, 0, 1, NULL };
+    CHECK(near(range[0], 1.5) && near(range[1], 2.5));            /* flat: +-0.5 */
+    float px4[4] = { 0, 1, 2, 3 };
+    float holes[4] = { NAN, 1, INFINITY, 3 };                     /* lone points (1, 1) and (3, 3) */
+    TwPlotXY holeData = { px4, holes, 4 };
     TwPlot_AutoRange(&holeData, TW_PLOT_Y, range);
-    CHECK(near(range[0], 0.9) && near(range[1], 3.1));
-    TwPlot1D empty = { NULL, 0, 0, 1, NULL };
+    CHECK(near(range[0], 1) && near(range[1], 3));
+    TwPlot_AutoRange(&holeData, TW_PLOT_X, range);
+    CHECK(near(range[0], 1) && near(range[1], 3));
+    TwPlotXY empty = { NULL, NULL, 0 };
     TwPlot_AutoRange(&empty, TW_PLOT_Y, range);
     CHECK(near(range[0], 0) && near(range[1], 1));
     checks += 6;
-    /* Fitted to the curve within a window on the other axis. Lone samples are
-       points; a window over NaN only, or past the data, falls back to all. */
+    /* Fitted to the line within a window on the other axis; a window over NaN
+       only, or past the data, falls back to all of it. */
     double win[2] = { 1.5, 5 };
     TwPlot_AutoRangeIn(&holeData, TW_PLOT_Y, win, range);
     CHECK(near(range[0], 2.5) && near(range[1], 3.5));
     win[0] = -0.2; win[1] = 0.2;
     TwPlot_AutoRangeIn(&holeData, TW_PLOT_Y, win, range);
-    CHECK(near(range[0], 0.9) && near(range[1], 3.1));
+    CHECK(near(range[0], 1) && near(range[1], 3));
     win[0] = 1e30; win[1] = 2e30;
     TwPlot_AutoRangeIn(&holeData, TW_PLOT_Y, win, range);
-    CHECK(near(range[0], 0.9) && near(range[1], 3.1));
-    /* x of a ramp 0,1,2,3 below y = 1.5: up to the crossing at x = 1.5, no margin. */
+    CHECK(near(range[0], 1) && near(range[1], 3));
+    /* x of a ramp (0,0)..(3,3) below y = 1.5: up to the crossing at x = 1.5. */
     float ramp[4] = { 0, 1, 2, 3 };
-    TwPlot1D rampData = { ramp, 4, 0, 1, NULL };
+    TwPlotXY rampData = { px4, ramp, 4 };
     win[0] = -INFINITY; win[1] = 1.5;
+    CHECK(TwPlot_CurveExtent(&rampData, TW_PLOT_X, win, range));
+    CHECK(near(range[0], 0) && near(range[1], 1.5));
     TwPlot_AutoRangeIn(&rampData, TW_PLOT_X, win, range);
     CHECK(near(range[0], 0) && near(range[1], 1.5));
-    /* y of the ramp over x in [0.5, 2.25]: the segments cut there, 5% margins. */
+    /* y of the ramp over x in [0.5, 2.25]: the segments cut there. */
     win[0] = 0.5; win[1] = 2.25;
     TwPlot_AutoRangeIn(&rampData, TW_PLOT_Y, win, range);
-    CHECK(near(range[0], 0.5 - 0.0875) && near(range[1], 2.25 + 0.0875));
-    win[0] = 5; win[1] = 6;                                       /* no curve there: the whole domain */
+    CHECK(near(range[0], 0.5) && near(range[1], 2.25));
+    win[0] = 5; win[1] = 6;                                       /* none of it there: all of it */
     TwPlot_AutoRangeIn(&rampData, TW_PLOT_X, win, range);
     CHECK(near(range[0], 0) && near(range[1], 3));
-    checks += 6;
+    /* A NaN x breaks the line too: (0,0) alone, then (2,2)-(3,3). */
+    float nanx[4] = { 0, NAN, 2, 3 };
+    TwPlotXY nanxData = { nanx, ramp, 4 };
+    win[0] = 0.5; win[1] = 10;
+    CHECK(TwPlot_CurveExtent(&nanxData, TW_PLOT_X, win, range));
+    CHECK(near(range[0], 2) && near(range[1], 3));
+    checks += 8;
 
     double r[2] = { -1, 3 };
     CHECK(near(TwPlot_ToPixel(r, 100, 0, 1), 50));                /* y: bottom is P0 */
@@ -725,51 +736,56 @@ static void test_plot_math(void)
     CHECK(TwPlot_ClipSegment(&x0, &y0, &x1, &y1, &clip) && near(x0, 2) && near(y1, 5));
     checks += 4;
 
-    /* Few samples: one segment per pair, none across a NaN. */
+    /* The line: one segment per pair of neighbours, none across a NaN; lone
+       points are dots. */
     TwPlotRect area = { 0, 0, 99, 49 };
     double view[2][2] = { { 0, 3 }, { -1, 4 } };
     int count = 0;
-    CHECK(TwPlot_EmitCurve(&holeData, view, &area, &area, count_segment, &count) == 0);
-    float line[4] = { 0, 1, 2, 3 };
-    TwPlot1D lineData = { line, 4, 0, 1, NULL };
+    CHECK(TwPlot_EmitCurve(&holeData, view, &area, &area, count_segment, &count) == 2 && count == 2);
     count = 0;
-    CHECK(TwPlot_EmitCurve(&lineData, view, &area, &area, count_segment, &count) == 3 && count == 3);
-    /* Zoomed in on the middle: only segments in view. */
-    double zoomed[2][2] = { { 1.2, 1.8 }, { -1, 4 } };
-    CHECK(TwPlot_EmitCurve(&lineData, zoomed, &area, &area, NULL, NULL) == 1);
-    checks += 3;
+    CHECK(TwPlot_EmitCurve(&rampData, view, &area, &area, count_segment, &count) == 3 && count == 3);
+    double zoomed[2][2] = { { 1.2, 1.8 }, { -1, 4 } };            /* only what crosses the view */
+    CHECK(TwPlot_EmitCurve(&rampData, zoomed, &area, &area, NULL, NULL) == 1);
+    /* Any order: x going backwards, and a closed square. */
+    float back[4] = { 3, 2, 1, 0 };
+    TwPlotXY backData = { back, ramp, 4 };
+    CHECK(TwPlot_EmitCurve(&backData, view, &area, &area, NULL, NULL) == 3);
+    CHECK(TwPlot_EmitCurve(&backData, zoomed, &area, &area, NULL, NULL) == 1);
+    float sqx[5] = { 0, 1, 1, 0, 0 }, sqy[5] = { 0, 0, 1, 1, 0 };
+    TwPlotXY square = { sqx, sqy, 5 };
+    double sview[2][2] = { { -1, 2 }, { -1, 2 } };
+    CHECK(TwPlot_EmitCurve(&square, sview, &area, &area, NULL, NULL) == 4);
+    TwPlot_AutoRange(&square, TW_PLOT_X, range);
+    CHECK(near(range[0], 0) && near(range[1], 1));
+    /* A segment whose ends both lie outside the view still crosses it. */
+    float farx[2] = { -10, 10 }, fary[2] = { 1, 1 };
+    TwPlotXY across = { farx, fary, 2 };
+    double narrow[2][2] = { { 0, 1 }, { 0, 2 } };
+    CHECK(TwPlot_EmitCurve(&across, narrow, &area, &area, NULL, NULL) == 1);
+    checks += 7;
 
-    /* Many samples: decimated to about two segments per pixel column. */
-    static float many[10000];
-    for (int i = 0; i < 10000; ++i) many[i] = (float)sin(i * 0.01) + (i % 7) * 0.01f;
-    TwPlot1D manyData = { many, 10000, 0, 1, NULL };
+    /* Dense points: one in the same pixel as the last drawn adds nothing. */
+    static float manyx[10000], manyy[10000];
+    for (int i = 0; i < 10000; ++i) {
+        manyx[i] = (float)i;
+        manyy[i] = (float)sin(i * 0.01) + (i % 7) * 0.01f;
+    }
+    TwPlotXY manyData = { manyx, manyy, 10000 };
     double all[2][2] = { { 0, 9999 }, { -2, 2 } };
     int segments = TwPlot_EmitCurve(&manyData, all, &area, &area, NULL, NULL);
-    CHECK(segments > 100 && segments <= 2 * 100);
-    CHECK(TwPlot_NearestSample(&manyData, 41.6) == 42);
-    CHECK(TwPlot_NearestSample(&manyData, -7) == 0 && TwPlot_NearestSample(&manyData, 1e9) == 9999);
-    checks += 3;
+    CHECK(segments > 100 && segments < 1000);
+    checks += 1;
 
-    /* Samples at given x, unevenly spaced (X0 and DX then unused). */
-    float ux[5] = { -2, -0.5f, 0.125f, 0.75f, 2 };                  /* exact in float */
-    float uy[5] = { 4, 1, 0, 2, 3 };
-    TwPlot1D uneven = { uy, 5, 100, 7, ux };
-    CHECK(near(TwPlot_SampleX(&uneven, 3), 0.75));
-    TwPlot_AutoRange(&uneven, TW_PLOT_X, range);
-    CHECK(near(range[0], -2) && near(range[1], 2));
-    double uview[2][2] = { { -2, 2 }, { -1, 5 } };
-    CHECK(TwPlot_EmitCurve(&uneven, uview, &area, &area, NULL, NULL) == 4);
-    double ugap[2][2] = { { 0.2, 0.6 }, { -1, 5 } };            /* no sample inside: the segment across */
-    CHECK(TwPlot_EmitCurve(&uneven, ugap, &area, &area, NULL, NULL) == 1);
-    double uright[2][2] = { { 0.8, 1.9 }, { -1, 5 } };
-    CHECK(TwPlot_EmitCurve(&uneven, uright, &area, &area, NULL, NULL) == 1);
-    CHECK(TwPlot_NearestSample(&uneven, 0.4) == 2 && TwPlot_NearestSample(&uneven, 0.5) == 3);
-    CHECK(TwPlot_NearestSample(&uneven, -9) == 0 && TwPlot_NearestSample(&uneven, 9) == 4);
-    /* x of the curve below y = 0.5: from the crossing on (-0.5, 1)-(0.125, 0) to the one on (0.125, 0)-(0.75, 2). */
-    win[0] = -INFINITY; win[1] = 0.5;
-    CHECK(TwPlot_CurveExtent(&uneven, TW_PLOT_X, win, range));
-    CHECK(near(range[0], -0.1875) && near(range[1], 0.28125));
-    checks += 8;
+    /* The point nearest the mouse on screen, among those in view; the first of
+       two at the same place. The square's (1, 1) is at pixel (66, 16.33). */
+    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 60, 20) == 2);
+    CHECK(TwPlot_NearestPoint(&square, sview, &area, &area, 30, 35) == 0);
+    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 0, 0) == 1);   /* NaN points skipped */
+    CHECK(TwPlot_NearestPoint(&holeData, view, &area, &area, 99, 0) == 3);
+    double away[2][2] = { { 5, 6 }, { 5, 6 } };
+    CHECK(TwPlot_NearestPoint(&square, away, &area, &area, 50, 25) == -1);
+    CHECK(TwPlot_NearestPoint(&empty, sview, &area, &area, 50, 25) == -1);
+    checks += 6;
 }
 
 static int plot_rows(CTwBar *bar, const char *name)
@@ -780,18 +796,19 @@ static int plot_rows(CTwBar *bar, const char *name)
     return rows;
 }
 
-/* The graph variable: its block of rows and its parameters. */
-static void test_plot1d(void)
+/* The XY plot variable: its block of rows and its parameters. */
+static void test_plotxy(void)
 {
     CHECK(TwInit(TW_OPENGL_CORE, NULL));
     CHECK(TwWindowSize(800, 600));
     TwBar *handle = TwNewBar("Plot");
     CHECK(handle);
     CTwBar *bar = (CTwBar *)handle;
+    float xs[3] = { 0, 1, 2 };
     float values[3] = { 0, 1, 0 };
-    TwPlot1D data = { values, 3, 0, 1, NULL };
+    TwPlotXY data = { xs, values, 3 };
     int after = 0;
-    CHECK(TwAddVarRO(handle, "sig", TW_TYPE_PLOT1D, &data, NULL));
+    CHECK(TwAddVarRO(handle, "sig", TW_TYPE_PLOTXY, &data, NULL));
     CHECK(TwAddVarRW(handle, "after", TW_TYPE_INT32, &after, NULL));
     CHECK(TwDefine("Plot position='20 20' size='300 400'"));
     CHECK(TwDraw());
@@ -811,15 +828,15 @@ static void test_plot1d(void)
     /* Autoscale, then limited by a range, then free again. */
     double range[2] = { 0, 0 };
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
-    CHECK(near(range[0], -0.05) && near(range[1], 1.05));
+    CHECK(near(range[0], 0) && near(range[1], 1));
     CHECK(TwDefine("Plot/sig yrange='-2 2'"));                     /* data inside: still fitted */
     CHECK(TwDraw());
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
-    CHECK(near(range[0], -0.05) && near(range[1], 1.05));
+    CHECK(near(range[0], 0) && near(range[1], 1));
     values[1] = 3;                                                /* past the limit: cut there */
     CHECK(TwDraw());
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
-    CHECK(near(range[0], -0.15) && near(range[1], 2));
+    CHECK(near(range[0], 0) && near(range[1], 2));
     CHECK(TwDefine("Plot/sig yrange='5 6'"));                      /* all outside: the limits */
     CHECK(TwDraw());
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
@@ -827,13 +844,13 @@ static void test_plot1d(void)
     CHECK(TwDefine("Plot/sig yrange=auto"));
     CHECK(TwDraw());
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
-    CHECK(near(range[0], -0.15) && near(range[1], 3.15));
-    /* y fits the curve within the x range shown: over x in [1.5, 2] the segment
+    CHECK(near(range[0], 0) && near(range[1], 3));
+    /* y fits the line within the x range shown: over x in [1.5, 2] the segment
        from (1, 3) to (2, 0) runs from y = 1.5 down to 0. */
     CHECK(TwDefine("Plot/sig xrange='1.5 2'"));
     CHECK(TwDraw());
     CHECK(TwGetParam(handle, "sig", "yrange", TW_PARAM_DOUBLE, 2, range) == 2);
-    CHECK(near(range[0], -0.075) && near(range[1], 1.575));
+    CHECK(near(range[0], 0) && near(range[1], 1.5));
     CHECK(TwDefine("Plot/sig xrange=auto"));
     checks += 6;
 
@@ -846,18 +863,19 @@ static void get_range(TwBar *bar, const char *axis, double out[2])
     CHECK(TwGetParam(bar, "sig", axis, TW_PARAM_DOUBLE, 2, out) == 2);
 }
 
-/* Panning, zooming and the A button on a graph. */
-static void test_plot1d_mouse(void)
+/* Hover, panning, zooming, the A and lock buttons on an XY plot. */
+static void test_plotxy_mouse(void)
 {
     CHECK(TwInit(TW_OPENGL_CORE, NULL));
     CHECK(TwWindowSize(800, 600));
     TwBar *handle = TwNewBar("PlotMouse");
     CHECK(handle);
     CTwBar *bar = (CTwBar *)handle;
+    float xs[4] = { 0, 1, 2, 3 };
     float values[4] = { 0, 1, 2, 3 };
-    TwPlot1D data = { values, 4, 0, 1, NULL };
+    TwPlotXY data = { xs, values, 4 };
     int filler[20] = { 0 };
-    CHECK(TwAddVarRO(handle, "sig", TW_TYPE_PLOT1D, &data, "lines=10"));
+    CHECK(TwAddVarRO(handle, "sig", TW_TYPE_PLOTXY, &data, "lines=10"));
     for (int i = 0; i < 20; ++i) {
         char name[16];
         snprintf(name, sizeof(name), "n%d", i);
@@ -882,7 +900,7 @@ static void test_plot1d_mouse(void)
     double x[2], y[2];
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    CHECK(near(x[0], 0) && near(x[1], 3) && near(y[0], -0.15) && near(y[1], 3.15));
+    CHECK(near(x[0], 0) && near(x[1], 3) && near(y[0], 0) && near(y[1], 3));
 
     /* No part of the graph's rows is a plain row: not the margin left of the
        frame, not the gap under its last row. */
@@ -901,16 +919,16 @@ static void test_plot1d_mouse(void)
     CHECK(TwMouseMotion(mx + 30, my + 10));
     CHECK(TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT));
     CHECK(!bar->m_MouseDrag && bar->m_PlotDragVar == NULL);
-    double sx = 30.0 * 3 / (ax1 - ax0), sy = 10.0 * 3.3 / (ay1 - ay0);
+    double sx = 30.0 * 3 / (ax1 - ax0), sy = 10.0 * 3 / (ay1 - ay0);
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
     CHECK(near(x[0], -sx) && near(x[1], 3 - sx));
-    CHECK(near(y[0], -0.15 + sy) && near(y[1], 3.15 + sy));
+    CHECK(near(y[0], sy) && near(y[1], 3 + sy));
     /* Off autoscale: new data no longer moves the view. */
     values[3] = 30;
     CHECK(TwDraw());
     get_range(handle, "yrange", y);
-    CHECK(near(y[1], 3.15 + sy));
+    CHECK(near(y[1], 3 + sy));
     checks += 4;
 
     /* Each axis has its own A button, half way between its lock buttons. */
@@ -921,15 +939,17 @@ static void test_plot1d_mouse(void)
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    /* y is still panned, so x fits the curve within the y range shown: from x = 0
-       (y = 0 is inside) to where the segment from (2, 2) to (3, 30) leaves at the top. */
-    CHECK(sy < 0.15);
-    CHECK(near(x[0], 0) && near(x[1], 2 + (y[1] - 2) / 28) && near(y[1], 3.15 + sy));
+    /* y is still panned, so x fits the line within the y range shown: from where
+       the line y = x enters at the bottom, y = sy, to where the segment from
+       (2, 2) to (3, 30) leaves at the top. */
+    CHECK(sy > 0 && sy < 1);
+    double ex = 2 + (y[1] - 2) / 28;
+    CHECK(near(x[0], sy) && near(x[1], ex) && near(y[1], 3 + sy));
     click(ybtn_x, yauto_y);                                       /* both follow the data again */
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    CHECK(near(x[0], 0) && near(x[1], 3) && near(y[0], -1.5) && near(y[1], 31.5));
+    CHECK(near(x[0], 0) && near(x[1], 3) && near(y[0], 0) && near(y[1], 30));
     checks += 3;
 
     /* Wheel: both axes inside, only x over the x numbers, only y over the y numbers. */
@@ -938,13 +958,13 @@ static void test_plot1d_mouse(void)
     CHECK(TwMouseWheel(++wheel));
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    CHECK(near(x[1] - x[0], 2.4) && near(y[1] - y[0], 33 * 0.8));
+    CHECK(near(x[1] - x[0], 3 * 0.8) && near(y[1] - y[0], 30 * 0.8));
     double yspan = y[1] - y[0];
     CHECK(TwMouseMotion(mx, ay1 - 2));
     CHECK(TwMouseWheel(++wheel));
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    CHECK(near(x[1] - x[0], 2.4 * 0.8) && near(y[1] - y[0], yspan));
+    CHECK(near(x[1] - x[0], 3 * 0.8 * 0.8) && near(y[1] - y[0], yspan));
     double xspan = x[1] - x[0];
     CHECK(TwMouseMotion(ax0 + 3, my));
     CHECK(TwMouseWheel(++wheel));
@@ -1005,25 +1025,30 @@ static void test_plot1d_mouse(void)
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    double fit[2];                                                /* y fits the curve in the x range shown */
+    double fit[2];                                                /* y fits the line in the x range shown */
     TwPlot_AutoRangeIn(&data, TW_PLOT_Y, x, fit);
     CHECK(near(x[0], xmin) && near(x[1], xmin + xspan) && near(y[1], ymax) && near(y[0], fit[0]));
-    /* x unlocked and refitted: x follows the curve, but only below the locked y maximum. */
+    /* x unlocked and both refitted: x follows the line, but only below the
+       locked y maximum. (Unlocking x would have moved y's fit too, so y left
+       autoscale and needs its A as well.) */
     click(xmin_x, xlock_y);
     CHECK(!plot->m_Lock[0][0]);
     click(xmax_x, xlock_y);
+    CHECK(!plot->m_Auto[0] && !plot->m_Auto[1]);
     click(xauto_x, xlock_y);
+    click(ybtn_x, yauto_y);
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     CHECK(ymax > 2 && ymax < 30);
-    CHECK(near(x[0], 0) && near(x[1], 2 + (ymax - 2) / 28));
+    ex = 2 + (ymax - 2) / 28;
+    CHECK(near(x[0], 0) && near(x[1], ex));
     click(ylock_x, ymax_y);                                       /* y unlocked too, both refitted: all of it */
     click(xauto_x, xlock_y);
     click(ybtn_x, yauto_y);
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     CHECK(near(x[0], 0) && near(x[1], 3));
-    checks += 11;
+    checks += 12;
 
     /* A lock button never moves the view, even on axes in autoscale: lock the y
        minimum, let the data go below it, unlock. The axes the unlock would have
@@ -1036,7 +1061,7 @@ static void test_plot1d_mouse(void)
     double xb[2], yb[2];
     get_range(handle, "xrange", xb);
     get_range(handle, "yrange", yb);
-    CHECK(near(yb[0], -1.5) && xb[0] > 0.5);                      /* x starts where the curve crosses y = -1.5 */
+    CHECK(near(yb[0], 0) && near(xb[0], 10.0 / 11));                /* x starts where the line crosses y = 0 */
     click(ylock_x, ymin_y);
     CHECK(!plot->m_Lock[1][0]);
     CHECK(TwDraw());
@@ -1049,7 +1074,7 @@ static void test_plot1d_mouse(void)
     CHECK(TwDraw());
     get_range(handle, "xrange", x);
     get_range(handle, "yrange", y);
-    CHECK(near(x[0], 0) && near(y[0], -10 - 0.05 * 40));
+    CHECK(near(x[0], 0) && near(y[0], -10));
     checks += 7;
 
     CHECK(TwDeleteBar(handle));
@@ -1104,8 +1129,8 @@ int main(int argc, char **argv)
     test_snap_bars();
     test_wheel();
     test_plot_math();
-    test_plot1d();
-    test_plot1d_mouse();
+    test_plotxy();
+    test_plotxy_mouse();
     CHECK(fclose(output) == 0);
     if (record) {
         FILE *actual = fopen(actual_path, "rb");

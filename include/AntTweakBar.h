@@ -123,22 +123,22 @@ typedef enum ETwType
     TW_TYPE_QUAT4D,     // 4 doubles encoding a quaternion {qx,qy,qz,qs}
     TW_TYPE_DIR3F,      // direction vector represented by 3 floats
     TW_TYPE_DIR3D,      // direction vector represented by 3 doubles
-    TW_TYPE_PLOT1D      // a curve y(x) drawn as a graph; the variable is a TwPlot1D
+    TW_TYPE_PLOTXY      // points (x, y) joined by straight lines; the variable is a TwPlotXY
 } TwType;
 #define TW_TYPE_CSSTRING(n) ((TwType)(0x30000000+((n)&0xfffffff))) // Null-terminated C Static String of size n (defined as char[n], with n<2^28)
 
-// Data of a TW_TYPE_PLOT1D variable: Count samples, sample i drawn at
-// x = XValues[i] if XValues is given (increasing x, any spacing), else at
-// x = X0 + i*DX (DX==0 is taken as 1). The arrays stay owned by the client and
-// are read every time the bar is drawn, so the graph follows the data live.
-typedef struct CTwPlot1D
+// Data of a TW_TYPE_PLOTXY variable: Count points, point i at (X[i], Y[i]).
+// The plot joins each point to the next by a straight line, in array order, so
+// the points may lie anywhere on the plane: a function's samples, a closed
+// figure, a trajectory. A point whose x or y is not finite (NaN, infinity)
+// breaks the line there. X and Y stay owned by the client and are read every
+// time the bar is drawn, so the plot follows the data live.
+typedef struct CTwPlotXY
 {
-    const float *   Values;
+    const float *   X;
+    const float *   Y;
     int             Count;
-    float           X0;
-    float           DX;
-    const float *   XValues;    // optional, NULL for evenly spaced samples
-} TwPlot1D;
+} TwPlotXY;
 
 typedef void (TW_CALL * TwSetVarCallback)(const void *value, void *clientData);
 typedef void (TW_CALL * TwGetVarCallback)(void *value, void *clientData);

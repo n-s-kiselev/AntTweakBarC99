@@ -208,8 +208,8 @@ struct CTwMultilineVal
     int  m_ScrollY0, m_ScrollY1;
 };
 
-// Graph widget state of a TW_TYPE_PLOT1D atom (see TwPlot.h). The data itself
-// stays with the client; this is only how it is viewed.
+// XY plot widget state of a TW_TYPE_PLOTXY atom (see TwPlot.h). The points
+// themselves stay with the client; this is only how they are viewed.
 #define TW_PLOT_MIN_LINES 8   // a header row, six of graph and a row for the x locks
 struct CTwPlotVal
 {
@@ -219,7 +219,7 @@ struct CTwPlotVal
     bool    m_HasFixed[2];      // "xrange"/"yrange" given: autoscale stays within it
     double  m_Fixed[2][2];
     color32 m_Color;            // "plotcolor"; 0 = the bar's value text color
-    bool    m_Hover;            // mouse over the graph: m_HoverX/Y (screen) drive the cursor readout
+    bool    m_Hover;            // mouse over the plot: the point nearest m_HoverX/Y (screen) is marked and read out
     int     m_HoverX, m_HoverY;
     bool    m_Lock[2][2];       // [axis][0 min, 1 max]: a locked bound is kept by zoom, pan and autoscale
     int     m_HighlightBtn;     // button under the mouse, axis*3+TW_PLOT_BTN_..., or -1
