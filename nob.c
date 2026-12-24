@@ -234,6 +234,7 @@ static const char *glfw_examples[] = {
     EXAMPLES_GLFW_FOLDER "Triangle_glfw.c",
     EXAMPLES_GLFW_FOLDER "Sponge_glfw.c",
     EXAMPLES_GLFW_FOLDER "String_glfw.c",
+    EXAMPLES_GLFW_FOLDER "StyleLab_glfw.c",
     EXAMPLES_GLFW_FOLDER "MultiWindow_glfw.c",
     EXAMPLES_GLFW_FOLDER "Advanced_c99_glfw.c",
     EXAMPLES_GLFW_FOLDER "Advanced_cpp_glfw.cpp",
