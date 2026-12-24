@@ -373,9 +373,9 @@ int main(void)
     TwAddSeparator(bar, NULL, "group=CDString");
 
     // "full_width" is generic, not multiline-specific: on a plain button it widens the
-    // clickable rect itself across the label column.
+    // clickable rect itself across the label column, and centres the caption on it.
     TwAddButton(bar, "WideButton", WideButtonCB, NULL,
-                " label='Wide button' group=CDString full_width=true help='Demonstrates full_width=true on a TW_TYPE_BUTTON: no label, the clickable rect spans the full row width.' ");
+                " label='Wide button' group=CDString full_width=true help='Demonstrates full_width=true on a TW_TYPE_BUTTON: the clickable rect spans the full row width, with its caption centred on it.' ");
 
     // Set the group label & separator
     TwDefine(" Main/CDString label='Echo some text' help='This example demonstates different use of C-Dynamic string variables.' ");

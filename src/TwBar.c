@@ -4703,6 +4703,7 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
     for( int h=0; h<nh; ++h )
     {
         bool AlignRight = false; // only the plain-label case below (align_right/align_left) sets this
+        bool CenterCaption = false; // a full-width button's caption, centred over its rect
         if( IsMultilineHelpVar(_Bar->m_HierTags.items[h].m_Var) )
         {
             // Help-bar text block (TW_TYPE_HELP_ATOM/HELP_GRP, one atom per help string -
@@ -4740,13 +4741,26 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
         else if( _Bar->m_HierTags.items[h].m_Var->m_FullWidth )
         {
             // "full_width": no separate label - an atom shows its own value text through the
-            // label column instead (empty for buttons and custom types, which correctly leaves
-            // their row blank). A group has no textual value of its own, so its row stays
-            // blank too; whatever it does draw (a color swatch) is widened in CTwBar_Draw.
+            // label column instead (empty for custom types, which correctly leaves their row
+            // blank). A button has no value, so its caption goes there, drawn over its rect
+            // (CTwBar_Draw draws full-width buttons before the labels). A group has no
+            // textual value of its own, so its row stays blank too; whatever it does draw
+            // (a color swatch) is widened in CTwBar_Draw.
             CTwVar *FWVar = _Bar->m_HierTags.items[h].m_Var;
             Text = NULL;
             Len = 0;
-            if( !CTwVar_IsGroup(FWVar) && !IsSelfDrawnBlockVar(FWVar) )
+            if( !CTwVar_IsGroup(FWVar) && ((const CTwVarAtom *)FWVar)->m_Type==TW_TYPE_BUTTON )
+            {
+                const CTwVarAtom *FWButton = (const CTwVarAtom *)FWVar;
+                if( FWButton->m_Val.m_Button.m_Separator!=1 )
+                {
+                    const sds Caption = sdslen(FWVar->m_Label)>0 ? FWVar->m_Label : FWVar->m_Name;
+                    Text = (const unsigned char *)Caption;
+                    Len = (int)sdslen(Caption);
+                    CenterCaption = FWButton->m_Val.m_Button.m_Callback!=NULL; // an info line has no rect to centre in
+                }
+            }
+            else if( !CTwVar_IsGroup(FWVar) && !IsSelfDrawnBlockVar(FWVar) )
             {
                 static sds full_width_value_string = NULL;
                 if( full_width_value_string==NULL )
@@ -4838,18 +4852,24 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
             // the column the clip width is measured from (see the popup creation in
             // CTwBar_MouseButton), so that is the span the entries are aligned in. An
             // entry that does not fit falls through to the ordinary clip on the right.
-            ETwTextAlign PopupAlign = TW_ALIGN_LEFT;
-            int popup_span_px = label_width_limit_px - group_indent_px - 4 - x;
-            int popup_text_px = 0;
+            // A full-width button's caption is centred the same way, over the button rect,
+            // which spans the whole label_width_limit_px from the indented row start.
+            ETwTextAlign RowAlign = TW_ALIGN_LEFT;
+            int align_span_px = label_width_limit_px - group_indent_px - 4 - x;
+            int align_text_px = 0;
             if( _Bar->m_IsPopupList && _Bar->m_VarEnumLinkedToPopupList!=NULL )
+                RowAlign = CTwVar_ValueAlign(&_Bar->m_VarEnumLinkedToPopupList->m_Base);
+            else if( CenterCaption )
             {
-                PopupAlign = CTwVar_ValueAlign(&_Bar->m_VarEnumLinkedToPopupList->m_Base);
-                for( i=0; i<Len; ++i )
-                    popup_text_px += _Font->m_CharWidth[(int)Text[i]];
+                RowAlign = TW_ALIGN_CENTER;
+                align_span_px = label_width_limit_px;
             }
-            if( PopupAlign!=TW_ALIGN_LEFT && popup_text_px<=popup_span_px )
+            if( RowAlign!=TW_ALIGN_LEFT )
+                for( i=0; i<Len; ++i )
+                    align_text_px += _Font->m_CharWidth[(int)Text[i]];
+            if( RowAlign!=TW_ALIGN_LEFT && align_text_px<=align_span_px )
             {
-                TwAppendAlignPadding(CurrentLabel, popup_span_px, popup_text_px, PopupAlign, _Font);
+                TwAppendAlignPadding(CurrentLabel, align_span_px, align_text_px, RowAlign, _Font);
                 *CurrentLabel = sdscatlen(*CurrentLabel, (const char *)Text, Len);
             }
             else if( AlignRight )
@@ -6565,6 +6585,74 @@ static bool CTwBar_PlotWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _X, int _
     return true;
 }
 
+// Draws the button of HierTag row _H, whose row starts at _Yh: its rect (or, for an
+// info line, nothing; for a separator, a rule). Shared by the full-width pass, which
+// draws before the labels so the label lies on top of the rect, and the per-row pass.
+static void CTwBar_DrawButton(CTwBar *_Bar, int _H, int _Vx0, int _Yh, int _Bw)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    int cbx0, cbx1;
+    if( _Bar->m_ButtonAlign == BUTTON_ALIGN_LEFT )
+    {
+        cbx0 = _Vx0+2;
+        cbx1 = _Vx0+_Bw;
+    }
+    else if( _Bar->m_ButtonAlign == BUTTON_ALIGN_CENTER )
+    {
+        // Halve the width, not the sum of the two absolute edges: only the
+        // former truncates the same way the old m_PosX+(m_VarX1+m_VarX2)/2 did
+        // once m_PosX goes negative (bar dragged off the left of the window).
+        int cbmid = _Vx0+(_Bar->m_PosX+_Bar->m_VarX2-_Vx0)/2;
+        cbx0 = cbmid-_Bw/2+1;
+        cbx1 = cbmid+_Bw/2-1;
+    }
+    else
+    {
+        // BUTTON_ALIGN_RIGHT (default): span the whole value
+        // column, matching the width/position of every other
+        // widget type (color swatches, text-edit boxes, ...)
+        // instead of a narrow button squeezed at the right edge.
+        cbx0 = _Vx0+1;
+        cbx1 = _Bar->m_PosX+_Bar->m_VarX2-2;
+    }
+    int cby0 = _Yh+3;
+    int cby1 = _Yh+_Bar->m_Font->m_CharHeight-3;
+    if( !((CTwVarAtom *)_Bar->m_HierTags.items[_H].m_Var)->m_ReadOnly )
+    {
+        double BtnAutoDelta = TwGetTimeSeconds() - _Bar->m_HighlightClickBtnAuto;
+        if( (_Bar->m_HighlightClickBtn || (BtnAutoDelta>=0 && BtnAutoDelta<0.1)) && _H==_Bar->m_HighlightedLine )
+        {
+            cbx0--; cby0--; cbx1--; cby1--;
+            Gr->DrawRect(Gr, cbx0+2, cby0+2, cbx1+2, cby1+2, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn);
+            Gr->DrawLine(Gr, cbx0+3, cby1+3, cbx1+4, cby1+3, 0xAF000000, 0xAF000000, false);
+            Gr->DrawLine(Gr, cbx1+3, cby0+3, cbx1+3, cby1+3, 0xAF000000, 0xAF000000, false);                       
+            Gr->DrawLine(Gr, cbx0+2, cby0+2, cbx0+2, cby1+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx0+2, cby1+2, cbx1+2, cby1+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx1+2, cby1+2, cbx1+2, cby0+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx1+2, cby0+2, cbx0+2, cby0+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
+        }
+        else
+        {
+            Gr->DrawRect(Gr, cbx0+2, cby1+1, cbx1+2, cby1+2, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000);
+            Gr->DrawRect(Gr, cbx1+1, cby0+2, cbx1+2, cby1, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (_H==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000);
+            Gr->DrawRect(Gr, cbx0, cby0, cbx1, cby1, (_H==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_H==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_H==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (_H==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
+            Gr->DrawLine(Gr, cbx0, cby0, cbx0, cby1, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx0, cby1, cbx1, cby1, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx1, cby1, cbx1, cby0, _Bar->m_ColLine, _Bar->m_ColLine, false);
+            Gr->DrawLine(Gr, cbx1, cby0, cbx0, cby0, _Bar->m_ColLine, _Bar->m_ColLine, false);
+        }
+    }
+    else if( ((CTwVarAtom *)_Bar->m_HierTags.items[_H].m_Var)->m_Val.m_Button.m_Callback!=NULL )
+    {
+        Gr->DrawRect(Gr, cbx0+1, cby0+1, cbx1+1, cby1+1, _Bar->m_ColBtn, _Bar->m_ColBtn, _Bar->m_ColBtn, _Bar->m_ColBtn);
+    }
+    else if( ((CTwVarAtom *)_Bar->m_HierTags.items[_H].m_Var)->m_Val.m_Button.m_Separator==1 )
+    {
+        int group_indent_px = _Bar->m_Style.geometry.group_indent_step_px;
+        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX0+_Bar->m_HierTags.items[_H].m_Level*group_indent_px, _Yh+_Bar->m_Font->m_CharHeight/2, _Bar->m_PosX+_Bar->m_VarX2, _Yh+_Bar->m_Font->m_CharHeight/2, _Bar->m_ColSeparator, _Bar->m_ColSeparator, false);
+    }
+}
+
 void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
 {
     PERF( PerfTimer Timer; double DT; )
@@ -6696,6 +6784,20 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             CTwBar_DrawHierHandle(_Bar);
             PERF( DT = Timer.GetTime(); printf("Handles=%.4fms ", 1000.0*DT); )
 
+            // Full-width buttons: their rect covers the label column, so it is drawn
+            // before the labels, and the caption listed there lies on top of it.
+            if( !_Bar->m_IsPopupList )
+            {
+                int bw = IncrBtnWidth(_Bar->m_Font->m_CharHeight);
+                for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+                {
+                    const CTwVar *Var = _Bar->m_HierTags.items[h].m_Var;
+                    if( Var->m_FullWidth && !CTwVar_IsGroup(Var) && ((const CTwVarAtom *)Var)->m_Type==TW_TYPE_BUTTON )
+                        CTwBar_DrawButton(_Bar, h, CTwBar_RowWidgetX0(_Bar, Var, _Bar->m_HierTags.items[h].m_Level),
+                                          _Bar->m_PosY+_Bar->m_VarY0+h*(_Bar->m_Font->m_CharHeight+_Bar->m_LineSep), bw);
+                }
+            }
+
             // Draw labels
             PERF( Timer.Reset(); )
             Gr->DrawText(Gr, _Bar->m_LabelsTextObj, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px, _Bar->m_PosY+_Bar->m_VarY0, 0 /*_Bar->m_ColLabelText*/, 0);
@@ -6748,67 +6850,8 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                 }
                 else if( ((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Type==TW_TYPE_BUTTON && !_Bar->m_IsPopupList )
                 {
-                    // draw button
-                    int cbx0, cbx1;
-                    if( _Bar->m_ButtonAlign == BUTTON_ALIGN_LEFT )
-                    {
-                        cbx0 = vx0+2;
-                        cbx1 = vx0+bw;
-                    }
-                    else if( _Bar->m_ButtonAlign == BUTTON_ALIGN_CENTER )
-                    {
-                        // Halve the width, not the sum of the two absolute edges: only the
-                        // former truncates the same way the old m_PosX+(m_VarX1+m_VarX2)/2 did
-                        // once m_PosX goes negative (bar dragged off the left of the window).
-                        int cbmid = vx0+(_Bar->m_PosX+_Bar->m_VarX2-vx0)/2;
-                        cbx0 = cbmid-bw/2+1;
-                        cbx1 = cbmid+bw/2-1;
-                    }
-                    else
-                    {
-                        // BUTTON_ALIGN_RIGHT (default): span the whole value
-                        // column, matching the width/position of every other
-                        // widget type (color swatches, text-edit boxes, ...)
-                        // instead of a narrow button squeezed at the right edge.
-                        cbx0 = vx0+1;
-                        cbx1 = _Bar->m_PosX+_Bar->m_VarX2-2;
-                    }
-                    int cby0 = yh+3;
-                    int cby1 = yh+_Bar->m_Font->m_CharHeight-3;
-                    if( !((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_ReadOnly )
-                    {
-                        double BtnAutoDelta = TwGetTimeSeconds() - _Bar->m_HighlightClickBtnAuto;
-                        if( (_Bar->m_HighlightClickBtn || (BtnAutoDelta>=0 && BtnAutoDelta<0.1)) && h==_Bar->m_HighlightedLine )
-                        {
-                            cbx0--; cby0--; cbx1--; cby1--;
-                            Gr->DrawRect(Gr, cbx0+2, cby0+2, cbx1+2, cby1+2, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn, _Bar->m_ColHighBtn);
-                            Gr->DrawLine(Gr, cbx0+3, cby1+3, cbx1+4, cby1+3, 0xAF000000, 0xAF000000, false);
-                            Gr->DrawLine(Gr, cbx1+3, cby0+3, cbx1+3, cby1+3, 0xAF000000, 0xAF000000, false);                       
-                            Gr->DrawLine(Gr, cbx0+2, cby0+2, cbx0+2, cby1+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx0+2, cby1+2, cbx1+2, cby1+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx1+2, cby1+2, cbx1+2, cby0+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx1+2, cby0+2, cbx0+2, cby0+2, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                        }
-                        else
-                        {
-                            Gr->DrawRect(Gr, cbx0+2, cby1+1, cbx1+2, cby1+2, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000);
-                            Gr->DrawRect(Gr, cbx1+1, cby0+2, cbx1+2, cby1, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000, (h==_Bar->m_HighlightedLine)?0xAF000000:0x7F000000);
-                            Gr->DrawRect(Gr, cbx0, cby0, cbx1, cby1, (h==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (h==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (h==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn, (h==_Bar->m_HighlightedLine)?_Bar->m_ColHighBtn:_Bar->m_ColBtn);
-                            Gr->DrawLine(Gr, cbx0, cby0, cbx0, cby1, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx0, cby1, cbx1, cby1, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx1, cby1, cbx1, cby0, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                            Gr->DrawLine(Gr, cbx1, cby0, cbx0, cby0, _Bar->m_ColLine, _Bar->m_ColLine, false);
-                        }
-                    }
-                    else if( ((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Val.m_Button.m_Callback!=NULL )
-                    {
-                        Gr->DrawRect(Gr, cbx0+1, cby0+1, cbx1+1, cby1+1, _Bar->m_ColBtn, _Bar->m_ColBtn, _Bar->m_ColBtn, _Bar->m_ColBtn);
-                    }
-                    else if( ((CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var)->m_Val.m_Button.m_Separator==1 )
-                    {
-                        int group_indent_px = _Bar->m_Style.geometry.group_indent_step_px;
-                        Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_VarX0+_Bar->m_HierTags.items[h].m_Level*group_indent_px, yh+_Bar->m_Font->m_CharHeight/2, _Bar->m_PosX+_Bar->m_VarX2, yh+_Bar->m_Font->m_CharHeight/2, _Bar->m_ColSeparator, _Bar->m_ColSeparator, false);
-                    }
+                    if( !_Bar->m_HierTags.items[h].m_Var->m_FullWidth )  // full-width ones are drawn before the labels
+                        CTwBar_DrawButton(_Bar, h, vx0, yh, bw);
                 }
                 else if( CTwVar_IsCustom(_Bar->m_HierTags.items[h].m_Var) )
                 {   // record custom types
