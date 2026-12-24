@@ -286,7 +286,7 @@ int TwPlot_TextWidth(const CTexFont *_Font, const char *_Text)
 void TwPlot_DrawText(ITwGraph *_Gr, const CTexFont *_Font, void *_TextObj, const TwPlotRect *_Clip, const char *_Text, int _X, int _Y, color32 _Color)
 {
     int w = TwPlot_TextWidth(_Font, _Text);
-    if( _X<_Clip->x0 || _X+w>_Clip->x1 || _Y<_Clip->y0 || _Y+_Font->m_CharHeight>_Clip->y1 )
+    if( _X<_Clip->x0 || _X+w-1>_Clip->x1 || _Y<_Clip->y0 || _Y+_Font->m_CharHeight-1>_Clip->y1 )   // the text covers _X.._X+w-1
         return;
     _Gr->BuildText(_Gr, _TextObj, &_Text, NULL, NULL, 1, _Font, 0, 0);
     _Gr->DrawText(_Gr, _TextObj, _X, _Y, _Color, 0);
