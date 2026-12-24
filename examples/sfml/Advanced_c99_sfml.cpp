@@ -865,6 +865,87 @@ void TW_CALL FullWidthLinesCB(void *clientData)
     TwDefine(def);
 }
 
+
+// XY plot demo: point sets picked by the "Curve" switch. The plot joins each
+// point to the next in array order, so a set need not be a function of x.
+// - Live: a travelling noisy sine over x in [-2, 2], recomputed every frame.
+// - 1/x and x^3: 257 points over [-2, 2]. The odd count puts a point at x = 0,
+//   where 1/x is infinite: the line breaks there instead of joining the
+//   two branches.
+// - Sine on 18 unevenly spaced points: the polyline between them shows.
+// - Lissajous: x = sin 3t, y = sin 2t, a closed figure crossing itself.
+#define SIGNAL_POINTS 257
+#define SIGNAL_X0 (-2.0f)
+#define SIGNAL_DX (4.0f/(SIGNAL_POINTS-1))
+#define SINE_POINTS 18
+typedef enum { CURVE_LIVE, CURVE_HYPERBOLA, CURVE_CUBIC, CURVE_SINE, CURVE_LISSAJOUS } CurveKind;
+static float g_SignalX[SIGNAL_POINTS], g_SignalY[SIGNAL_POINTS];
+static TwPlotXY g_Signal = { g_SignalX, g_SignalY, SIGNAL_POINTS };
+static const float g_SineX[SINE_POINTS] = { -2, -1.5f, -1.3f, -1.2f, -1.15f, -0.7f, -0.6f, -0.5f, -0.1f,
+                                             0.1f, 0.5f, 0.6f, 0.7f, 1.15f, 1.2f, 1.3f, 1.5f, 2 };
+static CurveKind g_Curve = CURVE_LIVE;
+static TwBar *g_GraphBar = NULL;
+static double g_SignalTime = 0;   // the time UpdateSignal last ran at
+
+// Live: recomputes y every frame (x stays the even grid SetCurve put there).
+static void UpdateSignal(double time)
+{
+    g_SignalTime = time;
+    if (g_Curve != CURVE_LIVE)
+        return;
+    for (int i = 0; i < SIGNAL_POINTS; ++i)
+    {
+        float noise = (float)rand()/(float)RAND_MAX - 0.5f;
+        g_SignalY[i] = 0.8f*(float)sin(2.0*M_PI*(g_SignalX[i] - 0.5*time)) + 0.1f*noise;
+    }
+}
+
+// Fills the point set of a curve, and returns both axes to autoscale with no
+// limits: the view fits the points.
+static void SetCurve(CurveKind curve)
+{
+    static const char *labels[] = { "Live signal", "Hyperbola 1/x", "Cubic x^3", "Sine, 18 points", "Lissajous 3:2" };
+    g_Curve = curve;
+    g_Signal.Count = SIGNAL_POINTS;
+    for (int i = 0; i < SIGNAL_POINTS; ++i)
+    {
+        float x = SIGNAL_X0 + i*SIGNAL_DX;
+        float t = 2.0f*(float)M_PI*i/(SIGNAL_POINTS-1);   // the last point closes the figure
+        switch (curve)
+        {
+        case CURVE_HYPERBOLA: g_SignalX[i] = x; g_SignalY[i] = (i == SIGNAL_POINTS/2) ? INFINITY : 1.0f/x; break;
+        case CURVE_CUBIC:     g_SignalX[i] = x; g_SignalY[i] = x*x*x; break;
+        case CURVE_LISSAJOUS: g_SignalX[i] = (float)sin(3*t); g_SignalY[i] = (float)sin(2*t); break;
+        default:              g_SignalX[i] = x; break;   // live: y comes from UpdateSignal
+        }
+    }
+    if (curve == CURVE_SINE)
+    {
+        g_Signal.Count = SINE_POINTS;
+        for (int i = 0; i < SINE_POINTS; ++i)
+        {
+            g_SignalX[i] = g_SineX[i];
+            g_SignalY[i] = (float)sin(g_SineX[i]);
+        }
+    }
+    UpdateSignal(g_SignalTime);
+    TwSetParam(g_GraphBar, "Signal", "label", TW_PARAM_CSTRING, 1, labels[curve]);
+    TwSetParam(g_GraphBar, "Signal", "yrange", TW_PARAM_CSTRING, 1, "auto");
+    TwSetParam(g_GraphBar, "Signal", "xrange", TW_PARAM_CSTRING, 1, "auto");
+}
+
+static void TW_CALL SetCurveCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    SetCurve(*(const CurveKind *)value);
+}
+
+static void TW_CALL GetCurveCB(void *value, void *clientData)
+{
+    (void)clientData;
+    *(CurveKind *)value = g_Curve;
+}
+
 // Main function
 int main()
 {
@@ -967,6 +1048,27 @@ int main()
                " label='Full-width text' full_width=true lines=2 "
                "help='A full-width, wrapped multiline text field.' ");
 
+    // XY plot widget: the bar reads g_Signal each time it is drawn.
+    TwBar *graphBar = TwNewBar("Graph");
+    g_GraphBar = graphBar;
+    TwDefine(" Graph label='Graph' alpha=0 ");
+    {
+        // Below "Lights" (at 580,16, 320 scaled pixels high), scaled like it.
+        int graphBarPos[2] = { 580, 16 + (int)(336 * g_ContentScaleY + 0.5f) };
+        int graphBarSize[2] = { (int)(260 * g_ContentScaleX + 0.5f), (int)(265 * g_ContentScaleY + 0.5f) };
+        TwSetParam(graphBar, NULL, "position", TW_PARAM_INT32, 2, graphBarPos);
+        TwSetParam(graphBar, NULL, "size", TW_PARAM_INT32, 2, graphBarSize);
+    }
+    {
+        TwEnumVal curveEV[] = { { CURVE_LIVE, "Live signal" }, { CURVE_HYPERBOLA, "Hyperbola 1/x" }, { CURVE_CUBIC, "Cubic x^3" },
+                                { CURVE_SINE, "Sine, 18 points" }, { CURVE_LISSAJOUS, "Lissajous 3:2" } };
+        TwAddVarCB(graphBar, "Curve", TwDefineEnum("CurveType", curveEV, 5), SetCurveCB, GetCurveCB, NULL,
+                   " help='The point set the plot below shows.' ");
+    }
+    TwAddVarRO(graphBar, "Signal", TW_TYPE_PLOTXY, &g_Signal,
+               " lines=10 help='An XY plot: points joined by lines. Drag to pan, wheel to zoom, A to autoscale an axis, L/U to lock its bounds.' ");
+    SetCurve(CURVE_LIVE);
+
     sf::Clock clock;
     double time = clock.getElapsedTime().asSeconds(), dt = 0;
     double frameDTime = 0, frameCount = 0, fps = 0;
@@ -1004,6 +1106,7 @@ int main()
             scene.RotYAngle += 5.0*dt;
 
         Scene_Update(&scene, time);
+        UpdateSignal(time);
 
         Scene_Draw(&scene);
 

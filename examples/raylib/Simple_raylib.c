@@ -18,6 +18,9 @@
 //              overlays the edges as wires. Lighting is the one place raylib
 //              expects you to bring your own shader.
 //
+//              A second bar, "Graph", plots the cube's angle over the last
+//              few seconds with the XY plot widget (TW_TYPE_PLOTXY).
+//
 //              Left-drag orbits the camera; the wheel zooms. Both are ignored
 //              while the pointer is working a tweak bar.
 //
@@ -35,6 +38,7 @@
 #include "atb_raylib.h"   // shared raylib <-> AntTweakBar glue for these examples
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 // "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
 // the distance in pixels within which a dragged bar snaps to the window's
@@ -137,6 +141,25 @@ static const char *lightingFS =
     "    vec3 lit = base.rgb*(ambient + (1.0 - ambient)*diff) + vec3(spec);\n"
     "    finalColor = vec4(lit, base.a);\n"
     "}\n";
+
+// The cube's angle over the last HISTORY frames, oldest first, for the XY
+// plot: x is the time in seconds, y the angle. The plot reads these arrays
+// each time it is drawn, so appending to them is all it takes to keep it live.
+#define HISTORY 300
+static float g_HistoryT[HISTORY], g_HistoryAngle[HISTORY];
+static TwPlotXY g_History = { g_HistoryT, g_HistoryAngle, 0 };
+
+static void AppendHistory(float t, float angle)
+{
+    if (g_History.Count == HISTORY) {
+        memmove(g_HistoryT, g_HistoryT + 1, (HISTORY - 1)*sizeof(float));
+        memmove(g_HistoryAngle, g_HistoryAngle + 1, (HISTORY - 1)*sizeof(float));
+        g_History.Count--;
+    }
+    g_HistoryT[g_History.Count] = t;
+    g_HistoryAngle[g_History.Count] = angle;
+    g_History.Count++;
+}
 
 // Draws a cube's 12 edges as thin boxes rather than as GL lines.
 //
@@ -269,6 +292,20 @@ int main(void)
     TwAddVarRW(bar, "bgColor", TW_TYPE_COLOR3F, bgColor,
                " label='Background' group=Lighting colormode=hls ");
 
+    // XY plot widget in a bar of its own, top right.
+    TwBar *graphBar = TwNewBar("Graph");
+    TwDefine(" Graph label='Angle history' ");
+    {
+        int graphBarSize[2] = { (int)(260 * atb_raylib_ContentScaleX() + 0.5f),
+                                (int)(185 * atb_raylib_ContentScaleY() + 0.5f) };
+        int graphBarPos[2] = { GetRenderWidth() - graphBarSize[0] - 16, 16 };
+        TwSetParam(graphBar, NULL, "size", TW_PARAM_INT32, 2, graphBarSize);
+        TwSetParam(graphBar, NULL, "position", TW_PARAM_INT32, 2, graphBarPos);
+    }
+    TwAddVarRO(graphBar, "history", TW_TYPE_PLOTXY, &g_History,
+               " label='Angle (deg) vs time (s)' lines=10 "
+               "help='An XY plot: points joined by lines. Drag to pan, wheel to zoom, A to autoscale an axis, L/U to lock its bounds.' ");
+
     Camera3D camera = { 0 };
     camera.target     = (Vector3){ 0.0f, 0.0f, 0.0f };
     camera.up         = (Vector3){ 0.0f, 1.0f, 0.0f };
@@ -306,6 +343,7 @@ int main(void)
 
         if (autoRotate) angle += rotationSpeed*GetFrameTime();
         if (angle >= 360.0f) angle -= 360.0f;
+        AppendHistory((float)GetTime(), angle);
 
         SetShaderValue(shading, locLightDir,  lightDir,   SHADER_UNIFORM_VEC3);
         SetShaderValue(shading, locAmbient,   &ambient,   SHADER_UNIFORM_FLOAT);
