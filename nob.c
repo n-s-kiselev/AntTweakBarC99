@@ -424,6 +424,7 @@ static const char *common_sources[] = {
     SRC_FOLDER "TwOpenGLCore.c",
     SRC_FOLDER "TwBar.c",
     SRC_FOLDER "TwPlot.c",
+    SRC_FOLDER "TwColorPicker.c",
     SRC_FOLDER "TwMgr.c",
     SRC_FOLDER "TwEventGLFW.c",
 };

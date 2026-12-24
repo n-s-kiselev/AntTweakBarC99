@@ -46,6 +46,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 // "Snap distance" row: reads and writes the library's GLOBAL snapdistance,
 // the distance in pixels within which a dragged bar snaps to the window's
@@ -407,7 +408,7 @@ static void Scene_CreateBar(Scene *scene)
     // its panel needs the same explicit HiDPI scaling of TwBar's fixed
     // 200x320 default (see the fontscaling comment in main()).
     {
-        int lightsBarSize[2] = { (int)(200 * atb_glfw_ContentScaleX() + 0.5f), (int)(320 * atb_glfw_ContentScaleY() + 0.5f) };
+        int lightsBarSize[2] = { (int)(200 * atb_glfw_ContentScaleX() + 0.5f), (int)(150 * atb_glfw_ContentScaleY() + 0.5f) };
         TwSetParam(scene->lightsBar, NULL, "size", TW_PARAM_INT32, 2, lightsBarSize);
     }
 
@@ -864,6 +865,32 @@ static void TW_CALL GetCurveCB(void *value, void *clientData)
     *(CurveKind *)value = g_Curve;
 }
 
+// Color picker demo: picks the color the plot draws its line in, through
+// the plot's "plotcolor" parameter. The picker edits g_CurveColor through
+// callbacks, so that each change also reaches the plot.
+static float g_CurveColor[4] = { 1.0f, 0.75f, 0.3f, 1.0f };   // r, g, b, a in 0..1
+
+static void ApplyCurveColor(void)
+{
+    char color[64];
+    snprintf(color, sizeof(color), "%d %d %d %d", (int)(g_CurveColor[3]*255 + 0.5f), (int)(g_CurveColor[0]*255 + 0.5f),
+             (int)(g_CurveColor[1]*255 + 0.5f), (int)(g_CurveColor[2]*255 + 0.5f));
+    TwSetParam(g_GraphBar, "Signal", "plotcolor", TW_PARAM_CSTRING, 1, color);
+}
+
+static void TW_CALL SetCurveColorCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    memcpy(g_CurveColor, value, sizeof(g_CurveColor));
+    ApplyCurveColor();
+}
+
+static void TW_CALL GetCurveColorCB(void *value, void *clientData)
+{
+    (void)clientData;
+    memcpy(value, g_CurveColor, sizeof(g_CurveColor));
+}
+
 // Main function
 int main(void)
 {
@@ -1020,8 +1047,8 @@ int main(void)
     TwDefine(" Graph label='Graph' alpha=0 ");
     {
         // Below "Lights" (at 580,16, 320 scaled pixels high), scaled like it.
-        int graphBarPos[2] = { 580, 16 + (int)(336 * atb_glfw_ContentScaleY() + 0.5f) };
-        int graphBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(265 * atb_glfw_ContentScaleY() + 0.5f) };
+        int graphBarPos[2] = { 580, 16 + (int)(166 * atb_glfw_ContentScaleY() + 0.5f) };
+        int graphBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(355 * atb_glfw_ContentScaleY() + 0.5f) };
         TwSetParam(graphBar, NULL, "position", TW_PARAM_INT32, 2, graphBarPos);
         TwSetParam(graphBar, NULL, "size", TW_PARAM_INT32, 2, graphBarSize);
     }
@@ -1034,6 +1061,11 @@ int main(void)
     TwAddVarRO(graphBar, "Signal", TW_TYPE_PLOTXY, &g_Signal,
                " lines=10 help='An XY plot: points joined by lines. Drag to pan, wheel to zoom, A to autoscale an axis, L/U to lock its bounds.' ");
     SetCurve(CURVE_LIVE);
+
+    // Color picker widget under the plot: the plot's line color.
+    TwAddVarCB(graphBar, "CurveColor", TW_TYPE_COLORPICKER, SetCurveColorCB, GetCurveColorCB, NULL,
+               " label='Plot line' coloralpha=true help='A color picker: drag on the hue strip, the saturation and value square or the alpha strip, or type a hex code.' ");
+    ApplyCurveColor();
 
     // Initialize time
     double time = glfwGetTime(), dt = 0;            // Current time and elapsed time

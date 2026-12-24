@@ -2,6 +2,7 @@
 #include "../src/TwMgr.h"
 #include "../src/TwBar.h"
 #include "../src/TwPlot.h"
+#include "../src/TwColorPicker.h"
 #include "record_graph.h"
 #include <math.h>
 #include <stdio.h>
@@ -798,6 +799,283 @@ static int plot_rows(CTwBar *bar, const char *name)
     return rows;
 }
 
+/* HSV conversions (TwColors.c) and the color picker's logic (TwColorPicker.c), without a bar. */
+static bool nearf(float a, float b) { return fabsf(a - b) <= 1e-5f; }
+
+static void test_picker_math(void)
+{
+    /* Reference colors, then a round trip over a grid of colors. */
+    float h, s, v, r, g, b;
+    ColorRGBToHSVf(1, 0, 0, &h, &s, &v);
+    CHECK(nearf(h, 0) && nearf(s, 1) && nearf(v, 1));
+    ColorRGBToHSVf(0, 1, 0, &h, &s, &v);
+    CHECK(nearf(h, 1.0f / 3) && nearf(s, 1) && nearf(v, 1));
+    ColorRGBToHSVf(0, 0, 0.5f, &h, &s, &v);
+    CHECK(nearf(h, 2.0f / 3) && nearf(s, 1) && nearf(v, 0.5f));
+    ColorRGBToHSVf(1, 0, 1, &h, &s, &v);
+    CHECK(nearf(h, 5.0f / 6));
+    ColorRGBToHSVf(0.5f, 0.5f, 0.5f, &h, &s, &v);        /* gray: hue 0, no saturation */
+    CHECK(nearf(h, 0) && nearf(s, 0) && nearf(v, 0.5f));
+    ColorHSVToRGBf(1.0f / 6, 1, 1, &r, &g, &b);            /* yellow */
+    CHECK(nearf(r, 1) && nearf(g, 1) && nearf(b, 0));
+    ColorHSVToRGBf(1, 1, 1, &r, &g, &b);                   /* hue 1 is red again */
+    CHECK(nearf(r, 1) && nearf(g, 0) && nearf(b, 0));
+    bool roundTrip = true;
+    for (int i = 0; i <= 10; ++i)
+        for (int j = 0; j <= 10; ++j)
+            for (int k = 0; k <= 10; ++k) {
+                float c[3] = { i / 10.0f, j / 10.0f, k / 10.0f }, back[3];
+                ColorRGBToHSVf(c[0], c[1], c[2], &h, &s, &v);
+                ColorHSVToRGBf(h, s, v, &back[0], &back[1], &back[2]);
+                roundTrip = roundTrip && nearf(back[0], c[0]) && nearf(back[1], c[1]) && nearf(back[2], c[2]);
+            }
+    CHECK(roundTrip);
+    checks += 8;
+
+    /* Layout: eight rows of 20 pixels, 2 of them the gap under the text. */
+    TwPlotRect block = { 10, 100, 209, 100 + 8 * 20 - 1 };
+    TwPickerLayout L, La;
+    TwColorPicker_Layout(&block, 20, 2, false, &L);
+    TwColorPicker_Layout(&block, 20, 2, true, &La);
+    CHECK(L.m_Header.y0 == 100 && L.m_Header.y1 == 117);
+    CHECK(L.m_Hue.x0 == 13 && L.m_Hue.x1 == 206 && L.m_Hue.y0 == 121 && L.m_Hue.y1 == 136);
+    CHECK(L.m_SV.y0 == 141 && L.m_SV.y1 == 237 && La.m_SV.y1 == 217);  /* without alpha one row more */
+    CHECK(L.m_Alpha.x1 < L.m_Alpha.x0 && La.m_Alpha.y0 == 221 && La.m_Alpha.y1 == 236);
+    CHECK(L.m_Hex.y0 == 240 && L.m_Hex.y1 == 257);
+    CHECK(TwColorPicker_PartAt(&L, 50, 125) == TW_PICKER_HUE);
+    CHECK(TwColorPicker_PartAt(&L, 50, 230) == TW_PICKER_SV);
+    CHECK(TwColorPicker_PartAt(&La, 50, 230) == TW_PICKER_ALPHA);
+    CHECK(TwColorPicker_PartAt(&L, 50, 245) == TW_PICKER_HEX);
+    CHECK(TwColorPicker_PartAt(&L, 50, 105) == TW_PICKER_NONE);
+    checks += 10;
+
+    /* Picking: the right edge of the hue strip is red again, the top-right of
+       saturation x value the pure hue, its bottom black; clamped outside. */
+    TwPickerState st;
+    memset(&st, 0, sizeof(st));
+    float rgba[4] = { 0, 0, 1, 0.25f };
+    TwColorPicker_Sync(&st, rgba, false);
+    CHECK(nearf(st.m_HSV[0], 2.0f / 3) && nearf(st.m_Alpha, 1));
+    float out[4];
+    CHECK(TwColorPicker_PickAt(&st, &L, TW_PICKER_SV, 206, 141, out));
+    CHECK(nearf(out[0], 0) && nearf(out[1], 0) && nearf(out[2], 1));
+    CHECK(TwColorPicker_PickAt(&st, &L, TW_PICKER_HUE, 13 + 193 / 2, 0, out));  /* half way: cyan-ish */
+    CHECK(nearf(st.m_HSV[0], 96.0f / 193) && out[0] < 0.05f);
+    CHECK(TwColorPicker_PickAt(&st, &L, TW_PICKER_SV, -500, 9999, out));        /* clamped: black */
+    CHECK(nearf(out[0], 0) && nearf(out[1], 0) && nearf(out[2], 0));
+    CHECK(!TwColorPicker_PickAt(&st, &L, TW_PICKER_HEX, 50, 245, out));
+    checks += 8;
+
+    /* Hue kept on gray and black; a color the client changes itself resyncs. */
+    TwColorPicker_Sync(&st, out, false);                     /* black as written: unchanged */
+    CHECK(nearf(st.m_HSV[0], 96.0f / 193));
+    float gray[4] = { 0.4f, 0.4f, 0.4f, 1 };
+    TwColorPicker_Sync(&st, gray, false);
+    CHECK(nearf(st.m_HSV[0], 96.0f / 193) && nearf(st.m_HSV[1], 0) && nearf(st.m_HSV[2], 0.4f));
+    float green[4] = { 0, 0.5f, 0, 0.5f };
+    TwColorPicker_Sync(&st, green, true);
+    CHECK(nearf(st.m_HSV[0], 1.0f / 3) && nearf(st.m_HSV[2], 0.5f) && nearf(st.m_Alpha, 0.5f));
+    CHECK(TwColorPicker_PickAt(&st, &La, TW_PICKER_ALPHA, 206, 0, out) && nearf(out[3], 1));
+    checks += 4;
+
+    /* Hex codes. */
+    char hex[16];
+    float c1[4] = { 1, 0.5f, 0, 0.5f };
+    TwColorPicker_FormatHex(c1, false, hex);
+    CHECK(strcmp(hex, "#FF8000") == 0);
+    TwColorPicker_FormatHex(c1, true, hex);
+    CHECK(strcmp(hex, "#FF800080") == 0);
+    float c2[4] = { 0, 0, 0, 0.25f };
+    CHECK(TwColorPicker_ParseHex("#ff8000", false, c2) && nearf(c2[0], 1) && nearf(c2[1], 128 / 255.0f) && nearf(c2[2], 0) && nearf(c2[3], 0.25f));
+    CHECK(TwColorPicker_ParseHex("  f80 ", true, c2) && nearf(c2[1], 136 / 255.0f) && nearf(c2[3], 0.25f));
+    CHECK(TwColorPicker_ParseHex("#00FF0040", true, c2) && nearf(c2[1], 1) && nearf(c2[3], 64 / 255.0f));
+    CHECK(TwColorPicker_ParseHex("#0000FF80", false, c2) && nearf(c2[2], 1) && nearf(c2[3], 64 / 255.0f));  /* alpha ignored */
+    float keep[4] = { 0.1f, 0.2f, 0.3f, 0.4f };
+    CHECK(!TwColorPicker_ParseHex("#12345", false, keep) && !TwColorPicker_ParseHex("red", false, keep)
+          && !TwColorPicker_ParseHex("#12345G", false, keep) && !TwColorPicker_ParseHex("", false, keep));
+    CHECK(nearf(keep[0], 0.1f) && nearf(keep[3], 0.4f));
+    checks += 8;
+}
+
+/* The parts of picker _Name as CTwBar_PickerPlaceAt lays them out. */
+static void picker_layout(CTwBar *bar, const char *name, bool hasAlpha, TwPickerLayout *out)
+{
+    int first = row_index(bar, name, 0);
+    int rowh = bar->m_Font->m_CharHeight + bar->m_LineSep;
+    TwPlotRect block;
+    block.x0 = bar->m_PosX + bar->m_VarX0 + bar->m_HierTags.items[first].m_Level * bar->m_Style.geometry.group_indent_step_px;
+    block.x1 = bar->m_PosX + bar->m_VarX2;
+    block.y0 = bar->m_PosY + bar->m_VarY0 + first * rowh;
+    block.y1 = block.y0 + TW_PICKER_LINES * rowh - bar->m_LineSep - 1;
+    TwColorPicker_Layout(&block, rowh, bar->m_LineSep, hasAlpha, out);
+}
+
+static void type_text(const char *text)
+{
+    for (; *text; ++text)
+        CHECK(TwKeyPressed((unsigned char)*text, 0));
+}
+
+static bool rgb_is(const float c[4], float r, float g, float b)
+{
+    return fabsf(c[0] - r) < 0.03f && fabsf(c[1] - g) < 0.03f && fabsf(c[2] - b) < 0.03f;
+}
+
+static float g_PickerCB[4] = { 0, 0, 0, 1 };
+static int g_PickerSets = 0;
+static void TW_CALL picker_set(const void *value, void *clientData)
+{
+    (void)clientData;
+    memcpy(g_PickerCB, value, sizeof(g_PickerCB));
+    ++g_PickerSets;
+}
+static void TW_CALL picker_get(void *value, void *clientData)
+{
+    (void)clientData;
+    memcpy(value, g_PickerCB, sizeof(g_PickerCB));
+}
+
+/* The color picker in a bar: rows, parameters, and the mouse on its parts. */
+static void test_colorpicker(void)
+{
+    CHECK(TwInit(TW_OPENGL_CORE, NULL));
+    CHECK(TwWindowSize(800, 600));
+    TwBar *handle = TwNewBar("Picker");
+    CHECK(handle);
+    CTwBar *bar = (CTwBar *)handle;
+    float tint[4] = { 1, 0, 0, 0.5f };
+    float ro[4] = { 0, 0, 1, 1 };
+    int filler = 0;
+    CHECK(TwAddVarRW(handle, "tint", TW_TYPE_COLORPICKER, tint, NULL));
+    CHECK(TwAddVarRO(handle, "ro", TW_TYPE_COLORPICKER, ro, NULL));
+    CHECK(TwAddVarCB(handle, "cb", TW_TYPE_COLORPICKER, picker_set, picker_get, NULL, NULL));
+    CHECK(TwAddVarRW(handle, "after", TW_TYPE_INT32, &filler, NULL));
+    CHECK(TwDefine("Picker position='20 20' size='300 620'"));
+    CHECK(TwDraw());
+
+    /* Eight rows each; "coloralpha" off by default; no "lines". */
+    int first = row_index(bar, "tint", 0);
+    CHECK(row_index(bar, "tint", 7) == first + 7 && row_index(bar, "ro", 0) == first + 8);
+    double alpha = -1;
+    CHECK(TwGetParam(handle, "tint", "coloralpha", TW_PARAM_DOUBLE, 1, &alpha) == 1 && alpha == 0);
+    reject_definition("Picker/tint lines=8");
+    reject_definition("Picker/after coloralpha=true");
+    reject_definition("Picker/tint coloralpha=maybe");
+    checks += 4;
+
+    /* No row of the picker highlights. */
+    TwPickerLayout L;
+    picker_layout(bar, "tint", false, &L);
+    int svx = (L.m_SV.x0 + L.m_SV.x1) / 2, svy = (L.m_SV.y0 + L.m_SV.y1) / 2;
+    CHECK(TwMouseMotion(svx, svy));
+    CHECK(bar->m_HighlightedLine == -1);
+    CHECK(TwMouseMotion(svx, L.m_Hex.y0 + 2));
+    CHECK(bar->m_HighlightedLine == -1);
+    checks += 2;
+
+    /* Top-left of saturation x value is white, top-right the pure hue; alpha
+       (no "coloralpha") untouched. */
+    click(L.m_SV.x0, L.m_SV.y0);
+    CHECK(rgb_is(tint, 1, 1, 1) && tint[3] == 0.5f);
+    click(L.m_SV.x1, L.m_SV.y0);
+    CHECK(rgb_is(tint, 1, 0, 0));
+    checks += 2;
+
+    /* The hue of white is kept: pick green on the strip while the color is
+       white, then saturate it. */
+    click(L.m_SV.x0, L.m_SV.y0);
+    click(L.m_Hue.x0 + (L.m_Hue.x1 - L.m_Hue.x0) / 3, (L.m_Hue.y0 + L.m_Hue.y1) / 2);
+    CHECK(rgb_is(tint, 1, 1, 1));
+    click(L.m_SV.x1, L.m_SV.y0);
+    CHECK(rgb_is(tint, 0, 1, 0));
+    checks += 2;
+
+    /* Dragging follows the mouse past the part's edges, clamped: black, then
+       the hue is still there. */
+    CHECK(TwMouseMotion(svx, svy));
+    CHECK(TwMouseButton(TW_MOUSE_PRESSED, TW_MOUSE_LEFT));
+    CHECK(bar->m_MouseDrag && bar->m_PickerDragVar != NULL);
+    CHECK(TwMouseMotion(svx - 1000, svy + 1000));
+    CHECK(rgb_is(tint, 0, 0, 0));
+    CHECK(TwMouseButton(TW_MOUSE_RELEASED, TW_MOUSE_LEFT));
+    CHECK(!bar->m_MouseDrag && bar->m_PickerDragVar == NULL);
+    click(L.m_SV.x1, L.m_SV.y0);
+    CHECK(rgb_is(tint, 0, 1, 0));
+    checks += 4;
+
+    /* The client's own change is taken at the next draw. */
+    tint[0] = 0; tint[1] = 0; tint[2] = 0.5f;
+    CHECK(TwDraw());
+    click(L.m_SV.x1, L.m_SV.y0);
+    CHECK(rgb_is(tint, 0, 0, 1));
+    checks += 1;
+
+    /* With "coloralpha", the alpha strip sets the 4th float. */
+    CHECK(TwDefine("Picker/tint coloralpha=true"));
+    CHECK(TwGetParam(handle, "tint", "coloralpha", TW_PARAM_DOUBLE, 1, &alpha) == 1 && alpha == 1);
+    CHECK(TwDraw());
+    TwPickerLayout La;
+    picker_layout(bar, "tint", true, &La);
+    click(La.m_Alpha.x1, (La.m_Alpha.y0 + La.m_Alpha.y1) / 2);
+    CHECK(tint[3] == 1);
+    click(La.m_Alpha.x0, (La.m_Alpha.y0 + La.m_Alpha.y1) / 2);
+    CHECK(tint[3] == 0 && rgb_is(tint, 0, 0, 1));
+    checks += 3;
+
+    /* Read-only: clicks change nothing. */
+    TwPickerLayout Lro;
+    picker_layout(bar, "ro", false, &Lro);
+    click(Lro.m_SV.x0, Lro.m_SV.y0);
+    click((Lro.m_Hue.x0 + Lro.m_Hue.x1) / 2, (Lro.m_Hue.y0 + Lro.m_Hue.y1) / 2);
+    CHECK(ro[0] == 0 && ro[1] == 0 && ro[2] == 1);
+    checks += 1;
+
+    /* The hex field: a click starts editing with the code selected, typing
+       replaces it, Enter sets the color; a bad code or Esc changes nothing. */
+    int hexx = bar->m_PosX + bar->m_VarX1 + 4, hexy = La.m_Hex.y0 + 2;
+    click(hexx, hexy);
+    CHECK(bar->m_EditInPlace.m_Active && bar->m_EditInPlace.m_Var == (CTwVarAtom *)bar->m_HierTags.items[first].m_Var);
+    CHECK(strcmp(bar->m_EditInPlace.m_String, "#0000FF00") == 0);
+    type_text("#00ff0080");
+    CHECK(TwKeyPressed(TW_KEY_RETURN, 0));
+    CHECK(!bar->m_EditInPlace.m_Active);
+    CHECK(rgb_is(tint, 0, 1, 0) && fabsf(tint[3] - 128 / 255.0f) < 1e-6f);
+    click(hexx, hexy);
+    type_text("f00");                                            /* short form keeps alpha */
+    CHECK(TwKeyPressed(TW_KEY_RETURN, 0));
+    CHECK(rgb_is(tint, 1, 0, 0) && fabsf(tint[3] - 128 / 255.0f) < 1e-6f);
+    click(hexx, hexy);
+    type_text("nonsense");
+    CHECK(TwKeyPressed(TW_KEY_RETURN, 0));
+    CHECK(rgb_is(tint, 1, 0, 0));
+    click(hexx, hexy);
+    type_text("#0000ff");
+    CHECK(TwKeyPressed(TW_KEY_ESCAPE, 0));
+    CHECK(!bar->m_EditInPlace.m_Active && rgb_is(tint, 1, 0, 0));
+    /* Read-only: the field opens to select and copy, typing changes nothing. */
+    click(hexx, Lro.m_Hex.y0 + 2);
+    CHECK(bar->m_EditInPlace.m_Active);
+    type_text("#ffffff");
+    CHECK(TwKeyPressed(TW_KEY_RETURN, 0));
+    CHECK(ro[0] == 0 && ro[1] == 0 && ro[2] == 1);
+    /* A click on the picker's knobs ends an edit, committing it. */
+    click(hexx, hexy);
+    type_text("#00ffff");
+    click(La.m_SV.x1, La.m_SV.y0);
+    CHECK(!bar->m_EditInPlace.m_Active && rgb_is(tint, 0, 1, 1));
+    checks += 11;
+
+    /* Callbacks get the four floats. */
+    TwPickerLayout Lcb;
+    picker_layout(bar, "cb", false, &Lcb);
+    click(Lcb.m_SV.x0, Lcb.m_SV.y0);
+    CHECK(g_PickerSets == 1 && rgb_is(g_PickerCB, 1, 1, 1) && g_PickerCB[3] == 1);
+    checks += 1;
+
+    CHECK(TwDeleteBar(handle));
+    CHECK(TwTerminate());
+}
+
 /* The XY plot variable: its block of rows and its parameters. */
 /* The range a plot named "sig" shows on one axis now. */
 static void get_range(TwBar *bar, const char *axis, double out[2])
@@ -1132,8 +1410,10 @@ int main(int argc, char **argv)
     test_snap_bars();
     test_wheel();
     test_plot_math();
+    test_picker_math();
     test_plotxy();
     test_plotxy_mouse();
+    test_colorpicker();
     CHECK(fclose(output) == 0);
     if (record) {
         FILE *actual = fopen(actual_path, "rb");

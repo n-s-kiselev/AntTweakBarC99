@@ -50,6 +50,12 @@ This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar
   direction past 180 degrees. Ticks mark the bounds when the whole range
   fits in one turn, and a disc replaces the hidden cursor. It scales with
   the font, and the new `rotosteps` parameter sets the steps per turn.
+- **XY plot widget** (`TW_TYPE_PLOTXY`) — plots the application's points
+  (x, y), joined in order by lines, live, over several full-width rows,
+  with pan, zoom, per-axis autoscale and bound locks.
+- **Color picker widget** (`TW_TYPE_COLORPICKER`) — a hue strip over a
+  saturation × value square, an optional alpha strip, and an editable hex
+  code field, for a `float[4]` RGBA color.
 - **Scalable TrueType font** — every font is rasterized from one embedded
   Rubik face, so text and button glyphs stay sharp at any size and
   `fontscaling`.

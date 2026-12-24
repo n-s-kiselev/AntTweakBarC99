@@ -221,6 +221,18 @@ CTwVarAtom *CTwVarAtom_New(void)
 
 //  ---------------------------------------------------------------------------
 
+// The client's color of a TW_TYPE_COLORPICKER atom, read anew on every use: from
+// its pointer or its get callback (which gets a buffer holding opaque black).
+static void CTwVarAtom_PickerRead(const CTwVarAtom *_Atom, float _Rgba[4])
+{
+    _Rgba[0] = _Rgba[1] = _Rgba[2] = 0;
+    _Rgba[3] = 1;
+    if( _Atom->m_Ptr!=NULL )
+        memcpy(_Rgba, _Atom->m_Ptr, 4*sizeof(float));
+    else if( _Atom->m_GetCallback!=NULL )
+        _Atom->m_GetCallback(_Rgba, _Atom->m_ClientData);
+}
+
 void CTwVarAtom_ValueToString(const CTwVarAtom *_Atom, sds *_Str)
 {
     assert(_Str!=NULL);
@@ -229,6 +241,15 @@ void CTwVarAtom_ValueToString(const CTwVarAtom *_Atom, sds *_Str)
     if( _Atom->m_Type==TW_TYPE_UNDEF || _Atom->m_Type==TW_TYPE_HELP_ATOM || _Atom->m_Type==TW_TYPE_HELP_GRP || _Atom->m_Type==TW_TYPE_BUTTON || _Atom->m_Type==TW_TYPE_PLOTXY )  // has no value
     {
         *_Str = sdscpy(*_Str, "");
+        return;
+    }
+    else if( _Atom->m_Type==TW_TYPE_COLORPICKER )   // the color as hex code
+    {
+        float Rgba[4];
+        char Hex[16];
+        CTwVarAtom_PickerRead(_Atom, Rgba);
+        TwColorPicker_FormatHex(Rgba, _Atom->m_Val.m_Picker.m_HasAlpha, Hex);
+        *_Str = sdscpy(*_Str, Hex);
         return;
     }
     else if( _Atom->m_Type==TW_TYPE_HELP_HEADER )
@@ -1320,7 +1341,8 @@ enum EVarAtomAttribs
     VA_ROTO_STEPS,
     VA_XRANGE,      // TW_TYPE_PLOTXY only
     VA_YRANGE,      // TW_TYPE_PLOTXY only
-    VA_PLOTCOLOR    // TW_TYPE_PLOTXY only
+    VA_PLOTCOLOR,   // TW_TYPE_PLOTXY only
+    VA_COLORALPHA   // TW_TYPE_COLORPICKER only
 };
 
 static inline bool IsNumericAtomType(ETwType _Type)
@@ -1383,6 +1405,8 @@ int CTwVarAtom_HasAttrib(const CTwVarAtom *_Atom, const char *_Attrib, bool *_Ha
         return VA_YRANGE;
     else if( _stricmp(_Attrib, "plotcolor")==0 )
         return VA_PLOTCOLOR;
+    else if( _stricmp(_Attrib, "coloralpha")==0 )
+        return VA_COLORALPHA;
 
     return CTwVar_HasCommonAttrib(_Attrib, _HasValue);
 }
@@ -1873,6 +1897,23 @@ int CTwVarAtom_SetAttrib(CTwVarAtom *_Atom, int _AttribID, const char *_Value, T
             }
             return 1;
         }
+    case VA_COLORALPHA:
+        if( _Atom->m_Type!=TW_TYPE_COLORPICKER )
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownType);
+            return 0;
+        }
+        else if( _Value==NULL || strlen(_Value)==0 || _stricmp(_Value, "true")==0 || _stricmp(_Value, "1")==0 )
+            _Atom->m_Val.m_Picker.m_HasAlpha = true;
+        else if( _stricmp(_Value, "false")==0 || _stricmp(_Value, "0")==0 )
+            _Atom->m_Val.m_Picker.m_HasAlpha = false;
+        else
+        {
+            CTwMgr_SetLastError(g_TwMgr, g_ErrBadValue);
+            return 0;
+        }
+        CTwBar_NotUpToDate(_Bar);
+        return 1;
     default:
         return CTwVar_SetCommonAttrib(&_Atom->m_Base, _AttribID, _Value, _Bar, _VarParent, _VarIndex);
     }
@@ -2095,6 +2136,14 @@ ERetType CTwVarAtom_GetAttrib(const CTwVarAtom *_Atom, int _AttribID, TwBar *_Ba
             tw_da_append(outDoubles, r);
             tw_da_append(outDoubles, g);
             tw_da_append(outDoubles, b);
+            return RET_DOUBLE;
+        }
+        CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
+        return RET_ERROR;
+    case VA_COLORALPHA:
+        if( _Atom->m_Type==TW_TYPE_COLORPICKER )
+        {
+            tw_da_append(outDoubles, _Atom->m_Val.m_Picker.m_HasAlpha ? 1 : 0);
             return RET_DOUBLE;
         }
         CTwMgr_SetLastError(g_TwMgr, g_ErrInvalidAttrib);
@@ -2520,6 +2569,12 @@ void CTwVarAtom_SetDefaults(CTwVarAtom *_Atom)
             _Atom->m_Val.m_Plot.m_Limit[a][0] = -INFINITY;
             _Atom->m_Val.m_Plot.m_Limit[a][1] = INFINITY;
         }
+        break;
+    case TW_TYPE_COLORPICKER:
+        // Like a plot, the picker spans the row with its label in its header row.
+        _Atom->m_NoSlider = true;
+        _Atom->m_Base.m_FullWidth = true;
+        memset(&_Atom->m_Val.m_Picker, 0, sizeof(_Atom->m_Val.m_Picker));
         break;
     default:
         {} // nothing
@@ -3024,6 +3079,8 @@ size_t CTwVar_GetDataSize(TwType _Type)
         return sizeof(char *);
     case TW_TYPE_PLOTXY:
         return sizeof(TwPlotXY);
+    case TW_TYPE_COLORPICKER:
+        return 4*sizeof(float);
     default:
         if( g_TwMgr && _Type>=TW_TYPE_STRUCT_BASE && _Type<TW_TYPE_STRUCT_BASE+(int)g_TwMgr->m_Structs.count )
         {
@@ -3127,6 +3184,7 @@ CTwBar *CTwBar_Create(const char *_Name)
     Bar->m_MouseDragValWidth = false;
     Bar->m_MultilineScrollDragVar = NULL;
     Bar->m_PlotDragVar = NULL;
+    Bar->m_PickerDragVar = NULL;
     Bar->m_PlotHoverVar = NULL;
     Bar->m_PlotHighlightBtn = -1;
     Bar->m_MouseOriginX = 0;
@@ -4139,14 +4197,32 @@ static inline bool IsPlotVar(const CTwVar *_Var)
     return _Var!=NULL && !CTwVar_IsGroup(_Var) && ((const CTwVarAtom *)_Var)->m_Type==TW_TYPE_PLOTXY;
 }
 
-// Rows the hierarchy reserves for _Var: a block for multiline text and graphs, one otherwise.
+// Color picker widget (TW_TYPE_COLORPICKER): a block of TW_PICKER_LINES rows
+// with a hue strip, a saturation x value rectangle, an alpha strip and the hex
+// code (see TwColorPicker.h).
+static inline bool IsColorPickerVar(const CTwVar *_Var)
+{
+    return _Var!=NULL && !CTwVar_IsGroup(_Var) && ((const CTwVarAtom *)_Var)->m_Type==TW_TYPE_COLORPICKER;
+}
+
+// Rows the hierarchy reserves for _Var: a block for multiline text, plots and
+// color pickers, one otherwise.
 static inline int CTwVar_BlockLines(const CTwVar *_Var)
 {
     if( IsMultilineTextVar(_Var) )
         return ((const CTwVarAtom *)_Var)->m_Val.m_Multiline.m_NbLines;
     if( IsPlotVar(_Var) )
         return ((const CTwVarAtom *)_Var)->m_Val.m_Plot.m_NbLines;
+    if( IsColorPickerVar(_Var) )
+        return TW_PICKER_LINES;
     return 1;
+}
+
+// A plot or a color picker: a block whose rows the widget draws entirely
+// itself, its label included, so the bar's own label and value text stay out.
+static inline bool IsSelfDrawnBlockVar(const CTwVar *_Var)
+{
+    return IsPlotVar(_Var) || IsColorPickerVar(_Var);
 }
 
 // The multiline-text atom whose block starts at HierTag row _Line, or NULL if that
@@ -4670,7 +4746,7 @@ void CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors,
             CTwVar *FWVar = _Bar->m_HierTags.items[h].m_Var;
             Text = NULL;
             Len = 0;
-            if( !CTwVar_IsGroup(FWVar) )
+            if( !CTwVar_IsGroup(FWVar) && !IsSelfDrawnBlockVar(FWVar) )
             {
                 static sds full_width_value_string = NULL;
                 if( full_width_value_string==NULL )
@@ -4874,7 +4950,10 @@ void CTwBar_ListValues(CTwBar *_Bar, CSdsArray *_Values, CColor32Array *_Colors,
             if( !CTwVar_IsGroup(_Bar->m_HierTags.items[h].m_Var) )
             {
                 Atom = (const CTwVarAtom *)_Bar->m_HierTags.items[h].m_Var;
-                CTwVarAtom_ValueToString(Atom, &ValStr);
+                if( Atom->m_Base.m_FullWidth )
+                    sdsclear(ValStr);   // not read: it is cleared below anyway
+                else
+                    CTwVarAtom_ValueToString(Atom, &ValStr);
 
                 // Multiline-text widget (string atom with "lines=N" set): replace the full
                 // value string with just this row's wrapped line. All K rows of one atom's
@@ -5858,16 +5937,68 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
+//  Self-drawn block widgets (XY plot, color picker): where their rows are.
+
+// Where the block of HierTag row _Line sits on screen, if _Line is the first
+// visible row of a self-drawn widget's block (IsSelfDrawnBlockVar). The block
+// may reach past the variable area while the bar is scrolled, so the rows on
+// screen are kept too (m_VisY0..m_VisY1).
+typedef struct CTwBlockPlace
+{
+    CTwVarAtom *    m_Atom;
+    TwPlotRect      m_Block;
+    int             m_VisY0, m_VisY1;
+} CTwBlockPlace;
+
+static bool CTwBar_BlockPlaceAt(const CTwBar *_Bar, int _Line, CTwBlockPlace *_P)
+{
+    const CHierTag *Tag = &_Bar->m_HierTags.items[_Line];
+    if( !IsSelfDrawnBlockVar(Tag->m_Var) || (_Line>0 && _Bar->m_HierTags.items[_Line-1].m_Var==Tag->m_Var) )
+        return false;
+    int rowh = _Bar->m_Layout.row_height_px;
+    _P->m_Atom = (CTwVarAtom *)Tag->m_Var;
+    _P->m_Block.x0 = CTwBar_RowWidgetX0(_Bar, Tag->m_Var, Tag->m_Level);
+    _P->m_Block.x1 = _Bar->m_PosX + _Bar->m_VarX2;
+    _P->m_Block.y0 = CTwBar_LayoutRowY(_Bar, _Line) - Tag->m_SubLine*rowh;
+    _P->m_Block.y1 = _P->m_Block.y0 + CTwVar_BlockLines(Tag->m_Var)*rowh - _Bar->m_LineSep - 1;
+    _P->m_VisY0 = max(_P->m_Block.y0, CTwBar_LayoutContentY0(_Bar));
+    _P->m_VisY1 = min(_P->m_Block.y1, _Bar->m_PosY+_Bar->m_VarY1);
+    return true;
+}
+
+// The block whose rows contain (_X,_Y), if any: all of them, the gap under the
+// last one and the margins either side included, so that no part of a block
+// falls through to the bar's per-row hover (which would highlight one row and
+// show a read-only variable's "no" cursor).
+static bool CTwBar_BlockAt(const CTwBar *_Bar, int _X, int _Y, CTwBlockPlace *_P)
+{
+    if( _X<=_Bar->m_PosX+2 || _X>=_Bar->m_PosX+_Bar->m_VarX2 )
+        return false;
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+        if( CTwBar_BlockPlaceAt(_Bar, h, _P) && _Y>=_P->m_VisY0 && _Y<=min(_P->m_Block.y1+_Bar->m_LineSep, _Bar->m_PosY+_Bar->m_VarY1) )
+            return true;
+    return false;
+}
+
+// Where _Atom's block is now, if any of it is on screen.
+static bool CTwBar_BlockPlaceOf(const CTwBar *_Bar, const CTwVarAtom *_Atom, CTwBlockPlace *_P)
+{
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+        if( CTwBar_BlockPlaceAt(_Bar, h, _P) && _P->m_Atom==_Atom )
+            return true;
+    return false;
+}
+
+//  ---------------------------------------------------------------------------
+
 //  XY plot widget (TW_TYPE_PLOTXY): placement in the bar, drawing and mouse. The
 //  plot itself (ranges, grid, the line through the points) is TwPlot.c's.
 
-// Where the graph of HierTag row _Line sits on screen, if _Line is the first
-// visible row of a graph's block. The block's first row is a header (label and
-// cursor readout) and its last row holds the x axis buttons; between them is the
-// framed graph, with a column on its left for the y axis buttons. The block
-// may reach past the variable area while the bar is scrolled, so the parts on
-// screen are kept too: the rows (m_VisY0..m_VisY1) and the graph inside its
-// frame (m_Clip).
+// Where a plot's parts sit on screen. The block's first row is a header (label
+// and cursor readout) and its last row holds the x axis buttons; between them is
+// the framed graph, with a column on its left for the y axis buttons. The parts
+// on screen are kept too: the rows (m_VisY0..m_VisY1, as CTwBlockPlace) and the
+// graph inside its frame (m_Clip).
 typedef struct CTwPlotPlace
 {
     CTwVarAtom *    m_Atom;
@@ -5878,17 +6009,16 @@ typedef struct CTwPlotPlace
     int             m_VisY0, m_VisY1;
 } CTwPlotPlace;
 
-static bool CTwBar_PlotPlaceAt(const CTwBar *_Bar, int _Line, CTwPlotPlace *_P)
+// The plot's parts, if block _B is a plot's.
+static bool CTwBar_PlotPlace(const CTwBar *_Bar, const CTwBlockPlace *_B, CTwPlotPlace *_P)
 {
-    const CHierTag *Tag = &_Bar->m_HierTags.items[_Line];
-    if( !IsPlotVar(Tag->m_Var) || (_Line>0 && _Bar->m_HierTags.items[_Line-1].m_Var==Tag->m_Var) )
+    if( !IsPlotVar(&_B->m_Atom->m_Base) )
         return false;
     int rowh = _Bar->m_Layout.row_height_px;
-    _P->m_Atom = (CTwVarAtom *)Tag->m_Var;
-    _P->m_Block.x0 = CTwBar_RowWidgetX0(_Bar, Tag->m_Var, Tag->m_Level);
-    _P->m_Block.x1 = _Bar->m_PosX + _Bar->m_VarX2;
-    _P->m_Block.y0 = CTwBar_LayoutRowY(_Bar, _Line) - Tag->m_SubLine*rowh;
-    _P->m_Block.y1 = _P->m_Block.y0 + _P->m_Atom->m_Val.m_Plot.m_NbLines*rowh - _Bar->m_LineSep - 1;
+    _P->m_Atom = _B->m_Atom;
+    _P->m_Block = _B->m_Block;
+    _P->m_VisY0 = _B->m_VisY0;
+    _P->m_VisY1 = _B->m_VisY1;
     _P->m_Frame = _P->m_Block;
     _P->m_Frame.x0 += TitleBtnSide(_Bar->m_Font->m_CharHeight) + 5;   // the y lock buttons, their shadow and a gap
     _P->m_Frame.y0 += rowh;
@@ -5897,8 +6027,6 @@ static bool CTwBar_PlotPlaceAt(const CTwBar *_Bar, int _Line, CTwPlotPlace *_P)
     _P->m_Area.y0 = _P->m_Frame.y0+1;
     _P->m_Area.x1 = _P->m_Frame.x1-1;
     _P->m_Area.y1 = _P->m_Frame.y1-1;
-    _P->m_VisY0 = max(_P->m_Block.y0, CTwBar_LayoutContentY0(_Bar));
-    _P->m_VisY1 = min(_P->m_Block.y1, _Bar->m_PosY+_Bar->m_VarY1);
     _P->m_Clip = _P->m_Area;
     _P->m_Clip.y0 = max(_P->m_Clip.y0, _P->m_VisY0);
     _P->m_Clip.y1 = min(_P->m_Clip.y1, _P->m_VisY1);
@@ -6014,8 +6142,9 @@ static void CTwBar_DrawPlots(CTwBar *_Bar)
     color32 ColText = _Bar->m_ColValText & 0xffffff;
     for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
     {
+        CTwBlockPlace B;
         CTwPlotPlace P;
-        if( !CTwBar_PlotPlaceAt(_Bar, h, &P) )
+        if( !CTwBar_BlockPlaceAt(_Bar, h, &B) || !CTwBar_PlotPlace(_Bar, &B, &P) )
             continue;
         struct CTwPlotVal *Plot = &P.m_Atom->m_Val.m_Plot;
         TwPlotXY Data = CTwBar_PlotData(P.m_Atom);
@@ -6102,27 +6231,209 @@ static void CTwBar_DrawPlots(CTwBar *_Bar)
     }
 }
 
-// The plot whose rows contain (_X,_Y), if any: all of them, the gap under the
-// last one and the margins either side of the frame included, so that no part
-// of a plot's rows falls through to the bar's per-row hover (which would
-// highlight one row and show a read-only variable's "no" cursor).
+//  ---------------------------------------------------------------------------
+//  Color picker widget (TW_TYPE_COLORPICKER): placement in the bar and drawing.
+//  The picker's logic and look are in TwColorPicker.c.
+//  ---------------------------------------------------------------------------
+
+// Where a picker's block of rows lies on screen, its parts, and the visible part.
+typedef struct CTwPickerPlace
+{
+    CTwVarAtom *    m_Atom;
+    TwPlotRect      m_Block;
+    TwPickerLayout  m_Layout;
+    TwPlotRect      m_Clip;
+} CTwPickerPlace;
+
+// The picker's parts, if block _B is a picker's.
+static bool CTwBar_PickerPlace(const CTwBar *_Bar, const CTwBlockPlace *_B, CTwPickerPlace *_P)
+{
+    if( !IsColorPickerVar(&_B->m_Atom->m_Base) )
+        return false;
+    _P->m_Atom = _B->m_Atom;
+    _P->m_Block = _B->m_Block;
+    TwColorPicker_Layout(&_P->m_Block, _Bar->m_Layout.row_height_px, _Bar->m_LineSep, _P->m_Atom->m_Val.m_Picker.m_HasAlpha, &_P->m_Layout);
+    _P->m_Clip = _P->m_Block;
+    _P->m_Clip.y0 = _B->m_VisY0;
+    _P->m_Clip.y1 = _B->m_VisY1;
+    return true;
+}
+
+// The client's color, and the picker's state brought in line with it.
+static void CTwVarAtom_PickerReadSync(CTwVarAtom *_Atom, float _Rgba[4])
+{
+    struct CTwPickerVal *Picker = &_Atom->m_Val.m_Picker;
+    CTwVarAtom_PickerRead(_Atom, _Rgba);
+    TwColorPicker_Sync(&Picker->m_State, _Rgba, Picker->m_HasAlpha);
+}
+
+static void CTwBar_DrawPickers(CTwBar *_Bar)
+{
+    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
+    {
+        CTwBlockPlace B;
+        CTwPickerPlace P;
+        if( !CTwBar_BlockPlaceAt(_Bar, h, &B) || !CTwBar_PickerPlace(_Bar, &B, &P) )
+            continue;
+        struct CTwPickerVal *Picker = &P.m_Atom->m_Val.m_Picker;
+        float Rgba[4];
+        CTwVarAtom_PickerReadSync(P.m_Atom, Rgba);
+        TwPickerDrawArgs A;
+        A.m_Graph = g_TwMgr->m_Graph;
+        A.m_Font = _Bar->m_Font;
+        A.m_TextObj = _Bar->m_PlotTextObj;
+        A.m_Layout = P.m_Layout;
+        A.m_Clip = P.m_Clip;
+        A.m_State = &Picker->m_State;
+        A.m_HasAlpha = Picker->m_HasAlpha;
+        A.m_Label = (sdslen(P.m_Atom->m_Base.m_Label)>0) ? P.m_Atom->m_Base.m_Label : P.m_Atom->m_Base.m_Name;
+        A.m_HexValueX = _Bar->m_PosX + _Bar->m_VarX1;
+        A.m_ColLabel = _Bar->m_ColLabelText;
+        A.m_ColValue = _Bar->m_ColValText;
+        A.m_ColValueBg = _Bar->m_ColValBg;
+        TwColorPicker_Draw(&A);
+    }
+}
+
+// Writes _Rgba over _Current, the client's value just read, unless that
+// changes nothing: the alpha only with "coloralpha" (else the 4th float keeps
+// whatever the client has there).
+static void CTwVarAtom_PickerWrite(CTwVarAtom *_Atom, const float _Current[4], const float _Rgba[4])
+{
+    float Value[4];
+    size_t Size = (_Atom->m_Val.m_Picker.m_HasAlpha ? 4 : 3)*sizeof(float);
+    if( memcmp(_Current, _Rgba, Size)==0 )
+        return;
+    memcpy(Value, _Current, sizeof(Value));
+    memcpy(Value, _Rgba, Size);
+    if( _Atom->m_Ptr!=NULL )
+        memcpy(_Atom->m_Ptr, Value, sizeof(Value));
+    else if( _Atom->m_SetCallback!=NULL )
+        _Atom->m_SetCallback(Value, _Atom->m_ClientData);
+}
+
+// The picker whose rows contain (_X,_Y), as CTwBar_BlockAt.
+static bool CTwBar_PickerAt(const CTwBar *_Bar, int _X, int _Y, CTwPickerPlace *_P)
+{
+    CTwBlockPlace B;
+    return CTwBar_BlockAt(_Bar, _X, _Y, &B) && CTwBar_PickerPlace(_Bar, &B, _P);
+}
+
+// Where _Atom's picker is now, if any of it is on screen.
+static bool CTwBar_PickerPlaceOf(const CTwBar *_Bar, const CTwVarAtom *_Atom, CTwPickerPlace *_P)
+{
+    CTwBlockPlace B;
+    return CTwBar_BlockPlaceOf(_Bar, _Atom, &B) && CTwBar_PickerPlace(_Bar, &B, _P);
+}
+
+// The part of picker _P under (_X,_Y): the hex row is the code's edit field
+// only from the bar's value column on, left of it is its "Hex" label.
+static int CTwBar_PickerPartAt(const CTwBar *_Bar, const CTwPickerPlace *_P, int _X, int _Y)
+{
+    int Part = TwColorPicker_PartAt(&_P->m_Layout, _X, _Y);
+    if( Part==TW_PICKER_HEX && _X<_Bar->m_PosX+_Bar->m_VarX1 )
+        return TW_PICKER_NONE;
+    return Part;
+}
+
+// The parts a knob is dragged on.
+static inline bool IsPickerDragPart(int _Part)
+{
+    return _Part==TW_PICKER_HUE || _Part==TW_PICKER_SV || _Part==TW_PICKER_ALPHA;
+}
+
+// Mouse over a picker while nothing is dragged: no row highlight, and the
+// cursor tells whether it can be worked. False if the mouse is not over one.
+static bool CTwBar_PickerHover(CTwBar *_Bar, int _X, int _Y)
+{
+    CTwPickerPlace P;
+    if( !CTwBar_PickerAt(_Bar, _X, _Y, &P) )
+        return false;
+    int Part = CTwBar_PickerPartAt(_Bar, &P, _X, _Y);
+    if( Part==TW_PICKER_HEX )
+        ANT_SET_CURSOR(IBeam);      // read-only too: the code can be selected and copied
+    else if( IsPickerDragPart(Part) && P.m_Atom->m_ReadOnly )
+        ANT_SET_CURSOR(No);
+    else
+        ANT_SET_CURSOR(Arrow);
+    return true;
+}
+
+// The hex code field of a picker: an edit in place, as a string value's, from
+// the bar's value column to its right edge. Typing or pasting a code there and
+// pressing Enter sets the color (see CTwBar_EditInPlaceEnd).
+static void CTwBar_PickerEditHex(CTwBar *_Bar, const CTwPickerPlace *_P, int _X, int _Y)
+{
+    if( _Bar->m_EditInPlace.m_Active && _Bar->m_EditInPlace.m_Var==_P->m_Atom )
+    {
+        CTwBar_EditInPlaceMouseMove(_Bar, _X, _Y, false);   // place the caret
+        return;
+    }
+    CTwBar_EditInPlaceStart(_Bar, _P->m_Atom, _Bar->m_VarX1, _P->m_Layout.m_Hex.y0-_Bar->m_PosY, _Bar->m_VarX2-_Bar->m_VarX1-1);
+    if( CTwBar_EditInPlaceIsReadOnly(_Bar) )
+        CTwBar_EditInPlaceMouseMove(_Bar, _X, _Y, false);
+}
+
+// Sets the color the knob of part _Part picks at (_X,_Y) and writes it.
+static void CTwBar_PickerPick(const CTwPickerPlace *_P, int _Part, int _X, int _Y)
+{
+    float Current[4], Rgba[4];
+    CTwVarAtom_PickerReadSync(_P->m_Atom, Current);
+    if( TwColorPicker_PickAt(&_P->m_Atom->m_Val.m_Picker.m_State, &_P->m_Layout, _Part, _X, _Y, Rgba) )
+        CTwVarAtom_PickerWrite(_P->m_Atom, Current, Rgba);
+}
+
+// Left button on a picker: on the hue strip, the saturation x value rectangle
+// or the alpha strip it sets the color there and starts dragging that knob,
+// which then follows the mouse wherever it goes, clamped to the part. Any
+// click on a picker is its own, read-only or not. Releasing ends the drag.
+static bool CTwBar_PickerMouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, int _X, int _Y)
+{
+    if( !_Pressed && _Bar->m_PickerDragVar!=NULL )
+    {
+        _Bar->m_PickerDragVar = NULL;
+        _Bar->m_MouseDrag = false;
+        return true;
+    }
+    CTwPickerPlace P;
+    if( !_Pressed || _Button!=TW_MOUSE_LEFT || _Bar->m_MouseDrag || !CTwBar_PickerAt(_Bar, _X, _Y, &P) )
+        return false;
+    int Part = CTwBar_PickerPartAt(_Bar, &P, _X, _Y);
+    if( Part==TW_PICKER_HEX )
+    {
+        CTwBar_PickerEditHex(_Bar, &P, _X, _Y);
+        return true;
+    }
+    if( _Bar->m_EditInPlace.m_Active )     // a click elsewhere ends an edit, as on any row
+        CTwBar_EditInPlaceEnd(_Bar, true);
+    if( P.m_Atom->m_ReadOnly || !IsPickerDragPart(Part) )
+        return true;
+    CTwBar_PickerPick(&P, Part, _X, _Y);
+    _Bar->m_MouseDrag = true;
+    _Bar->m_PickerDragVar = P.m_Atom;
+    _Bar->m_PickerDragPart = Part;
+    return true;
+}
+
+static void CTwBar_PickerDrag(CTwBar *_Bar, int _X, int _Y)
+{
+    CTwPickerPlace P;
+    if( CTwBar_PickerPlaceOf(_Bar, _Bar->m_PickerDragVar, &P) )
+        CTwBar_PickerPick(&P, _Bar->m_PickerDragPart, _X, _Y);
+}
+
+// The plot whose rows contain (_X,_Y), as CTwBar_BlockAt.
 static bool CTwBar_PlotAt(const CTwBar *_Bar, int _X, int _Y, CTwPlotPlace *_P)
 {
-    if( _X<=_Bar->m_PosX+2 || _X>=_Bar->m_PosX+_Bar->m_VarX2 )
-        return false;
-    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
-        if( CTwBar_PlotPlaceAt(_Bar, h, _P) && _Y>=_P->m_VisY0 && _Y<=min(_P->m_Block.y1+_Bar->m_LineSep, _Bar->m_PosY+_Bar->m_VarY1) )
-            return true;
-    return false;
+    CTwBlockPlace B;
+    return CTwBar_BlockAt(_Bar, _X, _Y, &B) && CTwBar_PlotPlace(_Bar, &B, _P);
 }
 
 // Where _Atom's plot is now, if any of it is on screen.
 static bool CTwBar_PlotPlaceOf(const CTwBar *_Bar, const CTwVarAtom *_Atom, CTwPlotPlace *_P)
 {
-    for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
-        if( CTwBar_PlotPlaceAt(_Bar, h, _P) && _P->m_Atom==_Atom )
-            return true;
-    return false;
+    CTwBlockPlace B;
+    return CTwBar_BlockPlaceOf(_Bar, _Atom, &B) && CTwBar_PlotPlace(_Bar, &B, _P);
 }
 
 // Mouse over a plot while nothing is dragged: the cursor readout and the
@@ -6563,6 +6874,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             }
 
             CTwBar_DrawPlots(_Bar);
+            CTwBar_DrawPickers(_Bar);
 
             if( _Bar->m_DrawHandles && !_Bar->m_IsPopupList )
             {
@@ -6935,9 +7247,9 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             CTwBar_MultilineClearHighlights(_Bar); // set again below if the mouse is over one
             //if( InBar && _X>_Bar->m_PosX+_Bar->m_Font->m_CharHeight+1 && _X<_Bar->m_PosX+_Bar->m_VarX2 && _Y>=_Bar->m_PosY+_Bar->m_VarY0 && _Y<_Bar->m_PosY+_Bar->m_VarY1 )
             CTwVarAtom *HoveredMLAtom = InBar ? CTwBar_MultilineScrollbarAtomAt(_Bar, _X, _Y) : NULL;
-            if( InBar && CTwBar_PlotHover(_Bar, _X, _Y) )
+            if( InBar && (CTwBar_PlotHover(_Bar, _X, _Y) || CTwBar_PickerHover(_Bar, _X, _Y)) )
             {
-                // over a graph: its own cursor readout, no row highlight
+                // over a plot or a color picker: its own cursor and readout, no row highlight
             }
             else if( HoveredMLAtom!=NULL )
             {   // mouse over a multiline-text atom's own scrollbar - takes priority
@@ -7179,6 +7491,13 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             {
                 CTwBar_PlotDrag(_Bar, _X, _Y);
                 ANT_SET_CURSOR(Move);
+                Handled = true;
+                _Bar->m_DrawHandles = true;
+            }
+            else if( _Bar->m_PickerDragVar!=NULL )
+            {
+                CTwBar_PickerDrag(_Bar, _X, _Y);
+                ANT_SET_CURSOR(Arrow);
                 Handled = true;
                 _Bar->m_DrawHandles = true;
             }
@@ -7529,6 +7848,8 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
                 CTwBar_EditInPlaceEnd(_Bar, true);
             return true;
         }
+        if( CTwBar_PickerMouseButton(_Bar, _Button, _Pressed, _X, _Y) )
+            return true;    // it starts or ends an edit of its hex code itself
 
         Handled = (_X>=_Bar->m_PosX && _X<_Bar->m_PosX+_Bar->m_Width && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Height);
         if( _Button==TW_MOUSE_LEFT && _Bar->m_HighlightedLine>=0 && _Bar->m_HighlightedLine<(int)_Bar->m_HierTags.count && _Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var )
@@ -9286,6 +9607,16 @@ void CTwBar_EditInPlaceEnd(CTwBar *_Bar, bool _Commit)
                     ((char *)_Bar->m_EditInPlace.m_Var->m_Ptr)[n-1] = '\0';
                 }
             }
+        }
+        else if( _Bar->m_EditInPlace.m_Var->m_Type==TW_TYPE_COLORPICKER )
+        {
+            // A color picker's hex code: a code that does not parse changes nothing.
+            CTwVarAtom *Var = _Bar->m_EditInPlace.m_Var;
+            float Current[4], Rgba[4];
+            CTwVarAtom_PickerRead(Var, Current);
+            memcpy(Rgba, Current, sizeof(Rgba));
+            if( TwColorPicker_ParseHex(_Bar->m_EditInPlace.m_String, Var->m_Val.m_Picker.m_HasAlpha, Rgba) )
+                CTwVarAtom_PickerWrite(Var, Current, Rgba);
         }
         else
         {

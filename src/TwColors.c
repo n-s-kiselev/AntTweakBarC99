@@ -9,6 +9,7 @@
 
 
 #include "TwColors.h"
+#include <math.h>
 
 
 void ColorRGBToHLSf(float _R, float _G, float _B, float *_Hue, float *_Light, float *_Saturation)
@@ -152,4 +153,55 @@ color32 ColorBlend(color32 _Color1, color32 _Color2, float _S)
     Color32ToARGBf(_Color2, &a2, &r2, &g2, &b2);
     float t = 1.0f-_S;
     return Color32FromARGBf(t*a1+_S*a2, t*r1+_S*r2, t*g1+_S*g2, t*b1+_S*b2);
+}
+
+
+void ColorRGBToHSVf(float _R, float _G, float _B, float *_Hue, float *_Saturation, float *_Value)
+{
+    float r = TClampFloat(_R, 0.0f, 1.0f), g = TClampFloat(_G, 0.0f, 1.0f), b = TClampFloat(_B, 0.0f, 1.0f);
+    float maxval = r>g ? (r>b ? r : b) : (g>b ? g : b);
+    float minval = r<g ? (r<b ? r : b) : (g<b ? g : b);
+    float d = maxval - minval;
+    float h = 0;
+    if( d>0 )
+    {
+        if( maxval==r )
+            h = (g-b)/d;            // -1..1: between magenta and yellow
+        else if( maxval==g )
+            h = 2.0f + (b-r)/d;     // 1..3: between yellow and cyan
+        else
+            h = 4.0f + (r-g)/d;     // 3..5: between cyan and magenta
+        h /= 6.0f;
+        if( h<0 )
+            h += 1.0f;
+    }
+    if( _Hue )        *_Hue = h;
+    if( _Saturation ) *_Saturation = (maxval>0) ? d/maxval : 0;
+    if( _Value )      *_Value = maxval;
+}
+
+
+void ColorHSVToRGBf(float _Hue, float _Saturation, float _Value, float *_R, float *_G, float *_B)
+{
+    float h = _Hue - floorf(_Hue);  // hue wraps around
+    float s = TClampFloat(_Saturation, 0.0f, 1.0f), v = TClampFloat(_Value, 0.0f, 1.0f);
+    float h6 = h*6.0f;
+    int sector = (int)h6;
+    if( sector>5 )
+        sector = 5;
+    float f = h6 - (float)sector;
+    float p = v*(1-s), q = v*(1-s*f), t = v*(1-s*(1-f));
+    float r, g, b;
+    switch( sector )
+    {
+    case 0:  r = v; g = t; b = p; break;
+    case 1:  r = q; g = v; b = p; break;
+    case 2:  r = p; g = v; b = t; break;
+    case 3:  r = p; g = q; b = v; break;
+    case 4:  r = t; g = p; b = v; break;
+    default: r = v; g = p; b = q; break;
+    }
+    if( _R ) *_R = r;
+    if( _G ) *_G = g;
+    if( _B ) *_B = b;
 }

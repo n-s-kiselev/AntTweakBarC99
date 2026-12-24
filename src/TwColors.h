@@ -86,6 +86,12 @@ void ColorHLSToRGBi(int _Hue, int _Light, int _Saturation, int *_R, int *_G, int
 
 color32 ColorBlend(color32 _Color1, color32 _Color2, float _S);
 
+// HSV, all in [0,1]: hue 0 red, 1/3 green, 2/3 blue (1 is red again).
+// The hue of a gray (and the saturation of black) is undefined: 0 is returned.
+void ColorRGBToHSVf(float _R, float _G, float _B, float *_Hue, float *_Saturation, float *_Value);
+
+void ColorHSVToRGBf(float _Hue, float _Saturation, float _Value, float *_R, float *_G, float *_B);
+
 
 //  ---------------------------------------------------------------------------
 

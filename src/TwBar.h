@@ -16,6 +16,7 @@
 
 #include <AntTweakBar.h>
 #include "TwColors.h"
+#include "TwColorPicker.h"
   
 #define ANT_TWEAK_BAR_DLL "AntTweakBar"
 
@@ -221,6 +222,14 @@ struct CTwPlotVal
     bool    m_Lock[2][2];       // [axis][0 min, 1 max]: a locked bound is kept by zoom, pan and autoscale
 };
 
+// Color picker widget state of a TW_TYPE_COLORPICKER atom (see TwColorPicker.h).
+// The color itself stays with the client.
+struct CTwPickerVal
+{
+    TwPickerState   m_State;
+    bool            m_HasAlpha;     // "coloralpha": the alpha strip shows and a (the 4th float) is edited
+};
+
 typedef union CTwVal
 {
     struct CTwValUChar      m_Char;
@@ -240,6 +249,7 @@ typedef union CTwVal
     struct CTwCustomVal     m_Custom;
     struct CTwMultilineVal  m_Multiline;
     struct CTwPlotVal       m_Plot;
+    struct CTwPickerVal     m_Picker;
 } CTwVal;
 
 
@@ -570,6 +580,8 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     CTwVarAtom *            m_MultilineScrollDragVar; // non-NULL while dragging a multiline-text atom's own scrollbar thumb (m_MouseDrag is also set true, mirroring every other drag mode, so CTwBar_IsDragging/event capture need no change)
     CTwVarAtom *            m_PlotDragVar;  // non-NULL while panning a plot (m_MouseDrag is set too, as for the multiline scrollbar)
     double                  m_PlotDragView[2][2]; // the plot's view when the pan started
+    CTwVarAtom *            m_PickerDragVar;  // non-NULL while dragging a color picker's knob (m_MouseDrag is set too)
+    int                     m_PickerDragPart; // the part dragged: TW_PICKER_HUE, _SV or _ALPHA
     const CTwVarAtom *      m_PlotHoverVar; // the plot under the mouse, or NULL; only compared, never dereferenced
     int                     m_PlotHoverX, m_PlotHoverY; // where the mouse is over it: inside the frame, the nearest point is read out
     int                     m_PlotHighlightBtn; // its button under the mouse, axis*3+TW_PLOT_BTN_..., or -1

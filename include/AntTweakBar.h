@@ -123,7 +123,9 @@ typedef enum ETwType
     TW_TYPE_QUAT4D,     // 4 doubles encoding a quaternion {qx,qy,qz,qs}
     TW_TYPE_DIR3F,      // direction vector represented by 3 floats
     TW_TYPE_DIR3D,      // direction vector represented by 3 doubles
-    TW_TYPE_PLOTXY      // points (x, y) joined by straight lines; the variable is a TwPlotXY
+    TW_TYPE_PLOTXY,     // points (x, y) joined by straight lines; the variable is a TwPlotXY
+    TW_TYPE_COLORPICKER // hue strip, saturation x value rectangle and hex code; the variable is
+                        // float[4] {r, g, b, a}, each 0..1 (a used only with "coloralpha=true")
 } TwType;
 #define TW_TYPE_CSSTRING(n) ((TwType)(0x30000000+((n)&0xfffffff))) // Null-terminated C Static String of size n (defined as char[n], with n<2^28)
 

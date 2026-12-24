@@ -19,7 +19,9 @@
 //              expects you to bring your own shader.
 //
 //              A second bar, "Graph", plots the cube's angle over the last
-//              few seconds with the XY plot widget (TW_TYPE_PLOTXY).
+//              few seconds with the XY plot widget (TW_TYPE_PLOTXY), and
+//              picks the cube's face color with the color picker widget
+//              (TW_TYPE_COLORPICKER).
 //
 //              Left-drag orbits the camera; the wheel zooms. Both are ignored
 //              while the pointer is working a tweak bar.
@@ -141,6 +143,28 @@ static const char *lightingFS =
     "    vec3 lit = base.rgb*(ambient + (1.0 - ambient)*diff) + vec3(spec);\n"
     "    finalColor = vec4(lit, base.a);\n"
     "}\n";
+
+// The color picker edits a raylib Color (bytes) as four floats in 0..1, so it
+// goes through callbacks; clientData is the Color.
+static void TW_CALL SetFaceColorCB(const void *value, void *clientData)
+{
+    const float *rgba = (const float *)value;
+    Color *color = (Color *)clientData;
+    color->r = (unsigned char)(rgba[0]*255 + 0.5f);
+    color->g = (unsigned char)(rgba[1]*255 + 0.5f);
+    color->b = (unsigned char)(rgba[2]*255 + 0.5f);
+    color->a = (unsigned char)(rgba[3]*255 + 0.5f);
+}
+
+static void TW_CALL GetFaceColorCB(void *value, void *clientData)
+{
+    float *rgba = (float *)value;
+    const Color *color = (const Color *)clientData;
+    rgba[0] = color->r/255.0f;
+    rgba[1] = color->g/255.0f;
+    rgba[2] = color->b/255.0f;
+    rgba[3] = color->a/255.0f;
+}
 
 // The cube's angle over the last HISTORY frames, oldest first, for the XY
 // plot: x is the time in seconds, y the angle. The plot reads these arrays
@@ -294,10 +318,10 @@ int main(void)
 
     // XY plot widget in a bar of its own, top right.
     TwBar *graphBar = TwNewBar("Graph");
-    TwDefine(" Graph label='Angle history' ");
+    TwDefine(" Graph label='Angle history and color' ");
     {
         int graphBarSize[2] = { (int)(260 * atb_raylib_ContentScaleX() + 0.5f),
-                                (int)(185 * atb_raylib_ContentScaleY() + 0.5f) };
+                                (int)(312 * atb_raylib_ContentScaleY() + 0.5f) };
         int graphBarPos[2] = { GetRenderWidth() - graphBarSize[0] - 16, 16 };
         TwSetParam(graphBar, NULL, "size", TW_PARAM_INT32, 2, graphBarSize);
         TwSetParam(graphBar, NULL, "position", TW_PARAM_INT32, 2, graphBarPos);
@@ -305,6 +329,11 @@ int main(void)
     TwAddVarRO(graphBar, "history", TW_TYPE_PLOTXY, &g_History,
                " label='Angle (deg) vs time (s)' lines=10 "
                "help='An XY plot: points joined by lines. Drag to pan, wheel to zoom, A to autoscale an axis, L/U to lock its bounds.' ");
+
+    // Color picker widget under the plot: the same face color as "Face color"
+    // in the main bar, which follows it.
+    TwAddVarCB(graphBar, "facePicker", TW_TYPE_COLORPICKER, SetFaceColorCB, GetFaceColorCB, &cubeColor,
+               " label='Faces' coloralpha=true help='A color picker: drag on the hue strip, the saturation and value square or the alpha strip, or type a hex code.' ");
 
     Camera3D camera = { 0 };
     camera.target     = (Vector3){ 0.0f, 0.0f, 0.0f };
