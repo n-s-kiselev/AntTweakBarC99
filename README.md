@@ -106,7 +106,9 @@ Then build a backend's examples against that library:
 
 GLFW3, SDL3 and SFML3 each demonstrate the same 13 demos, adapted to that
 backend's own windowing/event API; the raylib backend is newer and has one so
-far. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
+far. GLFW3 has one more, `StyleLab_glfw`: a widget of each kind in one bar,
+and a second bar that changes the first one's color, font and alignment while
+the program runs and prints the result as `TwDefine()` strings. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
 has no C API at all, so every SFML3 example is C++. Add `-dynamic` to any of
 them to link against the shared library instead of the static one, e.g.
 `./nob -examples-sdl -dynamic`. Every `-examples-*` flag requires the library
