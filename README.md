@@ -114,6 +114,8 @@ them to link against the shared library instead of the static one, e.g.
 `./nob -examples-sdl -dynamic`. Every `-examples-*` flag requires the library
 to already be built by a plain `./nob`.
 
+<img src="images/stylelab-glfw.png" width="640" alt="StyleLab_glfw: the Widgets bar with every kind of widget, and the Style bar that changes its look">
+
 Each example folder has one shared glue header holding the backend's
 AntTweakBar integration - the key/modifier translation, mouse and wheel
 forwarding, the resize/HiDPI plumbing, the clipboard pair and the cursor
