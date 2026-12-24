@@ -403,12 +403,14 @@ static void Scene_CreateBar(Scene *scene)
 {
     // Create a new tweak bar and change its label, position and transparency
     scene->lightsBar = TwNewBar("Lights");
-    TwDefine(" Lights label='Lights TweakBar' position='580 16' alpha=0 help='Use this bar to edit the lights in the scene.' ");
-    // This bar has no explicit size='...' either, so - like 'Main' above -
-    // its panel needs the same explicit HiDPI scaling of TwBar's fixed
-    // 200x320 default (see the fontscaling comment in main()).
+    TwDefine(" Lights label='Lights TweakBar' alpha=0 help='Use this bar to edit the lights in the scene.' ");
+    // Right of "Main" (16 + 260 + 16), the same width. Bar positions and
+    // sizes are framebuffer pixels, so - like 'Main' - both are scaled
+    // explicitly for HiDPI (see the fontscaling comment in main()).
     {
-        int lightsBarSize[2] = { (int)(200 * atb_glfw_ContentScaleX() + 0.5f), (int)(150 * atb_glfw_ContentScaleY() + 0.5f) };
+        int lightsBarPos[2] = { (int)(292 * atb_glfw_ContentScaleX() + 0.5f), (int)(16 * atb_glfw_ContentScaleY() + 0.5f) };
+        int lightsBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(150 * atb_glfw_ContentScaleY() + 0.5f) };
+        TwSetParam(scene->lightsBar, NULL, "position", TW_PARAM_INT32, 2, lightsBarPos);
         TwSetParam(scene->lightsBar, NULL, "size", TW_PARAM_INT32, 2, lightsBarSize);
     }
 
@@ -974,13 +976,16 @@ int main(void)
     TwAddVarCB(mainBar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     AddAlignmentVars(mainBar);
-    TwDefine(" Main label='Main TweakBar' refresh=0.5 position='16 16' alpha=0");
+    TwDefine(" Main label='Main TweakBar' refresh=0.5 alpha=0");
     // The bar's declared size must be scaled the same way fontscaling already
     // scaled its contents above, or the panel and its (now larger) widgets
     // would mismatch again on a HiDPI/Retina display - hence TwSetParam
-    // instead of a literal size='260 320' in the TwDefine string above.
+    // instead of a literal position='16 16' size='260 430' in the TwDefine
+    // string above.
     {
-        int mainBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(320 * atb_glfw_ContentScaleY() + 0.5f) };
+        int mainBarPos[2] = { (int)(16 * atb_glfw_ContentScaleX() + 0.5f), (int)(16 * atb_glfw_ContentScaleY() + 0.5f) };
+        int mainBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(430 * atb_glfw_ContentScaleY() + 0.5f) };
+        TwSetParam(mainBar, NULL, "position", TW_PARAM_INT32, 2, mainBarPos);
         TwSetParam(mainBar, NULL, "size", TW_PARAM_INT32, 2, mainBarSize);
     }
 
@@ -1046,8 +1051,8 @@ int main(void)
     g_GraphBar = graphBar;
     TwDefine(" Graph label='Graph' alpha=0 ");
     {
-        // Below "Lights" (at 580,16, 320 scaled pixels high), scaled like it.
-        int graphBarPos[2] = { 580, 16 + (int)(166 * atb_glfw_ContentScaleY() + 0.5f) };
+        // Below "Lights" (at 292,16, 150 high), scaled like it.
+        int graphBarPos[2] = { (int)(292 * atb_glfw_ContentScaleX() + 0.5f), (int)(182 * atb_glfw_ContentScaleY() + 0.5f) };
         int graphBarSize[2] = { (int)(260 * atb_glfw_ContentScaleX() + 0.5f), (int)(355 * atb_glfw_ContentScaleY() + 0.5f) };
         TwSetParam(graphBar, NULL, "position", TW_PARAM_INT32, 2, graphBarPos);
         TwSetParam(graphBar, NULL, "size", TW_PARAM_INT32, 2, graphBarSize);
