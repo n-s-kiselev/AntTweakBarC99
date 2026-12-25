@@ -350,7 +350,6 @@ typedef struct CRotoSlider
     double              m_Value0;
     double              m_ValueAngle0;
     bool                m_Active;
-    bool                m_ActiveMiddle;
     CPoint              m_Origin;
     CPoint              m_Current;
     bool                m_HasPrevious;
@@ -698,8 +697,6 @@ void                        CTwBar_DrawRotoSlider(CTwBar *_Bar);
 void                        CTwBar_RotoSliderOnMouseMove(CTwBar *_Bar, int _X, int _Y);
 void                        CTwBar_RotoSliderOnLButtonDown(CTwBar *_Bar, int _X, int _Y);
 void                        CTwBar_RotoSliderOnLButtonUp(CTwBar *_Bar, int _X, int _Y);
-void                        CTwBar_RotoSliderOnMButtonDown(CTwBar *_Bar, int _X, int _Y);
-void                        CTwBar_RotoSliderOnMButtonUp(CTwBar *_Bar, int _X, int _Y);
 double                      CTwBar_GetRotoSliderValue(const CTwBar *_Bar);
 void                        CTwBar_SetRotoSliderValue(CTwBar *_Bar, double _Val);
 double                      CTwBar_GetRotoSliderMin(const CTwBar *_Bar);
