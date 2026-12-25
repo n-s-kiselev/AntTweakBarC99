@@ -1,5 +1,10 @@
 # AntTweakBarC99
 
+> This README is a short overview: what the library is, what is new, and how
+> to build it. The full documentation - a getting-started guide, integration
+> guides, a widget gallery, API and parameter references and the library's
+> internals - is in the **[AntTweakBarC99 Wiki](https://github.com/n-s-kiselev/AntTweakBarC99/wiki)**.
+
 AntTweakBarC99 is a C99 library that adds a lightweight, cross-platform GUI
 to OpenGL applications, with four selectable, fully vendored windowing/event
 backends: [GLFW3](https://www.glfw.org/), [SDL3](https://www.libsdl.org/),
@@ -8,6 +13,11 @@ fresh clone needs none of them installed on your system - all four are
 vendored and built from source automatically (see "How to build" below).
 
 This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar.sourceforge.io/doc) (**ATB**), the original C/C++ library and legacy [GLFW2](https://github.com/glfw/glfw-legacy), [SDL2](https://wiki.libsdl.org/SDL2/FrontPage), [SFML](https://www.sfml-dev.org/) by [Philippe Decaudin](https://phildec.users.sourceforge.net/).
+
+<img src="images/advanced-c99-glfw.png" width="640" alt="The Advanced_c99_glfw example: Main, Lights and Graph bars with an open RotoSlider, an XY plot, a color picker and the help bar, over a 3D scene">
+
+*The `Advanced_c99_glfw` example. Every widget is described, with screenshots,
+in the [Widget Gallery](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widget-Gallery-and-RotoSlider).*
 
 **Key features compared to legacy ATB:**
 
@@ -40,22 +50,28 @@ This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar
     stays left.
   - Bar parameters `labelalign=left|right` and `valuealign` set the
     alignment of every variable in a bar at once.
+
+  See [Layout parameters in detail](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Variable-Parameters-Reference#layout-parameters-in-detail).
 - **Edge snapping** — with `TwDefine(" GLOBAL snapdistance=12 ")` a bar
   being dragged or resized by a corner is pulled flush to a window edge or
   to another bar it comes near, and lines up corner to corner with a bar
   it already touches. Each bar can opt out with its `snap` parameter or
-  with the **U** button in its title.
+  with the **U** button in its title. See
+  [`snapdistance`](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Bar-Parameters-Reference#snapdistance--edge-snapping).
 - **Reworked RotoSlider** — the drag feedback is a thin ring with a
   progress arc, yellow towards min and violet towards max, that tracks
   direction past 180 degrees. Ticks mark the bounds when the whole range
   fits in one turn, and a disc replaces the hidden cursor. It scales with
   the font, and the new `rotosteps` parameter sets the steps per turn.
+  See [The RotoSlider](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widget-Gallery-and-RotoSlider#the-rotoslider).
 - **XY plot widget** (`TW_TYPE_PLOTXY`) — plots the application's points
   (x, y), joined in order by lines, live, over several full-width rows,
-  with pan, zoom, per-axis autoscale and bound locks.
+  with pan, zoom, per-axis autoscale and bound locks. See
+  [XY plots](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widget-Gallery-and-RotoSlider#xy-plots).
 - **Color picker widget** (`TW_TYPE_COLORPICKER`) — a hue strip over a
   saturation × value square, an optional alpha strip, and an editable hex
-  code field, for a `float[4]` RGBA color.
+  code field, for a `float[4]` RGBA color. See
+  [Color picker](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widget-Gallery-and-RotoSlider#color-picker).
 - **Scalable TrueType font** — every font is rasterized from one embedded
   Rubik face, so text and button glyphs stay sharp at any size and
   `fontscaling`.
@@ -70,6 +86,9 @@ is a full C99 rewrite.
 
 
 ## How to build
+
+To write your first bar once the library is built, see
+[Getting Started](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Getting-Started).
 
 Bootstrap the build tool once, from the repository root:
 
@@ -130,6 +149,8 @@ scaffolding, not part of the library's API, and yours to copy.
 SDL3 and SFML3 equivalents are still to come. raylib's differs in shape because
 raylib owns the event loop and exposes input only as per-frame state, so
 `atb_raylib_Update()` polls it once a frame instead of installing callbacks.
+The [GLFW3](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Integration-Guide-GLFW3) and [SDL3](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Integration-Guide-SDL3)
+integration guides walk through the same steps for your own program.
 
 To rebuild from scratch you have to clean the folder from artifacts:
 
@@ -228,6 +249,8 @@ been removed rather than ported forward; DirectX9/10/11 remain out of scope for 
 
 **Supported platforms:** Linux, macOS, and Windows (MinGW) for the GLFW3 backend; macOS and Windows
 (MinGW), so far, for the SDL3 and SFML3 backends (Linux not yet built or tested for those two).
+See [Backends and Platform Layer](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Backends-and-Platform-Layer) for what each backend provides
+and how to embed the library in your own build.
 
 
 **License**
