@@ -195,7 +195,7 @@ int main(void)
 
     TwBar *bar = TwNewBar("TweakBar");
     // Dragged bars snap to the window edges within this many pixels.
-    TwDefine(" GLOBAL snapdistance=20 ");
+    TwDefine(" GLOBAL snapdistance=40 ");
     TwAddVarCB(bar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     AddAlignmentVars(bar);

@@ -522,7 +522,7 @@ int main(void)
         atb_glfw_Attach(window, &hooks);
     }
     TwCopyCDStringToClientFunc(CopyCDStringToClient);
-    TwDefine(" GLOBAL snapdistance=20 help='Every widget in one bar (Widgets), and a bar that changes its look at run time (Style). [Esc] quits.' ");
+    TwDefine(" GLOBAL snapdistance=40 help='Every widget in one bar (Widgets), and a bar that changes its look at run time (Style). [Esc] quits.' ");
 
     UpdateWave(0);
     g_Widgets = TwNewBar("Widgets");
