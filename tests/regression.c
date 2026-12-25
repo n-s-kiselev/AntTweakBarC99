@@ -436,7 +436,7 @@ static void test_snap(void)
     drag_title(bar, -26, 0, 1);
     CHECK(bar->m_PosX == 0);
 
-    /* The U button sits right of F; clicking it toggles the flag, not a drag. */
+    /* The S button sits right of F; clicking it toggles the flag, not a drag. */
     CHECK(TwDefine("Snap position='100 100'"));
     CHECK(TwDraw());
     int ux = bar->m_PosX + 2 * bar->m_Font->m_CharHeight + bar->m_Font->m_CharHeight / 2;

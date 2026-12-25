@@ -3101,7 +3101,7 @@ size_t CTwVar_GetDataSize(TwType _Type)
 
 // Indexed by ETwGlyph: the two group fold handles (drawn into the atlas by
 // TwFonts.c), then the letters of the F, U and minimized-help buttons.
-static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "U", "?", "+", "-", "A", "L", "U" };
+static const char *const g_GlyphStrings[TW_NUM_GLYPHS] = { TW_STR_FOLD_CLOSED, TW_STR_FOLD_OPEN, "F", "S", "?", "+", "-", "A", "L", "U" };
 
 CTwBar *CTwBar_Create(const char *_Name)
 {
@@ -5199,7 +5199,7 @@ int CTwBar_ComputeValuesWidth(CTwBar *_Bar, const CTexFont *_Font)
 
 //  ---------------------------------------------------------------------------
 
-// The title's U button (edge snapping on/off) exists only while snapping is
+// The title's S button (edge snapping on/off) exists only while snapping is
 // enabled globally, and only on bars the user can drag.
 static bool CTwBar_ShowsSnapButton(const CTwBar *_Bar)
 {
@@ -5942,15 +5942,15 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_FONT, xm, _Bar->m_PosY+3, wm, _Bar->m_ColTitleText);
         }
 
-        if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap (magnet) button
+        if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap button
         {
             color32 colBg = _Bar->m_HighlightSnap ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000);
-            // Bright U: snapping on for this bar; faded U: off.
-            color32 colU = _Bar->m_Snap ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0x60000000);
+            // Bright S: snapping on for this bar; faded S: off.
+            color32 colS = _Bar->m_Snap ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0x60000000);
             xm = _Bar->m_PosX+2*_Bar->m_Font->m_CharHeight+2;
             DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, colBg);
             DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colU);
+            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colS);
         }
     }
 }

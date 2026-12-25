@@ -56,7 +56,7 @@ in the [Widget Gallery](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widge
   being dragged or resized by a corner is pulled flush to a window edge or
   to another bar it comes near, and lines up corner to corner with a bar
   it already touches. Each bar can opt out with its `snap` parameter or
-  with the **U** button in its title. See
+  with the **S** button in its title. See
   [`snapdistance`](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Bar-Parameters-Reference#snapdistance--edge-snapping).
 - **Reworked RotoSlider** — the drag feedback is a thin ring with a
   progress arc, yellow towards min and violet towards max, that tracks
