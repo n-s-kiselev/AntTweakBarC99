@@ -89,6 +89,7 @@ void CTwVar_InitBase(CTwVar *_Var, ETwVarKind _Kind)
     _Var->m_Name = sdsempty();
     _Var->m_Label = sdsempty();
     _Var->m_Help = sdsempty();
+    _Var->m_Tab = sdsempty();
     _Var->m_IsRoot = false;
     _Var->m_DontClip = false;
     _Var->m_Visible = true;
@@ -106,6 +107,7 @@ void CTwVar_FreeBase(CTwVar *_Var)
     sdsfree(_Var->m_Name);
     sdsfree(_Var->m_Label);
     sdsfree(_Var->m_Help);
+    sdsfree(_Var->m_Tab);
 }
 
 // Dispatchers: forward to the concrete kind's own (ordinary, non-virtual)
@@ -991,6 +993,7 @@ enum EVarAttribs
     V_ALIGN_RIGHT,
     V_ALIGN_LEFT,
     V_VALUE_ALIGN,
+    V_TAB,
     V_ENDTAG
 };
 
@@ -1017,6 +1020,8 @@ int CTwVar_HasCommonAttrib(const char *_Attrib, bool *_HasValue)
         return V_ALIGN_LEFT;
     else if( _stricmp(_Attrib, "valuealign")==0 )
         return V_VALUE_ALIGN;
+    else if( _stricmp(_Attrib, "tab")==0 )
+        return V_TAB;
 
     return 0; // not found
 }
@@ -1227,6 +1232,10 @@ int CTwVar_SetCommonAttrib(CTwVar *_Var, int _AttribID, const char *_Value, TwBa
         return 0;
     case V_VISIBLE:
         return SetBoolAttrib(&_Var->m_Visible, _Value, _Bar, false);
+    case V_TAB:
+        _Var->m_Tab = sdscpy(_Var->m_Tab, _Value!=NULL ? _Value : "");
+        CTwBar_NotUpToDate(_Bar);
+        return 1;
     case V_READONLY:
         if( _Value==NULL || strlen(_Value)==0 // no value is acceptable (for backward compatibility)
             || _stricmp(_Value, "true")==0 || _stricmp(_Value, "1")==0 )
@@ -1315,6 +1324,9 @@ ERetType CTwVar_GetCommonAttrib(const CTwVar *_Var, int _AttribID, TwBar *_Bar, 
         *outString = sdscat(*outString, g_ValueAlignNames[CTwVar_ValueAlign(_Var)]);
         return RET_STRING;
     }
+    case V_TAB:
+        *outString = sdscat(*outString, _Var->m_Tab);
+        return RET_STRING;
     default:
         CTwMgr_SetLastError(g_TwMgr, g_ErrUnknownAttrib);
         return RET_ERROR;
@@ -3236,6 +3248,18 @@ CTwBar *CTwBar_Create(const char *_Name)
     for( int k=0; k<4; ++k )
         Bar->m_ResizeFree[k] = 0;
 
+    Bar->m_Tabbed = false;
+    Bar->m_ActiveTab = sdsempty();
+    memset(&Bar->m_TabNames, 0, sizeof(Bar->m_TabNames));
+    memset(&Bar->m_TabLengths, 0, sizeof(Bar->m_TabLengths));
+    memset(&Bar->m_TabY0, 0, sizeof(Bar->m_TabY0));
+    memset(&Bar->m_TabTextObjs, 0, sizeof(Bar->m_TabTextObjs));
+    Bar->m_ShownTab = -1;
+    Bar->m_FirstTab = 0;
+    Bar->m_TabFollow = true;
+    Bar->m_HighlightTab = TW_TABRAIL_NONE;
+    memset(&Bar->m_TabRail, 0, sizeof(Bar->m_TabRail));
+
     Bar->m_TitleTextObj = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
     for( int g=0; g<TW_NUM_GLYPHS; ++g )
         Bar->m_GlyphTextObj[g] = g_TwMgr->m_Graph->NewTextObj(g_TwMgr->m_Graph);
@@ -3292,6 +3316,15 @@ void CTwBar_Destroy(CTwBar *_Bar)
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_HeadersTextObj);
     if( _Bar->m_PlotTextObj )
         g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_PlotTextObj);
+    for( size_t t=0; t<_Bar->m_TabTextObjs.count; ++t )
+        g_TwMgr->m_Graph->DeleteTextObj(g_TwMgr->m_Graph, _Bar->m_TabTextObjs.items[t]);
+    tw_da_free(&_Bar->m_TabTextObjs);
+    for( size_t t=0; t<_Bar->m_TabNames.count; ++t )
+        sdsfree(_Bar->m_TabNames.items[t]);
+    tw_da_free(&_Bar->m_TabNames);
+    tw_da_free(&_Bar->m_TabLengths);
+    tw_da_free(&_Bar->m_TabY0);
+    sdsfree(_Bar->m_ActiveTab);
     tw_da_free(&_Bar->m_HierTags);
     tw_da_free(&_Bar->m_CustomRecords);
     CEditInPlace_Free(&_Bar->m_EditInPlace); // no longer runs automatically - see CTwBar_Create's matching CEditInPlace_Init
@@ -3337,6 +3370,108 @@ static void CTwVarGroup_SetAlignRecursive(CTwVarGroup *_Group, bool _Labels, boo
     }
 }
 
+//  ---------------------------------------------------------------------------
+//  Tabbed bar ("tabbed" param): the variables are on pages, one shown at a time,
+//  picked on the tab rail at the bar's left edge (see TwTabRail.h). A variable or
+//  group names its page with the "tab" param; one that does not is on its group's.
+
+// Never the help bar's or a popup list's.
+static inline bool CTwBar_IsTabbed(const CTwBar *_Bar)
+{
+    return _Bar->m_Tabbed && !_Bar->m_IsHelpBar && !_Bar->m_IsPopupList;
+}
+
+// Width of the tab rail, 0 when the bar has none: the variables start that much
+// further right.
+static inline int CTwBar_TabRailWidth(const CTwBar *_Bar)
+{
+    return CTwBar_IsTabbed(_Bar) ? _Bar->m_Style.geometry.tab_rail_width_px : 0;
+}
+
+// Left edge of what the bar shows under its title, right of the tab rail.
+static inline int CTwBar_ContentX0(const CTwBar *_Bar)
+{
+    return _Bar->m_PosX + CTwBar_TabRailWidth(_Bar);
+}
+
+// The tab _Var is on, its group being on _Inherited (NULL: none).
+static inline const char *CTwVar_EffectiveTab(const CTwVar *_Var, const char *_Inherited)
+{
+    return sdslen(_Var->m_Tab)>0 ? _Var->m_Tab : _Inherited;
+}
+
+// Whether the page of tab _Tab shows _Var, its group being on _Inherited: a
+// variable on that tab, or a group that is, or that has something on it.
+static bool CTwVar_ShownOnTab(const CTwVar *_Var, const char *_Inherited, const char *_Tab)
+{
+    const char *Tab = CTwVar_EffectiveTab(_Var, _Inherited);
+    if( Tab!=NULL && strcmp(Tab, _Tab)==0 )
+        return true;
+    if( CTwVar_IsGroup(_Var) )
+    {
+        const CTwVarGroup *Grp = (const CTwVarGroup *)_Var;
+        for( size_t i=0; i<Grp->m_Vars.count; ++i )
+            if( Grp->m_Vars.items[i]->m_Visible && CTwVar_ShownOnTab(Grp->m_Vars.items[i], Tab, _Tab) )
+                return true;
+    }
+    return false;
+}
+
+// The tabs of _Grp's visible variables, in the order they are met, appended to
+// _Tabs unless there already. The tabs of a bar are those of its root.
+static void CTwVarGroup_CollectTabs(const CTwVarGroup *_Grp, const char *_Inherited, CSdsArray *_Tabs)
+{
+    for( size_t i=0; i<_Grp->m_Vars.count; ++i )
+    {
+        const CTwVar *Var = _Grp->m_Vars.items[i];
+        if( !Var->m_Visible )
+            continue;
+        const char *Tab = CTwVar_EffectiveTab(Var, _Inherited);
+        if( Tab!=NULL )
+        {
+            size_t t = 0;
+            while( t<_Tabs->count && strcmp(_Tabs->items[t], Tab)!=0 )
+                ++t;
+            if( t==_Tabs->count )
+                tw_da_append(_Tabs, sdsnew(Tab));
+        }
+        if( CTwVar_IsGroup(Var) )
+            CTwVarGroup_CollectTabs((const CTwVarGroup *)Var, Tab, _Tabs);
+    }
+}
+
+// The page shown: "activetab" if there is such a tab, else the first; -1 without tabs.
+static int ShownTabIndex(const CSdsArray *_Tabs, const char *_ActiveTab)
+{
+    for( size_t t=0; t<_Tabs->count; ++t )
+        if( strcmp(_Tabs->items[t], _ActiveTab)==0 )
+            return (int)t;
+    return _Tabs->count>0 ? 0 : -1;
+}
+
+// What the bar's rows are filtered by: NULL (all shown) on a bar without tabs,
+// else the shown page's tab, "" when there are no tabs and so nothing to show.
+// Valid after CTwBar_Update.
+static const char *CTwBar_PageFilter(const CTwBar *_Bar)
+{
+    if( !CTwBar_IsTabbed(_Bar) )
+        return NULL;
+    return (_Bar->m_ShownTab>=0 && _Bar->m_ShownTab<(int)_Bar->m_TabNames.count) ? _Bar->m_TabNames.items[_Bar->m_ShownTab] : "";
+}
+
+// After the page shown has changed: it opens at its top, and its tab is
+// scrolled into view on the rail.
+static void CTwBar_PageChanged(CTwBar *_Bar)
+{
+    CTwBar_StopEditInPlace(_Bar);
+    _Bar->m_FirstLine = 0;
+    _Bar->m_HighlightedLine = -1;
+    _Bar->m_TabFollow = true;
+    CTwBar_NotUpToDate(_Bar);
+}
+
+//  ---------------------------------------------------------------------------
+
 enum EBarAttribs
 {
     BAR_LABEL = 1,
@@ -3366,7 +3501,9 @@ enum EBarAttribs
     BAR_BUTTON_ALIGN,
     BAR_SNAP,
     BAR_LABEL_ALIGN,
-    BAR_VALUE_ALIGN
+    BAR_VALUE_ALIGN,
+    BAR_TABBED,
+    BAR_ACTIVE_TAB
 };
 
 int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
@@ -3429,6 +3566,10 @@ int CTwBar_HasAttrib(const CTwBar *_Bar, const char *_Attrib, bool *_HasValue)
         return BAR_LABEL_ALIGN;
     else if( _stricmp(_Attrib, "valuealign")==0 )
         return BAR_VALUE_ALIGN;
+    else if( _stricmp(_Attrib, "tabbed")==0 )
+        return BAR_TABBED;
+    else if( _stricmp(_Attrib, "activetab")==0 )
+        return BAR_ACTIVE_TAB;
 
     return 0; // not found
 }
@@ -3809,6 +3950,19 @@ int CTwBar_SetAttrib(CTwBar *_Bar, int _AttribID, const char *_Value)
         return CTwMgr_SetAttrib(g_TwMgr, MGR_COLOR_SCHEME, _Value);
     case BAR_SNAP:
         return SetBoolAttrib(&_Bar->m_Snap, _Value, _Bar, false);
+    case BAR_TABBED:
+    {
+        bool Was = _Bar->m_Tabbed;
+        if( !SetBoolAttrib(&_Bar->m_Tabbed, _Value, _Bar, false) )
+            return 0;
+        if( _Bar->m_Tabbed!=Was )
+            CTwBar_PageChanged(_Bar);
+        return 1;
+    }
+    case BAR_ACTIVE_TAB:
+        _Bar->m_ActiveTab = sdscpy(_Bar->m_ActiveTab, _Value!=NULL ? _Value : "");
+        CTwBar_PageChanged(_Bar);
+        return 1;
     case BAR_LABEL_ALIGN:
         if( _Value==NULL || strlen(_Value)==0 )
         {
@@ -3985,6 +4139,22 @@ ERetType CTwBar_GetAttrib(const CTwBar *_Bar, int _AttribID, CDoubleArray *outDo
     case BAR_SNAP:
         tw_da_append(outDoubles, _Bar->m_Snap);
         return RET_DOUBLE;
+    case BAR_TABBED:
+        tw_da_append(outDoubles, _Bar->m_Tabbed);
+        return RET_DOUBLE;
+    case BAR_ACTIVE_TAB:
+    {
+        // Worked out afresh: the tabs kept by CTwBar_Update may be older than the variables.
+        CSdsArray Tabs = {0};
+        CTwVarGroup_CollectTabs(&_Bar->m_VarRoot, NULL, &Tabs);
+        int t = ShownTabIndex(&Tabs, _Bar->m_ActiveTab);
+        if( t>=0 )
+            *outString = sdscat(*outString, Tabs.items[t]);
+        for( size_t i=0; i<Tabs.count; ++i )
+            sdsfree(Tabs.items[i]);
+        tw_da_free(&Tabs);
+        return RET_STRING;
+    }
     case BAR_LABEL_ALIGN:
         *outString = sdscat(*outString, _Bar->m_LabelAlignRight ? "right" : "left");
         return RET_STRING;
@@ -4645,7 +4815,7 @@ static void CTwBar_DrawMultilineWidgets(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
-void CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_CurrLine, int _CurrLevel, const CTwVar *_Var, int _First, int _Last)
+void CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_CurrLine, int _CurrLevel, const CTwVar *_Var, const char *_Tab, int _First, int _Last)
 {
     assert(_Var!=NULL);
     if( !_Var->m_IsRoot )
@@ -4677,10 +4847,12 @@ void CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_CurrLine, int _CurrLevel, const 
     if( CTwVar_IsGroup(_Var) )
     {
         const CTwVarGroup *Grp = (const CTwVarGroup *)_Var;
+        const char *Page = CTwBar_PageFilter(_Bar);
+        const char *Tab = CTwVar_EffectiveTab(_Var, _Tab);
         if( Grp->m_Open )
             for( size_t i=0; i<Grp->m_Vars.count; ++i )
-                if( Grp->m_Vars.items[i]->m_Visible )
-                    CTwBar_BrowseHierarchy(_Bar, _CurrLine, _CurrLevel+1, Grp->m_Vars.items[i], _First, _Last);
+                if( Grp->m_Vars.items[i]->m_Visible && (Page==NULL || CTwVar_ShownOnTab(Grp->m_Vars.items[i], Tab, Page)) )
+                    CTwBar_BrowseHierarchy(_Bar, _CurrLine, _CurrLevel+1, Grp->m_Vars.items[i], Tab, _First, _Last);
         if( _Bar->m_HierTags.count>0 )
             _Bar->m_HierTags.items[_Bar->m_HierTags.count-1].m_Closing = true;
     }
@@ -5326,7 +5498,7 @@ static void CTwBar_ResizeEnd(CTwBar *_Bar, bool _Left, bool _Top)
         return;
     const int *f = _Bar->m_ResizeFree;
     // The smallest size CTwBar_Update allows; a snap that would go below it is skipped.
-    const int minSize[2] = { 8*_Bar->m_Font->m_CharHeight, 5*_Bar->m_Font->m_CharHeight };
+    const int minSize[2] = { 8*_Bar->m_Font->m_CharHeight+CTwBar_TabRailWidth(_Bar), 5*_Bar->m_Font->m_CharHeight };
     const bool lowEdge[2] = { _Left, _Top };
     int r[4] = { f[0], f[1], f[2], f[3] };
     for( int a=0; a<2; ++a )
@@ -5407,6 +5579,62 @@ static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _Xm, 
     CTwBar_DrawGlyphInRect(_Bar, _Glyph, _Xm, _Ym, _Xm+_Wm+1, _Ym+_Wm, _Color);
 }
 
+// Rows of the tab rail the tabs and arrows go in, bar-relative: under the title,
+// above the bottom-left resize corner.
+static void CTwBar_TabRailRows(const CTwBar *_Bar, int *_Y0, int *_Y1)
+{
+    *_Y0 = _Bar->m_Style.geometry.title_height_px + _Bar->m_Style.geometry.tab_gap_px;
+    *_Y1 = _Bar->m_Height - _Bar->m_Font->m_CharHeight;
+}
+
+// Rebuilds the tabs of a tabbed bar: which there are, the page shown, their names
+// turned to read bottom to top, and where they go on the rail. Called by
+// CTwBar_Update before the rows are listed, between BeginDraw and EndDraw.
+static void CTwBar_UpdateTabs(CTwBar *_Bar)
+{
+    for( size_t t=0; t<_Bar->m_TabNames.count; ++t )
+        sdsfree(_Bar->m_TabNames.items[t]);
+    _Bar->m_TabNames.count = 0;
+    _Bar->m_TabLengths.count = 0;
+    _Bar->m_ShownTab = -1;
+    memset(&_Bar->m_TabRail, 0, sizeof(_Bar->m_TabRail));
+    if( !CTwBar_IsTabbed(_Bar) )
+        return;
+
+    CTwVarGroup_CollectTabs(&_Bar->m_VarRoot, NULL, &_Bar->m_TabNames);
+    _Bar->m_ShownTab = ShownTabIndex(&_Bar->m_TabNames, _Bar->m_ActiveTab);
+    int n = (int)_Bar->m_TabNames.count;
+
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    const TwStyleGeometry *G = &_Bar->m_Style.geometry;
+    int side = G->tab_rail_width_px, gap = G->tab_gap_px, pad = G->tab_pad_px;
+    int y0, y1;
+    CTwBar_TabRailRows(_Bar, &y0, &y1);
+    // A name too long for the rail with both arrows shown is cut short.
+    int maxText = max(y1-y0 - 2*(side+gap) - 2*pad, _Bar->m_Font->m_CharHeight);
+    while( _Bar->m_TabTextObjs.count<(size_t)n )
+        tw_da_append(&_Bar->m_TabTextObjs, Gr->NewTextObj(Gr));
+    tw_da_resize(&_Bar->m_TabY0, (size_t)n);
+    for( int t=0; t<n; ++t )
+    {
+        sds Name = sdsdup(_Bar->m_TabNames.items[t]);
+        int Width = ClampText(&Name, _Bar->m_Font, maxText);
+        const char *NameC = Name;
+        Gr->BuildText(Gr, _Bar->m_TabTextObjs.items[t], &NameC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
+        Gr->RotateText(Gr, _Bar->m_TabTextObjs.items[t]);
+        sdsfree(Name);
+        tw_da_append(&_Bar->m_TabLengths, Width+2*pad);
+        _Bar->m_TabY0.items[t] = 0;
+    }
+
+    const int *len = _Bar->m_TabLengths.items;
+    if( _Bar->m_TabFollow )
+        _Bar->m_FirstTab = TwTabRail_ScrollToShow(y0, y1, side, gap, len, n, _Bar->m_FirstTab, _Bar->m_ShownTab);
+    _Bar->m_TabFollow = false;
+    _Bar->m_FirstTab = TwTabRail_ClampFirst(y0, y1, side, gap, len, n, _Bar->m_FirstTab);
+    TwTabRail_Layout(y0, y1, side, gap, len, n, _Bar->m_FirstTab, _Bar->m_TabY0.items, &_Bar->m_TabRail);
+}
+
 void CTwBar_Update(CTwBar *_Bar)
 {
     assert(_Bar->m_UpToDate==false);
@@ -5444,9 +5672,9 @@ void CTwBar_Update(CTwBar *_Bar)
                 _Bar->m_Width = vpw;
                 Modif = true;
             }
-            if( _Bar->m_Width<8*_Bar->m_Font->m_CharHeight )
+            if( _Bar->m_Width<8*_Bar->m_Font->m_CharHeight+CTwBar_TabRailWidth(_Bar) )
             {
-                _Bar->m_Width = 8*_Bar->m_Font->m_CharHeight;
+                _Bar->m_Width = 8*_Bar->m_Font->m_CharHeight+CTwBar_TabRailWidth(_Bar);
                 Modif = true;
             }
             if( _Bar->m_Height>vph && _Bar->m_Contained )
@@ -5476,9 +5704,9 @@ void CTwBar_Update(CTwBar *_Bar)
             _Bar->m_ValuesWidth = 2*_Bar->m_Font->m_CharHeight;
             Modif = true;
         }
-        if( _Bar->m_ValuesWidth>_Bar->m_Width-4*_Bar->m_Font->m_CharHeight )
+        if( _Bar->m_ValuesWidth>_Bar->m_Width-4*_Bar->m_Font->m_CharHeight-CTwBar_TabRailWidth(_Bar) )
         {
-            _Bar->m_ValuesWidth = _Bar->m_Width-4*_Bar->m_Font->m_CharHeight;
+            _Bar->m_ValuesWidth = _Bar->m_Width-4*_Bar->m_Font->m_CharHeight-CTwBar_TabRailWidth(_Bar);
             Modif = true;
         }
         if (ValuesWidthFit)
@@ -5497,7 +5725,7 @@ void CTwBar_Update(CTwBar *_Bar)
     if( !_Bar->m_IsPopupList )
     {
         //_Bar->m_VarX0 = 2*_Bar->m_Font->m_CharHeight+_Bar->m_Sep;
-        _Bar->m_VarX0 = _Bar->m_Style.geometry.content_left_inset_px + (_Bar->m_Sep-1);
+        _Bar->m_VarX0 = CTwBar_TabRailWidth(_Bar) + _Bar->m_Style.geometry.content_left_inset_px + (_Bar->m_Sep-1);
         //_Bar->m_VarX2 = _Bar->m_Width - 4;
         _Bar->m_VarX2 = _Bar->m_Width - _Bar->m_Style.geometry.content_right_inset_px - (_Bar->m_Sep-1);
         _Bar->m_VarX1 = _Bar->m_VarX2 - _Bar->m_ValuesWidth;
@@ -5527,6 +5755,8 @@ void CTwBar_Update(CTwBar *_Bar)
         _Bar->m_VarY2 = _Bar->m_Height-1;
     }
 
+    CTwBar_UpdateTabs(_Bar);
+
     int visible_row_count = (_Bar->m_VarY1-_Bar->m_VarY0+1)/(_Bar->m_Font->m_CharHeight+_Bar->m_LineSep);
     if( visible_row_count<= 0 )
         visible_row_count = 1;
@@ -5534,7 +5764,7 @@ void CTwBar_Update(CTwBar *_Bar)
     if( !_Bar->m_IsMinimized )
     {
         int LineNum = 0;
-        CTwBar_BrowseHierarchy(_Bar, &LineNum, 0, &_Bar->m_VarRoot.m_Base, _Bar->m_FirstLine, _Bar->m_FirstLine+visible_row_count); // add a dummy tag at the end to avoid wrong 'tag-closing' problems
+        CTwBar_BrowseHierarchy(_Bar, &LineNum, 0, &_Bar->m_VarRoot.m_Base, NULL, _Bar->m_FirstLine, _Bar->m_FirstLine+visible_row_count); // add a dummy tag at the end to avoid wrong 'tag-closing' problems
         if( (int)_Bar->m_HierTags.count>visible_row_count )
             tw_da_resize(&_Bar->m_HierTags, (size_t)visible_row_count); // remove the last dummy tag
         _Bar->m_NbHierLines = LineNum;
@@ -5724,7 +5954,7 @@ void CTwBar_Update(CTwBar *_Bar)
                 _Bar->m_ShortcutLine = _Bar->m_HighlightedLine;
             }
         }
-        ClampText(&Shortcut, _Bar->m_Font, _Bar->m_Width-3*_Bar->m_Font->m_CharHeight);
+        ClampText(&Shortcut, _Bar->m_Font, _Bar->m_Width-3*_Bar->m_Font->m_CharHeight-CTwBar_TabRailWidth(_Bar));
         const char *ShortcutC = Shortcut;
         Gr->BuildText(Gr, _Bar->m_ShortcutTextObj, &ShortcutC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
         sdsfree(Shortcut);
@@ -5732,7 +5962,7 @@ void CTwBar_Update(CTwBar *_Bar)
         // build headers text
         if (_Bar->m_HighlightLabelsHeader || _Bar->m_HighlightValuesHeader) {
             sds HeadersText = sdsnew("Fit column content");
-            ClampText(&HeadersText, _Bar->m_Font, _Bar->m_Width-3*_Bar->m_Font->m_CharHeight);
+            ClampText(&HeadersText, _Bar->m_Font, _Bar->m_Width-3*_Bar->m_Font->m_CharHeight-CTwBar_TabRailWidth(_Bar));
             const char *HeadersTextC = HeadersText;
             Gr->BuildText(Gr, _Bar->m_HeadersTextObj, &HeadersTextC, NULL, NULL, 1, _Bar->m_Font, 0, 0);
             sdsfree(HeadersText);
@@ -5751,19 +5981,32 @@ void CTwBar_Update(CTwBar *_Bar)
 // Square title-bar button of side _Wm with its top-left corner at (_Xm,_Ym):
 // the fill inside the frame, and the frame with its shadow. Separate because
 // minimized-bar icons draw them in different passes (DRAW_BG / DRAW_CONTENT).
+// A button box whose frame runs from (_X0,_Y0) to (_X1,_Y1): the fill inside the
+// frame, and the frame with its shadow. Square title buttons and the tabs of a
+// tab rail are drawn with them.
+static void DrawBoxFill(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, color32 _Color)
+{
+    _Gr->DrawRect(_Gr, _X0+1, _Y0+1, _X1-1, _Y1, _Color, _Color, _Color, _Color);
+}
+
+static void DrawBoxOutline(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, color32 _Line, color32 _Shadow)
+{
+    _Gr->DrawLine(_Gr, _X0, _Y0, _X1, _Y0, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _X1, _Y0, _X1, _Y1, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _X1, _Y1, _X0, _Y1, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _X0, _Y1, _X0, _Y0, _Line, _Line, false);
+    _Gr->DrawLine(_Gr, _X1+1, _Y0+1, _X1+1, _Y1+1, _Shadow, _Shadow, false);
+    _Gr->DrawLine(_Gr, _X1+1, _Y1+1, _X0, _Y1+1, _Shadow, _Shadow, false);
+}
+
 static void DrawButtonFill(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 _Color)
 {
-    _Gr->DrawRect(_Gr, _Xm+1, _Ym+1, _Xm+_Wm-1, _Ym+_Wm, _Color, _Color, _Color, _Color);
+    DrawBoxFill(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym+_Wm, _Color);
 }
 
 static void DrawButtonOutline(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 _Line, color32 _Shadow)
 {
-    _Gr->DrawLine(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym, _Line, _Line, false);
-    _Gr->DrawLine(_Gr, _Xm+_Wm, _Ym, _Xm+_Wm, _Ym+_Wm, _Line, _Line, false);
-    _Gr->DrawLine(_Gr, _Xm+_Wm, _Ym+_Wm, _Xm, _Ym+_Wm, _Line, _Line, false);
-    _Gr->DrawLine(_Gr, _Xm, _Ym+_Wm, _Xm, _Ym, _Line, _Line, false);
-    _Gr->DrawLine(_Gr, _Xm+_Wm+1, _Ym+1, _Xm+_Wm+1, _Ym+1+_Wm, _Shadow, _Shadow, false);
-    _Gr->DrawLine(_Gr, _Xm+_Wm+1, _Ym+1+_Wm, _Xm, _Ym+1+_Wm, _Shadow, _Shadow, false);
+    DrawBoxOutline(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym+_Wm, _Line, _Shadow);
 }
 
 // Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a triangle,
@@ -5786,16 +6029,103 @@ static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _P
         DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, bottom, top, _Color, fill);
 }
 
+// One arrow of the tab rail: a square button like the title's minimize one,
+// centred in the rail's width at bar-relative row _Y0.
+static void CTwBar_DrawTabRailArrow(CTwBar *_Bar, int _Y0, bool _Down, bool _Highlight)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    int side = _Bar->m_Style.geometry.tab_rail_width_px;
+    int wm = TitleBtnSide(_Bar->m_Font->m_CharHeight);
+    int xm = _Bar->m_PosX + (side-wm)/2 - 1;
+    int ym = _Bar->m_PosY + _Y0 + (side-wm)/2 - 1;
+    DrawButtonFill(Gr, xm, ym, wm, _Highlight ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+    DrawButtonOutline(Gr, xm, ym, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+    DrawButtonTriangle(Gr, xm, ym, wm, _Down, true, _Bar->m_ColTitleText);
+}
+
+// The tab rail of a tabbed bar, at its left edge under the title. Its background
+// is the title's gradient turned on its side (_ColBg1, _ColBg2: the bar's
+// background colors it blends into), left out under the shown tab, which so
+// merges with its page. The other tabs are drawn as buttons. Each name reads
+// bottom to top; the arrows show only while tabs are hidden on their side.
+static void CTwBar_DrawTabRail(CTwBar *_Bar, int _DrawPart, color32 _ColBg1, color32 _ColBg2)
+{
+    if( !CTwBar_IsTabbed(_Bar) )
+        return;
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    const TwTabRailLayout *L = &_Bar->m_TabRail;
+    const CTexFont *Font = _Bar->m_Font;
+    int side = _Bar->m_Style.geometry.tab_rail_width_px;
+    int x0 = _Bar->m_PosX, x1 = _Bar->m_PosX+side-1;
+    int top = _Bar->m_PosY+_Bar->m_Style.geometry.title_height_px, bottom = _Bar->m_PosY+_Bar->m_Height-1;
+    int t = _Bar->m_ShownTab;
+    bool shown = t>=L->m_First && t<L->m_First+L->m_Count;
+    // The rail is drawn in two pieces around the shown tab, or in one.
+    int pieces[2][2] = { { top, bottom }, { 0, -1 } };
+    if( shown )
+    {
+        pieces[0][1] = _Bar->m_PosY+_Bar->m_TabY0.items[t]-1;
+        pieces[1][0] = _Bar->m_PosY+_Bar->m_TabY0.items[t]+_Bar->m_TabLengths.items[t];
+        pieces[1][1] = bottom;
+    }
+
+    for( int p=0; p<2; ++p )
+    {
+        int ya = pieces[p][0], yb = pieces[p][1];
+        if( yb<ya )
+            continue;
+        if( _DrawPart&DRAW_BG )
+        {
+            // The bar's background along the rail's right edge goes from _ColBg2 at
+            // the top to _ColBg1 at the bottom.
+            float span = (float)max(bottom-top, 1);
+            color32 ra = ColorBlend(_ColBg2, _ColBg1, (float)(ya-top)/span);
+            color32 rb = ColorBlend(_ColBg2, _ColBg1, (float)(yb-top)/span);
+            Gr->DrawRect(Gr, x0, ya, x1, yb, _Bar->m_ColTitleBg, ra, _Bar->m_ColTitleBg, rb);
+        }
+        if( _DrawPart&DRAW_CONTENT )
+        {
+            const color32 COL0 = 0x50ffffff;    // the title's light top edge, turned
+            const color32 COL1 = 0x501f1f1f;
+            Gr->DrawRect(Gr, x0, ya, x0+1, yb, COL0, COL1, COL0, COL1);
+        }
+    }
+    if( !(_DrawPart&DRAW_CONTENT) )
+        return;
+
+    for( int i=L->m_First; i<L->m_First+L->m_Count; ++i )
+    {
+        int ty0 = _Bar->m_PosY+_Bar->m_TabY0.items[i];
+        int len = _Bar->m_TabLengths.items[i];
+        color32 colText = _Bar->m_ColTitleText;
+        if( i!=t )
+        {
+            DrawBoxFill(Gr, x0+1, ty0, x1-1, ty0+len-2, (i==_Bar->m_HighlightTab && _Bar->m_DrawHandles) ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+            DrawBoxOutline(Gr, x0+1, ty0, x1-1, ty0+len-2, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+            colText = (colText&0xffffff)|0xb0000000;
+        }
+        // Turned a quarter, the text's capitals are centred across the rail as
+        // CTwBar_DrawGlyphInRect centres them vertically, and its length along the tab.
+        int x = x0 + side/2 - (Font->m_Baseline - Font->m_CapHeight/2);
+        int y = ty0 + len - _Bar->m_Style.geometry.tab_pad_px;
+        Gr->DrawText(Gr, _Bar->m_TabTextObjs.items[i], x, y, colText, 0);
+    }
+    if( L->m_Up )
+        CTwBar_DrawTabRailArrow(_Bar, L->m_UpY0, false, _Bar->m_HighlightTab==TW_TABRAIL_UP && _Bar->m_DrawHandles);
+    if( L->m_Down )
+        CTwBar_DrawTabRailArrow(_Bar, L->m_DownY0, true, _Bar->m_HighlightTab==TW_TABRAIL_DOWN && _Bar->m_DrawHandles);
+}
+
 void CTwBar_DrawHierHandle(CTwBar *_Bar)
 {
     assert(_Bar->m_Font);
     ITwGraph *Gr = g_TwMgr->m_Graph;
 
     //int x0 = _Bar->m_PosX+_Bar->m_Font->m_CharHeight+1;
-    int x0 = _Bar->m_PosX+3;
+    int x0 = CTwBar_ContentX0(_Bar)+3;
     //int x2 = _Bar->m_PosX+_Bar->m_VarX0-5;
     //int x2 = _Bar->m_PosX+3*_Bar->m_Font->m_CharWidth[(int)' ']-2;
-    int x2 = _Bar->m_PosX+_Bar->m_Font->m_CharHeight-3;
+    int x2 = CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight-3;
     if( x2-x0<4 )
         x2 = x0+4;
     if( (x2-x0)&1 )
@@ -5992,7 +6322,7 @@ static bool CTwBar_BlockPlaceAt(const CTwBar *_Bar, int _Line, CTwBlockPlace *_P
 // show a read-only variable's "no" cursor).
 static bool CTwBar_BlockAt(const CTwBar *_Bar, int _X, int _Y, CTwBlockPlace *_P)
 {
-    if( _X<=_Bar->m_PosX+2 || _X>=_Bar->m_PosX+_Bar->m_VarX2 )
+    if( _X<=CTwBar_ContentX0(_Bar)+2 || _X>=_Bar->m_PosX+_Bar->m_VarX2 )
         return false;
     for( int h=0; h<(int)_Bar->m_HierTags.count; ++h )
         if( CTwBar_BlockPlaceAt(_Bar, h, _P) && _Y>=_P->m_VisY0 && _Y<=min(_P->m_Block.y1+_Bar->m_LineSep, _Bar->m_PosY+_Bar->m_VarY1) )
@@ -6733,6 +7063,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             Gr->DrawRect(Gr, _Bar->m_PosX, y, _Bar->m_PosX+_Bar->m_Width-1, _Bar->m_PosY+_Bar->m_Height-1, colBg2, colBg1, colBg1, colBg);
             //Gr->DrawRect(Gr, _Bar->m_PosX, y, _Bar->m_PosX+_Bar->m_VarX0-5, _Bar->m_PosY+_Bar->m_Height-1, _Bar->m_ColHierBg, _Bar->m_ColHierBg, _Bar->m_ColHierBg, _Bar->m_ColHierBg);
             Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_VarX2+3, y, _Bar->m_PosX+_Bar->m_Width-1, _Bar->m_PosY+_Bar->m_Height-1, _Bar->m_ColHierBg, _Bar->m_ColHierBg, _Bar->m_ColHierBg, _Bar->m_ColHierBg);
+            CTwBar_DrawTabRail(_Bar, DRAW_BG, colBg1, colBg2);
         }
 
         if( _DrawPart&DRAW_CONTENT )
@@ -6749,10 +7080,10 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         && !CTwVar_IsCustom(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var) ) ) )
             {
                 int y0 = CTwBar_LayoutRowY(_Bar, _Bar->m_HighlightedLine);
-                Gr->DrawRect(Gr, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, _Bar->m_ColHighBg0, _Bar->m_ColHighBg0, _Bar->m_ColHighBg1, _Bar->m_ColHighBg1);
+                Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, _Bar->m_ColHighBg0, _Bar->m_ColHighBg0, _Bar->m_ColHighBg1, _Bar->m_ColHighBg1);
                 int eps = (g_TwMgr->m_GraphAPI==TW_OPENGL || g_TwMgr->m_GraphAPI==TW_OPENGL_CORE) ? 1 : 0;
                 if( !_Bar->m_EditInPlace.m_Active )
-                    Gr->DrawLine(Gr, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+_Bar->m_Font->m_CharHeight+_Bar->m_LineSep-1+eps, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight+_Bar->m_LineSep-1+eps, _Bar->m_ColUnderline, _Bar->m_ColUnderline, false);
+                    Gr->DrawLine(Gr, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+_Bar->m_Font->m_CharHeight+_Bar->m_LineSep-1+eps, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight+_Bar->m_LineSep-1+eps, _Bar->m_ColUnderline, _Bar->m_ColUnderline, false);
             }
             else if( HasHighlightedLine && !CTwVar_IsGroup(_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var) )
             {
@@ -6761,9 +7092,9 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                 CTwVarAtom *Atom = ((CTwVarAtom *)_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Var);
                 if( !IsCustomType(Atom->m_Type)
                     && !(Atom->m_Type==TW_TYPE_BUTTON && Atom->m_Val.m_Button.m_Callback==NULL) )
-                    Gr->DrawRect(Gr, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, col, col, col, col);
+                    Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, _Bar->m_PosX+_Bar->m_VarX2, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, col, col, col, col);
                 else
-                    Gr->DrawRect(Gr, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level+4, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, col, col, col, col);
+                    Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level, y0+1, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px+group_indent_px*_Bar->m_HierTags.items[_Bar->m_HighlightedLine].m_Level+4, y0+_Bar->m_Font->m_CharHeight-1+_Bar->m_LineSep-1, col, col, col, col);
             }
             color32 clight = 0x5FFFFFFF; // bar contour
             Gr->DrawLine(Gr, _Bar->m_PosX, _Bar->m_PosY, _Bar->m_PosX, _Bar->m_PosY+_Bar->m_Height, clight, clight, false);
@@ -6778,6 +7109,8 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Width, _Bar->m_PosY, _Bar->m_PosX+_Bar->m_Width+dshad, _Bar->m_PosY+dshad, 0, 0, cshad, 0);
             Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Width, _Bar->m_PosY+dshad+1, _Bar->m_PosX+_Bar->m_Width+dshad, _Bar->m_PosY+_Bar->m_Height-1, cshad, 0, cshad, 0);
             PERF( DT = Timer.GetTime(); printf("Bg=%.4fms ", 1000.0*DT); )
+
+            CTwBar_DrawTabRail(_Bar, DRAW_CONTENT, colBg1, colBg2);
 
             // Draw hierarchy handle
             PERF( Timer.Reset(); )
@@ -6800,7 +7133,7 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
 
             // Draw labels
             PERF( Timer.Reset(); )
-            Gr->DrawText(Gr, _Bar->m_LabelsTextObj, _Bar->m_PosX+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px, _Bar->m_PosY+_Bar->m_VarY0, 0 /*_Bar->m_ColLabelText*/, 0);
+            Gr->DrawText(Gr, _Bar->m_LabelsTextObj, CTwBar_ContentX0(_Bar)+group_indent_px+_Bar->m_Style.geometry.label_origin_after_indent_px, _Bar->m_PosY+_Bar->m_VarY0, 0 /*_Bar->m_ColLabelText*/, 0);
             PERF( DT = Timer.GetTime(); printf("Labels=%.4fms ", 1000.0*DT); )
 
             // Draw values
@@ -7045,14 +7378,14 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
             if( _Bar->m_HighlightedLine>=0 && _Bar->m_HighlightedLine==_Bar->m_ShortcutLine && !_Bar->m_IsPopupList && !_Bar->m_EditInPlace.m_Active )
             {
                 PERF( Timer.Reset(); )  
-                Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
-                Gr->DrawText(Gr, _Bar->m_ShortcutTextObj, _Bar->m_PosX+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
+                Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
+                Gr->DrawText(Gr, _Bar->m_ShortcutTextObj, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
                 PERF( DT = Timer.GetTime(); printf("Shortcut=%.4fms ", 1000.0*DT); )
             }
             else if( (_Bar->m_HighlightLabelsHeader || _Bar->m_HighlightValuesHeader) && !_Bar->m_IsPopupList && !_Bar->m_EditInPlace.m_Active )
             {
-                Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
-                Gr->DrawText(Gr, _Bar->m_HeadersTextObj, _Bar->m_PosX+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
+                Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
+                Gr->DrawText(Gr, _Bar->m_HeadersTextObj, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
             }
             else if( _Bar->m_IsHelpBar )
             {
@@ -7071,8 +7404,8 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                     if( (float)TwGetTimeSeconds()>g_TwMgr->m_KeyPressedTime+1.0f ) // draw key pressed at least 1 second
                         sdsclear(g_TwMgr->m_KeyPressedStr);
                     PERF( Timer.Reset(); )  
-                    Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
-                    Gr->DrawText(Gr, g_TwMgr->m_KeyPressedTextObj, _Bar->m_PosX+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
+                    Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
+                    Gr->DrawText(Gr, g_TwMgr->m_KeyPressedTextObj, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColShortcutText, 0);
                     PERF( DT = Timer.GetTime(); printf("KeyPressed=%.4fms ", 1000.0*DT); )  
                 }
                 else
@@ -7090,8 +7423,8 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
                         g_TwMgr->m_InfoBuildText = false;
                     }
                     PERF( Timer.Reset(); )  
-                    Gr->DrawRect(Gr, _Bar->m_PosX+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
-                    Gr->DrawText(Gr, g_TwMgr->m_InfoTextObj, _Bar->m_PosX+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColInfoText, 0);
+                    Gr->DrawRect(Gr, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight-2, _Bar->m_PosY+_Bar->m_VarY1+1+_Bar->m_Font->m_CharHeight, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg, _Bar->m_ColShortcutBg);
+                    Gr->DrawText(Gr, g_TwMgr->m_InfoTextObj, CTwBar_ContentX0(_Bar)+_Bar->m_Font->m_CharHeight, _Bar->m_PosY+_Bar->m_VarY1+1, _Bar->m_ColInfoText, 0);
                     PERF( DT = Timer.GetTime(); printf("Info=%.4fms ", 1000.0*DT); )
                 }
             }
@@ -7247,6 +7580,66 @@ void CTwBar_Draw(CTwBar *_Bar, int _DrawPart)
 
 //  ---------------------------------------------------------------------------
 
+// The tab or rail arrow under (_X,_Y), TW_TABRAIL_NONE elsewhere and on a bar
+// without tabs.
+static int CTwBar_TabRailAt(const CTwBar *_Bar, int _X, int _Y)
+{
+    if( !CTwBar_IsTabbed(_Bar) || _Bar->m_IsMinimized || _X<_Bar->m_PosX || _X>=_Bar->m_PosX+CTwBar_TabRailWidth(_Bar) )
+        return TW_TABRAIL_NONE;
+    return TwTabRail_HitTest(&_Bar->m_TabRail, _Bar->m_TabY0.items, _Bar->m_TabLengths.items, _Y-_Bar->m_PosY);
+}
+
+// Shows the page of tab _Tab (a copy is kept, so it may point into a variable).
+static void CTwBar_ShowTab(CTwBar *_Bar, const char *_Tab)
+{
+    _Bar->m_ActiveTab = sdscpy(_Bar->m_ActiveTab, _Tab);
+    CTwBar_PageChanged(_Bar);
+}
+
+// Scrolls the tab rail by _Delta tabs, as far as there are tabs hidden that way.
+static void CTwBar_ScrollTabRail(CTwBar *_Bar, int _Delta)
+{
+    if( (_Delta<0 && !_Bar->m_TabRail.m_Up) || (_Delta>0 && !_Bar->m_TabRail.m_Down) )
+        return;
+    _Bar->m_FirstTab += _Delta;
+    CTwBar_NotUpToDate(_Bar);
+}
+
+// A left button press on the tab rail: _Hit is what CTwBar_TabRailAt found there.
+// A held arrow keeps scrolling, as the manager repeats the press.
+static void CTwBar_TabRailPress(CTwBar *_Bar, int _Hit)
+{
+    if( _Hit==TW_TABRAIL_UP )
+        CTwBar_ScrollTabRail(_Bar, -1);
+    else if( _Hit==TW_TABRAIL_DOWN )
+        CTwBar_ScrollTabRail(_Bar, +1);
+    else if( _Hit>=0 && _Hit<(int)_Bar->m_TabNames.count && _Hit!=_Bar->m_ShownTab && !g_TwMgr->m_IsRepeatingMousePressed )
+        CTwBar_ShowTab(_Bar, _Bar->m_TabNames.items[_Hit]);
+}
+
+// The tab _Var is on, searched for under _Grp, which is on tab _Inherited. NULL
+// if it has none; *_Found tells whether it was under _Grp at all.
+static const char *CTwVarGroup_TabOf(const CTwVarGroup *_Grp, const char *_Inherited, const CTwVar *_Var, bool *_Found)
+{
+    for( size_t i=0; i<_Grp->m_Vars.count; ++i )
+    {
+        const CTwVar *Var = _Grp->m_Vars.items[i];
+        const char *Tab = CTwVar_EffectiveTab(Var, _Inherited);
+        if( Var==_Var )
+        {
+            *_Found = true;
+            return Tab;
+        }
+        if( CTwVar_IsGroup(Var) )
+        {
+            const char *Inner = CTwVarGroup_TabOf((const CTwVarGroup *)Var, Tab, _Var, _Found);
+            if( *_Found )
+                return Inner;
+        }
+    }
+    return NULL;
+}
+
 bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
 {
     assert(g_TwMgr->m_Graph && g_TwMgr->m_WndHeight>0 && g_TwMgr->m_WndWidth>0);
@@ -7287,10 +7680,17 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
             _Bar->m_HighlightValWidth = false;
             _Bar->m_HighlightLabelsHeader = false;
             _Bar->m_HighlightValuesHeader = false;
+            _Bar->m_HighlightTab = TW_TABRAIL_NONE;
             CTwBar_MultilineClearHighlights(_Bar); // set again below if the mouse is over one
             //if( InBar && _X>_Bar->m_PosX+_Bar->m_Font->m_CharHeight+1 && _X<_Bar->m_PosX+_Bar->m_VarX2 && _Y>=_Bar->m_PosY+_Bar->m_VarY0 && _Y<_Bar->m_PosY+_Bar->m_VarY1 )
             CTwVarAtom *HoveredMLAtom = InBar ? CTwBar_MultilineScrollbarAtomAt(_Bar, _X, _Y) : NULL;
-            if( InBar && (CTwBar_PlotHover(_Bar, _X, _Y) || CTwBar_PickerHover(_Bar, _X, _Y)) )
+            int TabHit = InBar ? CTwBar_TabRailAt(_Bar, _X, _Y) : TW_TABRAIL_NONE;
+            if( TabHit!=TW_TABRAIL_NONE )
+            {
+                _Bar->m_HighlightTab = TabHit;
+                ANT_SET_CURSOR(Arrow);
+            }
+            else if( InBar && (CTwBar_PlotHover(_Bar, _X, _Y) || CTwBar_PickerHover(_Bar, _X, _Y)) )
             {
                 // over a plot or a color picker: its own cursor and readout, no row highlight
             }
@@ -7319,7 +7719,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                     ANT_SET_CURSOR(Arrow);
                 }
             }
-            else if( InBar && _X>_Bar->m_PosX+2 && _X<_Bar->m_PosX+_Bar->m_VarX2 && _Y>=_Bar->m_PosY+_Bar->m_VarY0 && _Y<_Bar->m_PosY+_Bar->m_VarY1 )
+            else if( InBar && _X>CTwBar_ContentX0(_Bar)+2 && _X<_Bar->m_PosX+_Bar->m_VarX2 && _Y>=_Bar->m_PosY+_Bar->m_VarY0 && _Y<_Bar->m_PosY+_Bar->m_VarY1 )
             {   // mouse over var line
                 _Bar->m_HighlightedLine = CTwBar_LayoutRowAtY(_Bar, _Y);
                 if( _Bar->m_HighlightedLine>=(int)_Bar->m_HierTags.count )
@@ -7885,6 +8285,17 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
         // branch using it further below, next to the bar's own scrollbar handling).
         CTwVarAtom *ClickedMLAtom = CTwBar_MultilineScrollbarAtomAt(_Bar, _X, _Y);
 
+        int TabHit = _Bar->m_MouseDrag ? TW_TABRAIL_NONE : CTwBar_TabRailAt(_Bar, _X, _Y);
+        if( TabHit!=TW_TABRAIL_NONE && _Button==TW_MOUSE_LEFT )
+        {
+            if( _Pressed )
+            {
+                if( _Bar->m_EditInPlace.m_Active )
+                    CTwBar_EditInPlaceEnd(_Bar, true);
+                CTwBar_TabRailPress(_Bar, TabHit);
+            }
+            return true;
+        }
         if( CTwBar_PlotMouseButton(_Bar, _Button, _Pressed, _X, _Y) )
         {
             if( _Pressed && _Bar->m_EditInPlace.m_Active )
@@ -8450,6 +8861,12 @@ bool CTwBar_MouseWheel(CTwBar *_Bar, int _Pos, int _PrevPos, int _MouseX, int _M
     if( !_Bar->m_IsMinimized && _MouseX>=_Bar->m_PosX && _MouseX<_Bar->m_PosX+_Bar->m_Width && _MouseY>=_Bar->m_PosY && _MouseY<_Bar->m_PosY+_Bar->m_Height )
     {
         Handled = true;
+        if( CTwBar_IsTabbed(_Bar) && _MouseX<_Bar->m_PosX+CTwBar_TabRailWidth(_Bar) && _MouseY>=_Bar->m_PosY+_Bar->m_Style.geometry.title_height_px
+            && ((_Pos>_PrevPos && _Bar->m_TabRail.m_Up) || (_Pos<_PrevPos && _Bar->m_TabRail.m_Down)) )
+        {
+            CTwBar_ScrollTabRail(_Bar, (_Pos>_PrevPos) ? -1 : +1);
+            return true;
+        }
         // If the cursor is over a multiline-text atom's own block and its text overflows,
         // scroll that widget instead of the bar; otherwise fall through to the bar's own
         // wheel handling below. Gated from m_VarX0 rather than m_VarX1 so it also covers a
@@ -8779,11 +9196,22 @@ bool CTwBar_Show(CTwBar *_Bar, CTwVar *_Var)
     if( !_Bar->m_UpToDate )
         CTwBar_Update(_Bar);
 
+    if( CTwBar_IsTabbed(_Bar) )
+    {
+        bool Found = false;
+        const char *Tab = CTwVarGroup_TabOf(&_Bar->m_VarRoot, NULL, _Var, &Found);
+        if( Tab!=NULL && strcmp(Tab, CTwBar_PageFilter(_Bar))!=0 )
+        {
+            CTwBar_ShowTab(_Bar, Tab);
+            CTwBar_Update(_Bar);
+        }
+    }
+
     if( CTwBar_OpenHier(_Bar, &_Bar->m_VarRoot, _Var) )
     {
         if( !_Bar->m_UpToDate )
             CTwBar_Update(_Bar);
-        int l = CTwBar_LineInHier(_Bar, &_Bar->m_VarRoot, _Var);
+        int l = CTwBar_LineInHier(_Bar, &_Bar->m_VarRoot, NULL, _Var);
         if( l>=0 )
         {
             int visible_line_count = (_Bar->m_VarY1-_Bar->m_VarY0+1)/(_Bar->m_Font->m_CharHeight+_Bar->m_LineSep);
@@ -8833,19 +9261,22 @@ bool CTwBar_OpenHier(CTwBar *_Bar, CTwVarGroup *_Root, CTwVar *_Var)
 
 //  ---------------------------------------------------------------------------
 
-int CTwBar_LineInHier(CTwBar *_Bar, CTwVarGroup *_Root, CTwVar *_Var)
+int CTwBar_LineInHier(CTwBar *_Bar, CTwVarGroup *_Root, const char *_Tab, CTwVar *_Var)
 {
     assert( _Root!=NULL );
+    const char *Page = CTwBar_PageFilter(_Bar);
+    const char *Tab = CTwVar_EffectiveTab(&_Root->m_Base, _Tab);
     int l = 0;
     for(size_t i=0; i<_Root->m_Vars.count; ++i)
-        if( _Root->m_Vars.items[i]!=NULL && _Root->m_Vars.items[i]->m_Visible )
+        if( _Root->m_Vars.items[i]!=NULL && _Root->m_Vars.items[i]->m_Visible
+            && (Page==NULL || CTwVar_ShownOnTab(_Root->m_Vars.items[i], Tab, Page)) )
         {
             if( _Var==_Root->m_Vars.items[i] )
                 return l;
             else if( CTwVar_IsGroup(_Root->m_Vars.items[i]) && ((CTwVarGroup *)_Root->m_Vars.items[i])->m_Open )
             {
                 ++l;
-                int ll = CTwBar_LineInHier(_Bar, (CTwVarGroup *)_Root->m_Vars.items[i], _Var);
+                int ll = CTwBar_LineInHier(_Bar, (CTwVarGroup *)_Root->m_Vars.items[i], Tab, _Var);
                 if( ll>=0 )
                     return l+ll;
                 else

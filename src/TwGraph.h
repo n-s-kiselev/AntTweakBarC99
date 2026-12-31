@@ -69,6 +69,10 @@ struct ITwGraph
     // pointers before calling this.
     void        (*BuildText)(ITwGraph *_This, void *_TextObj, const char * const *_TextLines, color32 *_LineColors, color32 *_LineBgColors, int _NbLines, const CTexFont *_Font, int _Sep, int _BgWidth);
     void        (*DrawText)(ITwGraph *_This, void *_TextObj, int _X, int _Y, color32 _Color, color32 _BgColor);
+    // Turns a built text object a quarter turn counter-clockwise, so it reads
+    // bottom to top (tab labels): DrawText then puts the bottom-left corner of
+    // its first line at (_X, _Y). Rebuilding the object turns it back.
+    void        (*RotateText)(ITwGraph *_This, void *_TextObj);
 
     void        (*ChangeViewport)(ITwGraph *_This, int _X0, int _Y0, int _Width, int _Height, int _OffsetX, int _OffsetY);
     void        (*RestoreViewport)(ITwGraph *_This);

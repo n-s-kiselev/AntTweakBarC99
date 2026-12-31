@@ -3,6 +3,7 @@
 #include "../src/TwBar.h"
 #include "../src/TwPlot.h"
 #include "../src/TwColorPicker.h"
+#include "../src/TwTabRail.h"
 #include "record_graph.h"
 #include <math.h>
 #include <stdio.h>
@@ -896,6 +897,51 @@ static void test_picker_math(void)
     CHECK(nearf(keep[0], 0.1f) && nearf(keep[3], 0.4f));
     checks += 8;
 }
+/* The tab rail's logic (TwTabRail.c), without a bar: rows 100..299, arrows 20 px, gaps 2 px. */
+static void test_tabrail_math(void)
+{
+    const int len[5] = { 50, 60, 40, 70, 30 };   /* 258 px with the gaps: they do not all fit */
+    int y0[5] = { 0 };
+    TwTabRailLayout L;
+
+    /* From the first tab: three fit above the down arrow, no up arrow. */
+    TwTabRail_Layout(100, 300, 20, 2, len, 5, 0, y0, &L);
+    CHECK(L.m_First == 0 && L.m_Count == 3 && !L.m_Up && L.m_Down && L.m_DownY0 == 280);
+    CHECK(y0[0] == 100 && y0[1] == 152 && y0[2] == 214);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 120) == 0);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 150) == TW_TABRAIL_NONE);   /* the gap */
+    CHECK(TwTabRail_HitTest(&L, y0, len, 251) == 2);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 260) == TW_TABRAIL_NONE);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 285) == TW_TABRAIL_DOWN);
+
+    /* Scrolled to the third tab: the up arrow, and the rest fit without the down one. */
+    TwTabRail_Layout(100, 300, 20, 2, len, 5, 2, y0, &L);
+    CHECK(L.m_First == 2 && L.m_Count == 3 && L.m_Up && !L.m_Down && L.m_UpY0 == 100);
+    CHECK(y0[2] == 122 && y0[3] == 164 && y0[4] == 236);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 110) == TW_TABRAIL_UP);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 290) == TW_TABRAIL_NONE);
+
+    /* Out of range: the last tab first. */
+    TwTabRail_Layout(100, 300, 20, 2, len, 5, 9, y0, &L);
+    CHECK(L.m_First == 4 && L.m_Count == 1 && L.m_Up && !L.m_Down);
+
+    /* A longer rail pulls the tabs back down; this one only as far as they still fill it. */
+    CHECK(TwTabRail_ClampFirst(100, 300, 20, 2, len, 5, 4) == 2);
+    CHECK(TwTabRail_ClampFirst(100, 400, 20, 2, len, 5, 4) == 0);
+    TwTabRail_Layout(100, 400, 20, 2, len, 5, 0, y0, &L);
+    CHECK(L.m_Count == 5 && !L.m_Up && !L.m_Down);
+
+    /* Showing a tab moves the rail as little as possible. */
+    CHECK(TwTabRail_ScrollToShow(100, 300, 20, 2, len, 5, 0, 4) == 2);
+    CHECK(TwTabRail_ScrollToShow(100, 300, 20, 2, len, 5, 3, 1) == 1);
+    CHECK(TwTabRail_ScrollToShow(100, 300, 20, 2, len, 5, 0, 2) == 0);
+
+    /* No tabs. */
+    TwTabRail_Layout(100, 300, 20, 2, len, 0, 0, y0, &L);
+    CHECK(L.m_Count == 0 && !L.m_Up && !L.m_Down);
+    CHECK(TwTabRail_ClampFirst(100, 300, 20, 2, len, 0, 3) == 0);
+    checks += 25;
+}
 
 /* The parts of picker _Name as CTwBar_PickerPlaceAt lays them out. */
 static void picker_layout(CTwBar *bar, const char *name, bool hasAlpha, TwPickerLayout *out)
@@ -1081,6 +1127,206 @@ static void test_colorpicker(void)
 static void get_range(TwBar *bar, const char *axis, double out[2])
 {
     CHECK(TwGetParam(bar, "sig", axis, TW_PARAM_DOUBLE, 2, out) == 2);
+}
+
+/* Whether a variable has a row on the bar's page. */
+static bool row_shown(CTwBar *bar, const char *name)
+{
+    for (size_t i = 0; i < bar->m_HierTags.count; ++i)
+        if (bar->m_HierTags.items[i].m_Var != NULL && !strcmp(bar->m_HierTags.items[i].m_Var->m_Name, name))
+            return true;
+    return false;
+}
+
+/* The rows of the page shown are exactly those named in the space-separated
+ * list; each of "names" must be one of the bar's variables. */
+static void expect_page(CTwBar *bar, const char *all, const char *names)
+{
+    char buffer[128];
+    snprintf(buffer, sizeof(buffer), "%s", all);
+    for (char *name = strtok(buffer, " "); name != NULL; name = strtok(NULL, " ")) {
+        char key[32];
+        snprintf(key, sizeof(key), " %s ", name);
+        char list[128];
+        snprintf(list, sizeof(list), " %s ", names);
+        bool expected = strstr(list, key) != NULL;
+        if (row_shown(bar, name) != expected) {
+            fprintf(stderr, "page '%s': row %s %s\n", names, name, expected ? "missing" : "unexpected");
+            exit(EXIT_FAILURE);
+        }
+    }
+    ++checks;
+}
+
+/* Centre of a tab or arrow of the rail: index >= 0, TW_TABRAIL_UP or _DOWN. */
+static void rail_point(CTwBar *bar, int index, int *x, int *y)
+{
+    int side = bar->m_Style.geometry.tab_rail_width_px;
+    *x = bar->m_PosX + side / 2;
+    if (index == TW_TABRAIL_UP)
+        *y = bar->m_PosY + bar->m_TabRail.m_UpY0 + side / 2;
+    else if (index == TW_TABRAIL_DOWN)
+        *y = bar->m_PosY + bar->m_TabRail.m_DownY0 + side / 2;
+    else
+        *y = bar->m_PosY + bar->m_TabY0.items[index] + bar->m_TabLengths.items[index] / 2;
+}
+
+/* Counts the lines of one recorded frame that start with "prefix". */
+static int count_recorded(const char *prefix)
+{
+    FILE *frame = tmpfile();
+    CHECK(frame);
+    TestGraph_RecordTo(frame);
+    CHECK(TwDraw());
+    TestGraph_RecordTo(NULL);
+    rewind(frame);
+    char line[512];
+    int count = 0;
+    while (fgets(line, sizeof(line), frame))
+        if (!strncmp(line, prefix, strlen(prefix)))
+            ++count;
+    CHECK(fclose(frame) == 0);
+    return count;
+}
+
+static void test_tabs(void)
+{
+    CHECK(TwInit(TW_OPENGL_CORE, NULL));
+    CHECK(TwWindowSize(800, 600));
+    TwBar *handle = TwNewBar("Tabs");
+    CHECK(handle);
+    CTwBar *bar = (CTwBar *)handle;
+    const char *all = "G1 a b G2 c d loose";
+    int a = 0, b = 0, c = 0, d = 0, loose = 0, e = 0;
+    /* G1 is on tab One and b, inside it, on its own tab Two; G2 is on Two too.
+       "tab" and "group" may come in either order. */
+    CHECK(TwAddVarRW(handle, "a", TW_TYPE_INT32, &a, " group=G1 "));
+    CHECK(TwAddVarRW(handle, "b", TW_TYPE_INT32, &b, " tab=Two group=G1 key=b "));
+    CHECK(TwAddVarRW(handle, "c", TW_TYPE_INT32, &c, " group=G2 "));
+    CHECK(TwAddVarRW(handle, "d", TW_TYPE_INT32, &d, " tab=Three "));
+    CHECK(TwAddVarRW(handle, "loose", TW_TYPE_INT32, &loose, " key=l "));
+    CHECK(TwDefine("Tabs/G1 tab=One"));
+    CHECK(TwDefine("Tabs/G2 tab=Two"));
+    CHECK(TwDefine("Tabs position='100 50' size='300 400'"));
+    CHECK(TwDraw());
+
+    /* Without "tabbed" the tabs change nothing. */
+    expect_param(handle, NULL, "tabbed", 0);
+    expect_page(bar, all, all);
+    int plain_x0 = bar->m_VarX0;
+    CHECK(bar->m_TabNames.count == 0 && count_recorded("rotated-text") == 0);
+    checks += 1;
+
+    /* "tab" reads back a variable's own value, not the inherited one. */
+    expect_string_param(handle, "b", "tab", "Two");
+    expect_string_param(handle, "a", "tab", "");
+    expect_string_param(handle, "G1", "tab", "One");
+
+    /* Tabbed: tabs in the order they first show, the first one shown, the
+       rows shifted right by the rail, a turned label per tab. */
+    set_int(handle, NULL, "tabbed", 1);
+    CHECK(TwDraw());
+    CHECK(bar->m_TabNames.count == 3 && !strcmp(bar->m_TabNames.items[0], "One")
+          && !strcmp(bar->m_TabNames.items[1], "Two") && !strcmp(bar->m_TabNames.items[2], "Three"));
+    expect_string_param(handle, NULL, "activetab", "One");
+    expect_page(bar, all, "G1 a");
+    CHECK(bar->m_VarX0 == plain_x0 + bar->m_Style.geometry.tab_rail_width_px);
+    CHECK(count_recorded("rotated-text") == 3);
+    checks += 3;
+
+    /* A group shows on every tab something of it is on. */
+    CHECK(TwDefine("Tabs activetab=Two"));
+    CHECK(TwDraw());
+    expect_string_param(handle, NULL, "activetab", "Two");
+    expect_page(bar, all, "G1 b G2 c");
+
+    /* A tab not there yet is kept, the first one shown meanwhile, and shown
+       once a variable is on it; when the last one leaves, the first is back. */
+    CHECK(TwDefine("Tabs activetab=Later"));
+    CHECK(TwDraw());
+    expect_string_param(handle, NULL, "activetab", "One");
+    CHECK(TwAddVarRW(handle, "e", TW_TYPE_INT32, &e, " tab=Later "));
+    expect_string_param(handle, NULL, "activetab", "Later");
+    CHECK(TwDraw());
+    expect_page(bar, "a b c d loose e", "e");
+    CHECK(TwDefine("Tabs/e tab=''"));
+    expect_string_param(handle, "e", "tab", "");
+    expect_string_param(handle, NULL, "activetab", "One");
+    CHECK(TwDraw());
+    expect_page(bar, all, "G1 a");
+    CHECK(TwRemoveVar(handle, "e"));
+
+    /* The mouse: hovering a tab highlights it and no row; a click shows it. */
+    CHECK(TwDraw());
+    int x, y;
+    rail_point(bar, 2, &x, &y);
+    CHECK(TwMouseMotion(x, y));
+    CHECK(bar->m_HighlightTab == 2 && bar->m_HighlightedLine == -1);
+    rail_point(bar, 1, &x, &y);
+    click(x, y);
+    CHECK(TwDraw());
+    expect_string_param(handle, NULL, "activetab", "Two");
+    expect_page(bar, all, "G1 b G2 c");
+    checks += 1;
+
+    /* A shortcut of a variable on another page shows that page; one of a
+       variable on no tab still works, and the page stays. */
+    CHECK(TwDefine("Tabs activetab=One"));
+    CHECK(TwDraw());
+    CHECK(TwKeyPressed('b', 0) && b == 1);
+    CHECK(TwDraw());
+    expect_string_param(handle, NULL, "activetab", "Two");
+    CHECK(TwKeyPressed('l', 0) && loose == 1);
+    CHECK(TwDraw());
+    expect_string_param(handle, NULL, "activetab", "Two");
+    checks += 2;
+
+    /* Too short for its tabs, the rail gets a down arrow; it and the wheel
+       scroll the tabs, and a tab shown is scrolled into view. */
+    for (int i = 0; i < 6; ++i) {
+        char name[16], def[64];
+        snprintf(name, sizeof(name), "more%d", i);
+        snprintf(def, sizeof(def), " tab='More tab %d' ", i);
+        CHECK(TwAddVarRW(handle, name, TW_TYPE_INT32, &e, def));
+    }
+    CHECK(TwDefine("Tabs activetab=One size='300 240'"));
+    CHECK(TwDraw());
+    CHECK(bar->m_TabNames.count == 9 && bar->m_FirstTab == 0);
+    CHECK(bar->m_TabRail.m_Down && !bar->m_TabRail.m_Up && bar->m_TabRail.m_Count < 9);
+    rail_point(bar, TW_TABRAIL_DOWN, &x, &y);
+    click(x, y);
+    CHECK(TwDraw());
+    CHECK(bar->m_FirstTab == 1 && bar->m_TabRail.m_Up);
+    expect_string_param(handle, NULL, "activetab", "One");    /* scrolling shows no other page */
+    rail_point(bar, TW_TABRAIL_UP, &x, &y);
+    CHECK(TwMouseMotion(x, y));
+    CHECK(bar->m_HighlightTab == TW_TABRAIL_UP);
+    CHECK(TwMouseWheel(-1) && TwMouseWheel(-2));
+    CHECK(TwDraw());
+    CHECK(bar->m_FirstTab == 3);
+    CHECK(TwMouseWheel(-1));                               /* up again */
+    CHECK(TwDraw());
+    CHECK(bar->m_FirstTab == 2);
+    CHECK(TwDefine("Tabs activetab='More tab 5'"));
+    CHECK(TwDraw());
+    CHECK(bar->m_ShownTab == 8 && bar->m_FirstTab + bar->m_TabRail.m_Count == 9 && !bar->m_TabRail.m_Down);
+    /* Room for all (names are cut short only on a short rail): back to the top. */
+    CHECK(TwWindowSize(800, 3000));
+    CHECK(TwDefine("Tabs size='300 2900'"));
+    CHECK(TwDraw());
+    CHECK(bar->m_FirstTab == 0 && !bar->m_TabRail.m_Up && !bar->m_TabRail.m_Down && bar->m_TabRail.m_Count == 9);
+    checks += 9;
+
+    /* Off again: every row back, nothing shifted. */
+    set_int(handle, NULL, "tabbed", 0);
+    CHECK(TwDraw());
+    expect_page(bar, all, all);
+    CHECK(bar->m_VarX0 == plain_x0 && count_recorded("rotated-text") == 0);
+    checks += 1;
+
+    CHECK(TwDeleteBar(handle));
+    CHECK(TwTerminate());
+    CHECK(TestGraph_LiveTextObjects() == 0);
 }
 
 static void test_plotxy(void)
@@ -1411,6 +1657,8 @@ int main(int argc, char **argv)
     test_wheel();
     test_plot_math();
     test_picker_math();
+    test_tabrail_math();
+    test_tabs();
     test_plotxy();
     test_plotxy_mouse();
     test_colorpicker();

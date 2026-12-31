@@ -10,6 +10,7 @@ typedef struct TestGraph {
 
 typedef struct TestText {
     sds description;
+    bool rotated;   /* RotateText since the last build */
 } TestText;
 
 static FILE *record_output;
@@ -91,6 +92,7 @@ static void build_text(ITwGraph *graph, void *object, const char * const *lines,
 {
     (void)graph;
     TestText *text = object;
+    text->rotated = false;
     sdsclear(text->description);
     text->description = sdscatprintf(text->description, "  font-height %d gap %d background-width %d lines %d\n",
                                     font->m_CharHeight, separation, background_width, count);
@@ -103,11 +105,17 @@ static void build_text(ITwGraph *graph, void *object, const char * const *lines,
     }
     if (!text->description) exit(EXIT_FAILURE);
 }
+static void rotate_text(ITwGraph *graph, void *object)
+{
+    (void)graph;
+    ((TestText *)object)->rotated = true;
+}
 static void draw_text(ITwGraph *graph, void *object, int x, int y, color32 color, color32 background)
 {
     (void)graph;
     TestText *text = object;
-    record("text %d %d %08x %08x\n%s", x, y, (unsigned)color, (unsigned)background, text->description);
+    record("%s %d %d %08x %08x\n%s", text->rotated ? "rotated-text" : "text",
+           x, y, (unsigned)color, (unsigned)background, text->description);
 }
 static void viewport(ITwGraph *graph, int x, int y, int width, int height, int offset_x, int offset_y)
 {
@@ -130,7 +138,7 @@ ITwGraph *TwGraphOpenGL_Create(void)
         .IsDrawing = is_drawing, .Restore = restore,
         .DrawLine = line, .DrawRect = rect, .DrawTriangles = triangles,
         .NewTextObj = new_text, .DeleteTextObj = delete_text,
-        .BuildText = build_text, .DrawText = draw_text,
+        .BuildText = build_text, .DrawText = draw_text, .RotateText = rotate_text,
         .ChangeViewport = viewport, .RestoreViewport = restore_viewport, .SetScissor = scissor,
     };
     return &graph->base;

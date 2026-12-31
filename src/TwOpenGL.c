@@ -735,6 +735,27 @@ static void TwGraphOpenGL_BuildText(ITwGraph *_This, void *_TextObj, const char 
 
 //  ---------------------------------------------------------------------------
 
+// A quarter turn counter-clockwise, (x, y) -> (y, -x): whole pixels stay whole.
+static void RotateVerts(Vec2Array *_Verts)
+{
+    for( size_t i=0; i<_Verts->count; ++i )
+    {
+        GLfloat x = _Verts->items[i].x;
+        _Verts->items[i].x = _Verts->items[i].y;
+        _Verts->items[i].y = -x;
+    }
+}
+
+static void TwGraphOpenGL_RotateText(ITwGraph *_This, void *_TextObj)
+{
+    (void)_This;
+    CTextObj *TextObj = (CTextObj *)_TextObj;
+    RotateVerts(&TextObj->m_TextVerts);
+    RotateVerts(&TextObj->m_BgVerts);
+}
+
+//  ---------------------------------------------------------------------------
+
 static void TwGraphOpenGL_DrawText(ITwGraph *_This, void *_TextObj, int _X, int _Y, color32 _Color, color32 _BgColor)
 {
     TwGraphOpenGL *self = (TwGraphOpenGL *)_This;
@@ -907,6 +928,7 @@ ITwGraph *TwGraphOpenGL_Create(void)
     self->base.DeleteTextObj   = TwGraphOpenGL_DeleteTextObj;
     self->base.BuildText       = TwGraphOpenGL_BuildText;
     self->base.DrawText        = TwGraphOpenGL_DrawText;
+    self->base.RotateText      = TwGraphOpenGL_RotateText;
     self->base.ChangeViewport  = TwGraphOpenGL_ChangeViewport;
     self->base.RestoreViewport = TwGraphOpenGL_RestoreViewport;
     self->base.SetScissor      = TwGraphOpenGL_SetScissor;

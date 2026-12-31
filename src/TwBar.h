@@ -17,6 +17,7 @@
 #include <AntTweakBar.h>
 #include "TwColors.h"
 #include "TwColorPicker.h"
+#include "TwTabRail.h"
   
 #define ANT_TWEAK_BAR_DLL "AntTweakBar"
 
@@ -69,6 +70,7 @@ struct CDoubleArray { double *items; size_t count; size_t capacity; }; // typede
 typedef struct { sds    *items; size_t count; size_t capacity; } CSdsArray;
 typedef struct { color32 *items; size_t count; size_t capacity; } CColor32Array;
 typedef struct { char   *items; size_t count; size_t capacity; } CCharArray;
+typedef struct { void  **items; size_t count; size_t capacity; } CTextObjArray; // ITwGraph text objects
 // CIntArray is defined in TwMgr.h (included before this file everywhere it matters), not here.
 
 // Ordered removal (shifts every following element down by one) - unlike
@@ -109,6 +111,7 @@ typedef struct CTwVar
     sds                     m_Name;
     sds                     m_Label;
     sds                     m_Help;
+    sds                     m_Tab;          // "tab" param: the page of a tabbed bar it is on, "" = its group's (see CTwVar_ShownOnTab in TwBar.c)
     bool                    m_IsRoot;
     bool                    m_DontClip;
     bool                    m_Visible;
@@ -411,6 +414,9 @@ typedef struct TwStyleGeometry
     int content_top_inset_px;
     int content_bottom_inset_px;
     int title_height_px;
+    int tab_rail_width_px;          // the tab rail of a tabbed bar: the title turned on its side
+    int tab_pad_px;                 // between a tab's name and its ends
+    int tab_gap_px;                 // between two tabs
     int roto_activation_radius_px;
     int roto_ring_radius_px;        // middle of the ring
     int roto_ring_width_px;         // ring and progress arc
@@ -461,6 +467,9 @@ static inline void TwStyle_Init(TwStyle *_Style, const CTexFont *_Font)
     _Style->geometry.content_top_inset_px = h + 9;
     _Style->geometry.content_bottom_inset_px = h + 3;
     _Style->geometry.title_height_px = h + 2;
+    _Style->geometry.tab_rail_width_px = _Style->geometry.title_height_px;
+    _Style->geometry.tab_pad_px = h/2;
+    _Style->geometry.tab_gap_px = max(h/7, 2);
     /* RotoSlider artwork was authored for the normal 14 px font. */
     _Style->geometry.roto_activation_radius_px = (24*h+7)/14;
     _Style->geometry.roto_ring_radius_px = 5*IncrBtnWidth(h)/2;   // 2.5 widths of the [+] and [-] buttons
@@ -511,6 +520,20 @@ struct CTwBar // typedef'd in TwMgr.h (forward-declared there, needed as a point
     int                     m_ResizeFree[4];  // corner resize: the rectangle {x0,y0,x1,y1} before snapping, for the same reason
     TwStyle                 m_Style;
     TwBarLayout             m_Layout;
+
+    // Tabbed bar ("tabbed" param): one page shown at a time, picked on the tab rail at
+    // the left edge. The tabs are rebuilt by CTwBar_Update, see CTwBar_UpdateTabs.
+    bool                    m_Tabbed;
+    sds                     m_ActiveTab;        // "activetab" as last set: shown if there is such a tab, else the first tab is
+    CSdsArray               m_TabNames;         // the tabs, in order
+    CIntArray               m_TabLengths;       // along the rail, padding included
+    CIntArray               m_TabY0;            // top row of each tab shown, bar-relative (TwTabRail_Layout)
+    CTextObjArray           m_TabTextObjs;      // the names, turned to read bottom to top; kept between updates
+    int                     m_ShownTab;         // index of the page shown, -1 without tabs
+    int                     m_FirstTab;         // first tab on the rail, those before it scrolled off
+    bool                    m_TabFollow;        // scroll the shown tab into view at the next update
+    int                     m_HighlightTab;     // tab or arrow under the mouse (TwTabRail_HitTest)
+    TwTabRailLayout         m_TabRail;          // bar-relative rows
 
     CTwVarGroup             m_VarRoot;
 
@@ -667,10 +690,10 @@ bool                        CTwBar_KeyPressed(CTwBar *_Bar, int _Key, int _Modif
 bool                        CTwBar_KeyTest(CTwBar *_Bar, int _Key, int _Modifiers);
 bool                        CTwBar_Show(CTwBar *_Bar, CTwVar *_Var); // display the line associated to _Var
 bool                        CTwBar_OpenHier(CTwBar *_Bar, CTwVarGroup *_Root, CTwVar *_Var); // open a hierarchy if it contains _Var
-int                         CTwBar_LineInHier(CTwBar *_Bar, CTwVarGroup *_Root, CTwVar *_Var); // returns the number of the line associated to _Var
+int                         CTwBar_LineInHier(CTwBar *_Bar, CTwVarGroup *_Root, const char *_Tab, CTwVar *_Var); // returns the number of the line associated to _Var; _Tab: the tab _Root is on, NULL for none
 void                        CTwBar_UpdateColors(CTwBar *_Bar);
 void                        CTwBar_Update(CTwBar *_Bar);
-void                        CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_LineNum, int _CurrLevel, const CTwVar *_Var, int _First, int _Last);
+void                        CTwBar_BrowseHierarchy(CTwBar *_Bar, int *_LineNum, int _CurrLevel, const CTwVar *_Var, const char *_Tab, int _First, int _Last); // _Tab: the tab _Var's group is on, NULL for none
 void                        CTwBar_ListLabels(CTwBar *_Bar, CSdsArray *_Labels, CColor32Array *_Colors, CColor32Array *_BgColors, bool *_HasBgColors, const CTexFont *_Font, int _AtomWidthMax, int _GroupWidthMax);
 void                        CTwBar_ListValues(CTwBar *_Bar, CSdsArray *_Values, CColor32Array *_Colors, CColor32Array *_BgColors, const CTexFont *_Font, int _WidthMax);
 // Word-wraps _String to fit _Width pixels in _Font, honoring explicit '\n'/tabs (defined in TwMgr.c, used there by
