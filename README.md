@@ -58,6 +58,11 @@ in the [Widget Gallery](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widge
   it already touches. Each bar can opt out with its `snap` parameter or
   with the **S** button in its title. See
   [`snapdistance`](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Bar-Parameters-Reference#snapdistance--edge-snapping).
+- **Tabbed bars** — with `tabbed=true` a bar shows one page at a time,
+  picked on a rail of vertical tabs along its left edge; each variable or
+  group names its page with `tab=`. Arrows scroll the rail when the tabs
+  do not fit. See
+  [Tabs](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Bar-Parameters-Reference#tabs).
 - **Reworked RotoSlider** — the drag feedback is a thin ring with a
   progress arc, yellow towards min and violet towards max, that tracks
   direction past 180 degrees. Ticks mark the bounds when the whole range
@@ -126,8 +131,8 @@ Then build a backend's examples against that library:
 GLFW3, SDL3 and SFML3 each demonstrate the same 13 demos, adapted to that
 backend's own windowing/event API; the raylib backend is newer and has one so
 far. GLFW3 has one more, `StyleLab_glfw`: a widget of each kind in one bar,
-and a second bar that changes the first one's color, font and alignment while
-the program runs and prints the result as `TwDefine()` strings. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
+and a second bar that changes the first one's color, font, alignment and tabs
+while the program runs and prints the result as `TwDefine()` strings. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
 has no C API at all, so every SFML3 example is C++. Add `-dynamic` to any of
 them to link against the shared library instead of the static one, e.g.
 `./nob -examples-sdl -dynamic`. Every `-examples-*` flag requires the library

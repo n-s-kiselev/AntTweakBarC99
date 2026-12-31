@@ -93,6 +93,18 @@ static void AddAlignmentVars(TwBar *bar)
                " label='Value align' help='Align the values of all widgets in this bar (Default: lists centred, the rest left).' ");
 }
 
+// "Tabs": the bar's tabbed parameter. On, the bar shows one page at a time,
+// picked on the tab rail at its left edge; off, every row at once.
+static void TW_CALL SetTabbedCB(const void *value, void *clientData)
+{
+    TwSetParam((TwBar *)clientData, NULL, "tabbed", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetTabbedCB(void *value, void *clientData)
+{
+    TwGetParam((TwBar *)clientData, NULL, "tabbed", TW_PARAM_INT32, 1, value);
+}
+
 #if !defined(_WIN32) && !defined(_WIN64)
 #   define _snprintf snprintf
 #endif
@@ -1037,6 +1049,8 @@ int main()
     TwAddVarCB(mainBar, "SnapDistance", TW_TYPE_INT32, SetSnapDistanceCB, GetSnapDistanceCB, NULL,
                " label='Snap distance' min=0 max=200 step=5 help='Dragged bars snap to the window edges and corners within this many pixels (0 = off).' ");
     AddAlignmentVars(mainBar);
+    TwAddVarCB(mainBar, "Tabbed", TW_TYPE_BOOL32, SetTabbedCB, GetTabbedCB, mainBar,
+               " label='Tabs' help='Show this bar one page at a time, picked on the tab rail at its left edge.' ");
     TwDefine(" Main label='Main TweakBar' refresh=0.5 position='16 16' alpha=0");
     {
         int mainBarSize[2] = { (int)(260 * g_ContentScaleX + 0.5f), (int)(320 * g_ContentScaleY + 0.5f) };
@@ -1074,6 +1088,19 @@ int main()
     TwAddVarRW(mainBar, "FullWidthDemoText", TW_TYPE_CSSTRING(sizeof(g_FullWidthDemoText)), g_FullWidthDemoText,
                " label='Full-width text' full_width=true lines=2 "
                "help='A full-width, wrapped multiline text field.' ");
+
+    // Tabs: the bar shows one page at a time, picked on the tab rail at its
+    // left edge. Each row or group is on the page its 'tab' names, and a
+    // group's rows go with it. The separator is on no page, so the pages hide it.
+    TwDefine(" Main/SnapDistance tab=Bar ");
+    TwDefine(" Main/LabelAlign tab=Bar ");
+    TwDefine(" Main/ValueAlign tab=Bar ");
+    TwDefine(" Main/Tabbed tab=Bar ");
+    TwDefine(" Main/Display tab=Display ");
+    TwDefine(" Main/Scene tab=Scene ");
+    TwDefine(" Main/FullWidthDemoMoreLines tab=Text ");
+    TwDefine(" Main/FullWidthDemoText tab=Text ");
+    TwDefine(" Main tabbed=true ");
 
     // XY plot widget: the bar reads g_Signal each time it is drawn.
     TwBar *graphBar = TwNewBar("Graph");

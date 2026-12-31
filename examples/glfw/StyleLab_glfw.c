@@ -8,11 +8,12 @@
 //              booleans, lists, text, colors, rotations, a struct, an XY
 //              plot and buttons. The "Style" bar changes only parameters the
 //              library already accepts at run time - the bar's color, alpha
-//              and text scheme, the font, the width of the value column and
-//              the label, value and button alignment. "Print style" writes
-//              the current settings to stdout as TwDefine() strings, ready
-//              to paste into a program; "Reset style" restores the look the
-//              program started with.
+//              and text scheme, the font, the width of the value column, the
+//              label, value and button alignment, and whether the bar shows
+//              its groups on tabs. "Print style" writes the current
+//              settings to stdout as TwDefine() strings, ready to paste into
+//              a program; "Reset style" restores the look the program
+//              started with.
 //
 //              Built on the frame of SimpleGL21_glfw.c: an OpenGL 2.1
 //              window with a rotating cube, here driven by the widgets.
@@ -160,6 +161,18 @@ static void AddWidgets(TwBar *bar)
     TwAddSeparator(bar, "ButtonsSep", " group=Buttons ");
     TwAddButton(bar, "ResetRotationWide", ResetRotationCB, NULL,
                 " group=Buttons label='Full-width button' full_width=true help='A button that spans the row.' ");
+
+    // Tabs. With "tabbed=true" (the Style bar's Tabs switch) the bar shows one
+    // page at a time, picked on the tab rail at its left edge. A group's
+    // variables are on the group's tab; one tab can hold several groups.
+    // Without it, as at the start, the tabs change nothing.
+    TwDefine(" Widgets/Numbers tab=Values ");
+    TwDefine(" Widgets/Choices tab=Values ");
+    TwDefine(" Widgets/Text tab=Text ");
+    TwDefine(" Widgets/Colors tab=Colors ");
+    TwDefine(" Widgets/Orientation tab=Orientation ");
+    TwDefine(" Widgets/Plot tab=Plot ");
+    TwDefine(" Widgets/Buttons tab=Buttons ");
 }
 
 // ---------------------------------------------------------------------------
@@ -270,12 +283,25 @@ static void TW_CALL GetValuesWidthCB(void *value, void *clientData)
     *(int *)value = (width > 0) ? width : 0;
 }
 
+// Tabs on or off: the bar's tabbed parameter.
+static void TW_CALL SetTabbedCB(const void *value, void *clientData)
+{
+    (void)clientData;
+    TwSetParam(g_Widgets, NULL, "tabbed", TW_PARAM_INT32, 1, value);
+}
+
+static void TW_CALL GetTabbedCB(void *value, void *clientData)
+{
+    (void)clientData;
+    TwGetParam(g_Widgets, NULL, "tabbed", TW_PARAM_INT32, 1, value);
+}
+
 // The current style as two TwDefine() strings: one for the Widgets bar, one
 // for GLOBAL.
 static void FormatStyle(char *barDef, size_t barSize, char *globalDef, size_t globalSize)
 {
-    int rgb[3] = { 0, 0, 0 }, alpha = 255, width = 0;
-    char text[16] = "", labelAlign[16] = "", valueAlign[16] = "";
+    int rgb[3] = { 0, 0, 0 }, alpha = 255, width = 0, tabbed = 0;
+    char text[16] = "", labelAlign[16] = "", valueAlign[16] = "", activeTab[32] = "";
     char fontStyle[16] = "", buttonAlign[16] = "", valuesWidth[16];
     int fontSize = 2;
 
@@ -285,6 +311,8 @@ static void FormatStyle(char *barDef, size_t barSize, char *globalDef, size_t gl
     TwGetParam(g_Widgets, NULL, "valueswidth", TW_PARAM_INT32, 1, &width);
     TwGetParam(g_Widgets, NULL, "labelalign", TW_PARAM_CSTRING, sizeof(labelAlign), labelAlign);
     TwGetParam(g_Widgets, NULL, "valuealign", TW_PARAM_CSTRING, sizeof(valueAlign), valueAlign);
+    TwGetParam(g_Widgets, NULL, "tabbed", TW_PARAM_INT32, 1, &tabbed);
+    TwGetParam(g_Widgets, NULL, "activetab", TW_PARAM_CSTRING, sizeof(activeTab), activeTab);
     TwGetParam(NULL, NULL, "fontsize", TW_PARAM_INT32, 1, &fontSize);
     TwGetParam(NULL, NULL, "fontstyle", TW_PARAM_CSTRING, sizeof(fontStyle), fontStyle);
     TwGetParam(NULL, NULL, "buttonalign", TW_PARAM_CSTRING, sizeof(buttonAlign), buttonAlign);
@@ -294,8 +322,9 @@ static void FormatStyle(char *barDef, size_t barSize, char *globalDef, size_t gl
     else
         snprintf(valuesWidth, sizeof(valuesWidth), "fit");
     snprintf(barDef, barSize,
-             " %s color='%d %d %d' alpha=%d text=%s valueswidth=%s labelalign=%s valuealign=%s ",
-             TwGetBarName(g_Widgets), rgb[0], rgb[1], rgb[2], alpha, text, valuesWidth, labelAlign, valueAlign);
+             " %s color='%d %d %d' alpha=%d text=%s valueswidth=%s labelalign=%s valuealign=%s tabbed=%s activetab='%s' ",
+             TwGetBarName(g_Widgets), rgb[0], rgb[1], rgb[2], alpha, text, valuesWidth, labelAlign, valueAlign,
+             tabbed ? "true" : "false", activeTab);
     if (strcmp(fontStyle, "fixed") == 0)
         snprintf(globalDef, globalSize, " GLOBAL fontstyle=fixed buttonalign=%s ", buttonAlign);
     else
@@ -351,6 +380,8 @@ static void AddStyleControls(TwBar *bar)
         TwAddVarCB(bar, "ButtonAlign", TwDefineEnum("StyleLabButtonAlign", buttonEV, 3), SetStringParamCB, GetStringParamCB, &g_ButtonAlignParam,
                    " label='Button align' help='Alignment of every button (GLOBAL buttonalign).' ");
     }
+    TwAddVarCB(bar, "Tabbed", TW_TYPE_BOOL32, SetTabbedCB, GetTabbedCB, NULL,
+               " label='Tabs' help='Shows the Widgets bar one page at a time, picked on the tab rail at its left edge (tabbed).' ");
     TwAddSeparator(bar, NULL, "");
     TwAddButton(bar, "PrintStyle", PrintStyleCB, NULL,
                 " label='Print style' key=p help='Writes the current style to stdout as TwDefine() strings.' ");
