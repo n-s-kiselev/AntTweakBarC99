@@ -14,9 +14,9 @@ vendored and built from source automatically (see "How to build" below).
 
 This version of the library is a C99 rewrite of[AntTweakBar](https://anttweakbar.sourceforge.io/doc) (**ATB**), the original C/C++ library and legacy [GLFW2](https://github.com/glfw/glfw-legacy), [SDL2](https://wiki.libsdl.org/SDL2/FrontPage), [SFML](https://www.sfml-dev.org/) by [Philippe Decaudin](https://phildec.users.sourceforge.net/).
 
-<img src="images/advanced-c99-glfw.png" width="640" alt="The Advanced_c99_glfw example: Main, Lights and Graph bars with an open RotoSlider, an XY plot, a color picker and the help bar, over a 3D scene">
+<img src="images/advanced-c99-glfw.png" width="640" alt="The Advanced_c99_main_glfw example: Main, tabbed Lights and Graph bars with an open RotoSlider, an XY plot, a color picker and the help bar, over a 3D scene">
 
-*The `Advanced_c99_glfw` example. Every widget is described, with screenshots,
+*The `Advanced_c99_main_glfw` example. Every widget is described, with screenshots,
 in the [Widget Gallery](https://github.com/n-s-kiselev/AntTweakBarC99/wiki/Widget-Gallery-and-RotoSlider).*
 
 **Key features compared to legacy ATB:**
@@ -130,9 +130,12 @@ Then build a backend's examples against that library:
 
 GLFW3, SDL3 and SFML3 each demonstrate the same 13 demos, adapted to that
 backend's own windowing/event API; the raylib backend is newer and has one so
-far. GLFW3 has one more, `StyleLab_glfw`: a widget of each kind in one bar,
+far. GLFW3 has two more. `StyleLab_glfw` shows a widget of each kind in one bar,
 and a second bar that changes the first one's color, font, alignment and tabs
-while the program runs and prints the result as `TwDefine()` strings. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
+while the program runs and prints the result as `TwDefine()` strings.
+`Advanced_c99_main_glfw` is `Advanced_c99_glfw` with its Main bar shown whole
+and the Lights bar on tabs: one page for the light count and one per active
+light. GLFW3 and SDL3 examples are plain C99 except `Advanced_cpp_*.cpp`; SFML3
 has no C API at all, so every SFML3 example is C++. Add `-dynamic` to any of
 them to link against the shared library instead of the static one, e.g.
 `./nob -examples-sdl -dynamic`. Every `-examples-*` flag requires the library
