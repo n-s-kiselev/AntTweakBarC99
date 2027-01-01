@@ -1140,7 +1140,9 @@ static void TwGraphOpenGLCore_SetScissor(ITwGraph *_This, int _X0, int _Y0, int 
     TwGraphOpenGLCore *self = (TwGraphOpenGLCore *)_This;
     if( _Width>0 && _Height>0 )
     {
-        glScissor(_X0-1, self->m_WndHeight-_Y0-_Height, _Width-1, _Height);
+        // A pixel left of and above TwGraphOpenGL's, as everything ToNormScreenX/Y
+        // places lands, so that the clip falls on the same drawn pixels.
+        glScissor(_X0-2, self->m_WndHeight-_Y0-_Height+1, _Width-1, _Height);
         glEnable(GL_SCISSOR_TEST);
     }
     else
