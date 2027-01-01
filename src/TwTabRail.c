@@ -28,6 +28,12 @@ static int PlaceTabs(int _Y, int _Limit, int _Gap, const int *_Lengths, int _NbT
     return n;
 }
 
+// _First kept among the _NbTabs (>0) tabs.
+static int FirstInRange(int _First, int _NbTabs)
+{
+    return (_First<0) ? 0 : (_First>=_NbTabs ? _NbTabs-1 : _First);
+}
+
 void TwTabRail_Layout(int _Y0, int _Y1, int _ArrowSide, int _Gap, const int *_Lengths, int _NbTabs, int _First, int *_TabY0, TwTabRailLayout *_Out)
 {
     TwTabRailLayout L = { 0, 0, false, false, false, 0, 0, _ArrowSide };
@@ -36,7 +42,7 @@ void TwTabRail_Layout(int _Y0, int _Y1, int _ArrowSide, int _Gap, const int *_Le
         *_Out = L;
         return;
     }
-    L.m_First = (_First<0) ? 0 : (_First>=_NbTabs ? _NbTabs-1 : _First);
+    L.m_First = FirstInRange(_First, _NbTabs);
     int y = _Y0;
     if( L.m_First>0 )
     {
@@ -67,7 +73,7 @@ int TwTabRail_ClampFirst(int _Y0, int _Y1, int _ArrowSide, int _Gap, const int *
 {
     if( _NbTabs<=0 )
         return 0;
-    int first = (_First<0) ? 0 : (_First>=_NbTabs ? _NbTabs-1 : _First);
+    int first = FirstInRange(_First, _NbTabs);
     while( first>0 )
     {
         TwTabRailLayout L;

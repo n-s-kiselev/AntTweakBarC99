@@ -111,7 +111,7 @@ typedef struct CTwVar
     sds                     m_Name;
     sds                     m_Label;
     sds                     m_Help;
-    sds                     m_Tab;          // "tab" param: the page of a tabbed bar it is on, "" = its group's (see CTwVar_ShownOnTab in TwBar.c)
+    sds                     m_Tab;          // "tab" param: the page of a tabbed bar it is on, "" = its group's (see CTwVar_ShownOnPage in TwBar.c)
     bool                    m_IsRoot;
     bool                    m_DontClip;
     bool                    m_Visible;

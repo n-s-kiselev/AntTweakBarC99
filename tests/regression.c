@@ -792,7 +792,8 @@ static void test_plot_math(void)
     checks += 7;
 }
 
-static int plot_rows(CTwBar *bar, const char *name)
+/* How many rows variable "name" has on the bar (its page, on a tabbed bar). */
+static int var_rows(CTwBar *bar, const char *name)
 {
     int rows = 0;
     for (size_t i = 0; i < bar->m_HierTags.count; ++i)
@@ -1137,15 +1138,6 @@ static void get_range(TwBar *bar, const char *axis, double out[2])
     CHECK(TwGetParam(bar, "sig", axis, TW_PARAM_DOUBLE, 2, out) == 2);
 }
 
-/* Whether a variable has a row on the bar's page. */
-static bool row_shown(CTwBar *bar, const char *name)
-{
-    for (size_t i = 0; i < bar->m_HierTags.count; ++i)
-        if (bar->m_HierTags.items[i].m_Var != NULL && !strcmp(bar->m_HierTags.items[i].m_Var->m_Name, name))
-            return true;
-    return false;
-}
-
 /* The rows of the page shown are exactly those named in the space-separated
  * list; each of "names" must be one of the bar's variables. */
 static void expect_page(CTwBar *bar, const char *all, const char *names)
@@ -1158,7 +1150,7 @@ static void expect_page(CTwBar *bar, const char *all, const char *names)
         char list[128];
         snprintf(list, sizeof(list), " %s ", names);
         bool expected = strstr(list, key) != NULL;
-        if (row_shown(bar, name) != expected) {
+        if ((var_rows(bar, name) > 0) != expected) {
             fprintf(stderr, "page '%s': row %s %s\n", names, name, expected ? "missing" : "unexpected");
             exit(EXIT_FAILURE);
         }
@@ -1184,9 +1176,7 @@ static int count_recorded(const char *prefix)
 {
     FILE *frame = tmpfile();
     CHECK(frame);
-    TestGraph_RecordTo(frame);
-    CHECK(TwDraw());
-    TestGraph_RecordTo(NULL);
+    capture(frame, "count");
     rewind(frame);
     char line[512];
     int count = 0;
@@ -1352,12 +1342,12 @@ static void test_plotxy(void)
     CHECK(TwAddVarRW(handle, "after", TW_TYPE_INT32, &after, NULL));
     CHECK(TwDefine("Plot position='20 20' size='300 400'"));
     CHECK(TwDraw());
-    CHECK(plot_rows(bar, "sig") == 8);                            /* minimum, the default */
+    CHECK(var_rows(bar, "sig") == 8);                            /* minimum, the default */
     expect_param(handle, "sig", "lines", 8);
     CHECK(row_index(bar, "after", 0) == 8);
     set_int(handle, "sig", "lines", 10);
     CHECK(TwDraw());
-    CHECK(plot_rows(bar, "sig") == 10);
+    CHECK(var_rows(bar, "sig") == 10);
     CHECK(row_index(bar, "after", 0) == 10);
     checks += 4;
     reject_definition("Plot/sig lines=7");
