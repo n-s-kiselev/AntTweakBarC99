@@ -9,8 +9,9 @@
 #include <stddef.h>
 
 // Puts tabs from _First down from row _Y while they end at or above _Limit;
-// returns how many. _TabY0 may be NULL when only the count is wanted.
-static int PlaceTabs(int _Y, int _Limit, int _Gap, const int *_Lengths, int _NbTabs, int _First, int *_TabY0)
+// returns how many, and in *_Next (if not NULL) the row the next tab would start
+// on. _TabY0 may be NULL when only the count is wanted.
+static int PlaceTabs(int _Y, int _Limit, int _Gap, const int *_Lengths, int _NbTabs, int _First, int *_TabY0, int *_Next)
 {
     int n = 0;
     for( int i=_First; i<_NbTabs; ++i )
@@ -22,12 +23,14 @@ static int PlaceTabs(int _Y, int _Limit, int _Gap, const int *_Lengths, int _NbT
         _Y += _Lengths[i]+_Gap;
         ++n;
     }
+    if( _Next!=NULL )
+        *_Next = _Y;
     return n;
 }
 
 void TwTabRail_Layout(int _Y0, int _Y1, int _ArrowSide, int _Gap, const int *_Lengths, int _NbTabs, int _First, int *_TabY0, TwTabRailLayout *_Out)
 {
-    TwTabRailLayout L = { 0, 0, false, false, 0, 0, _ArrowSide };
+    TwTabRailLayout L = { 0, 0, false, false, false, 0, 0, _ArrowSide };
     if( _NbTabs<=0 )
     {
         *_Out = L;
@@ -42,13 +45,21 @@ void TwTabRail_Layout(int _Y0, int _Y1, int _ArrowSide, int _Gap, const int *_Le
         y += _ArrowSide+_Gap;
     }
     int limit = _Y1;
-    if( L.m_First+PlaceTabs(y, limit, _Gap, _Lengths, _NbTabs, L.m_First, NULL)<_NbTabs )
+    if( L.m_First+PlaceTabs(y, limit, _Gap, _Lengths, _NbTabs, L.m_First, NULL, NULL)<_NbTabs )
     {
         L.m_Down = true;
         L.m_DownY0 = _Y1-_ArrowSide;
         limit = L.m_DownY0-_Gap;
     }
-    L.m_Count = PlaceTabs(y, limit, _Gap, _Lengths, _NbTabs, L.m_First, _TabY0);
+    int next;
+    L.m_Count = PlaceTabs(y, limit, _Gap, _Lengths, _NbTabs, L.m_First, _TabY0, &next);
+    // The next tab shows above the down arrow, as far as it reaches there.
+    if( L.m_Down && next<L.m_DownY0 )
+    {
+        L.m_Partial = true;
+        if( _TabY0!=NULL )
+            _TabY0[L.m_First+L.m_Count] = next;
+    }
     *_Out = L;
 }
 
@@ -96,5 +107,8 @@ int TwTabRail_HitTest(const TwTabRailLayout *_Layout, const int *_TabY0, const i
     for( int i=L->m_First; i<L->m_First+L->m_Count; ++i )
         if( _Y>=_TabY0[i] && _Y<_TabY0[i]+_Lengths[i] )
             return i;
+    int p = L->m_First+L->m_Count;
+    if( L->m_Partial && _Y>=_TabY0[p] && _Y<L->m_DownY0 )
+        return p;
     return TW_TABRAIL_NONE;
 }

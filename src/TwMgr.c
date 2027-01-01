@@ -2069,13 +2069,20 @@ int ANT_CALL TwDraw(void)
                         CTwBar_Draw(Bar, DRAW_BG); // draw background only
 
                         // draw content for each clipped rectangle
+                        // (kept in m_ContentScissor for the bar to clip within)
+                        int *Scissor = g_TwMgr->m_ContentScissor;
                         for( j=0; j<ClippedBarRects.count; j++ )
                             if (ClippedBarRects.items[j].W>1 && ClippedBarRects.items[j].H>1)
                             {
-                                g_TwMgr->m_Graph->SetScissor(g_TwMgr->m_Graph, ClippedBarRects.items[j].X+1, ClippedBarRects.items[j].Y, ClippedBarRects.items[j].W, ClippedBarRects.items[j].H-1);
+                                Scissor[0] = ClippedBarRects.items[j].X+1;
+                                Scissor[1] = ClippedBarRects.items[j].Y;
+                                Scissor[2] = ClippedBarRects.items[j].W;
+                                Scissor[3] = ClippedBarRects.items[j].H-1;
+                                g_TwMgr->m_Graph->SetScissor(g_TwMgr->m_Graph, Scissor[0], Scissor[1], Scissor[2], Scissor[3]);
                                 //g_TwMgr->m_Graph->DrawRect(g_TwMgr->m_Graph, 0, 0, 1000, 1000, 0x70ffffff, 0x70ffffff, 0x70ffffff, 0x70ffffff); // Clipping test
                                 CTwBar_Draw(Bar, DRAW_CONTENT);
                             }
+                        memset(Scissor, 0, sizeof(g_TwMgr->m_ContentScissor));
                         g_TwMgr->m_Graph->SetScissor(g_TwMgr->m_Graph, 0, 0, 0, 0);
                     }
                 }
@@ -2211,6 +2218,7 @@ CTwMgr *CTwMgr_Create(ETwGraphAPI _GraphAPI, void *_Device, int _WndID)
     Mgr->m_Contained = false;
     Mgr->m_ButtonAlign = BUTTON_ALIGN_RIGHT;
     Mgr->m_OverlapContent = false;
+    memset(Mgr->m_ContentScissor, 0, sizeof(Mgr->m_ContentScissor));
     Mgr->m_SnapDistance = 0;
     Mgr->m_Terminating = false;
     Mgr->m_NbCustoms = 0;

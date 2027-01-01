@@ -904,19 +904,27 @@ static void test_tabrail_math(void)
     int y0[5] = { 0 };
     TwTabRailLayout L;
 
-    /* From the first tab: three fit above the down arrow, no up arrow. */
+    /* From the first tab: three fit above the down arrow, no up arrow. The
+       fourth shows above the arrow, cut off. */
     TwTabRail_Layout(100, 300, 20, 2, len, 5, 0, y0, &L);
     CHECK(L.m_First == 0 && L.m_Count == 3 && !L.m_Up && L.m_Down && L.m_DownY0 == 280);
     CHECK(y0[0] == 100 && y0[1] == 152 && y0[2] == 214);
+    CHECK(L.m_Partial && y0[3] == 256);
     CHECK(TwTabRail_HitTest(&L, y0, len, 120) == 0);
     CHECK(TwTabRail_HitTest(&L, y0, len, 150) == TW_TABRAIL_NONE);   /* the gap */
     CHECK(TwTabRail_HitTest(&L, y0, len, 251) == 2);
-    CHECK(TwTabRail_HitTest(&L, y0, len, 260) == TW_TABRAIL_NONE);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 255) == TW_TABRAIL_NONE);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 260) == 3);
+    CHECK(TwTabRail_HitTest(&L, y0, len, 279) == 3);
     CHECK(TwTabRail_HitTest(&L, y0, len, 285) == TW_TABRAIL_DOWN);
+
+    /* No row left above the arrow for the fourth tab: none is cut off. */
+    TwTabRail_Layout(100, 276, 20, 2, len, 5, 0, y0, &L);
+    CHECK(L.m_Count == 3 && L.m_Down && L.m_DownY0 == 256 && !L.m_Partial);
 
     /* Scrolled to the third tab: the up arrow, and the rest fit without the down one. */
     TwTabRail_Layout(100, 300, 20, 2, len, 5, 2, y0, &L);
-    CHECK(L.m_First == 2 && L.m_Count == 3 && L.m_Up && !L.m_Down && L.m_UpY0 == 100);
+    CHECK(L.m_First == 2 && L.m_Count == 3 && L.m_Up && !L.m_Down && !L.m_Partial && L.m_UpY0 == 100);
     CHECK(y0[2] == 122 && y0[3] == 164 && y0[4] == 236);
     CHECK(TwTabRail_HitTest(&L, y0, len, 110) == TW_TABRAIL_UP);
     CHECK(TwTabRail_HitTest(&L, y0, len, 290) == TW_TABRAIL_NONE);
@@ -940,7 +948,7 @@ static void test_tabrail_math(void)
     TwTabRail_Layout(100, 300, 20, 2, len, 0, 0, y0, &L);
     CHECK(L.m_Count == 0 && !L.m_Up && !L.m_Down);
     CHECK(TwTabRail_ClampFirst(100, 300, 20, 2, len, 0, 3) == 0);
-    checks += 25;
+    checks += 29;
 }
 
 /* The parts of picker _Name as CTwBar_PickerPlaceAt lays them out. */

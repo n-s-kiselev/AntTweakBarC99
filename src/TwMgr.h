@@ -261,6 +261,7 @@ typedef struct CTwMgr
     bool                m_Contained;
     EButtonAlign        m_ButtonAlign;
     bool                m_OverlapContent;
+    int                 m_ContentScissor[4]; // x, y, width, height TwDraw gave ITwGraph::SetScissor for the part of a bar's content no other bar covers; width 0: not clipped
     int                 m_SnapDistance; // 0: no edge snapping while dragging bars
     bool                m_Terminating;
 

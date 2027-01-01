@@ -5603,11 +5603,11 @@ static void CTwBar_DrawButtonGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _Xm, 
 }
 
 // Rows of the tab rail the tabs and arrows go in, bar-relative: under the title,
-// above the bottom-left resize corner.
+// down to 2 rows above the lines of the bottom-left resize corner.
 static void CTwBar_TabRailRows(const CTwBar *_Bar, int *_Y0, int *_Y1)
 {
     *_Y0 = _Bar->m_Style.geometry.title_height_px + _Bar->m_Style.geometry.tab_gap_px;
-    *_Y1 = _Bar->m_Height - _Bar->m_Font->m_CharHeight;
+    *_Y1 = _Bar->m_Height - _Bar->m_Font->m_CharHeight + 1;
 }
 
 // Rebuilds the tabs of a tabbed bar: which there are, the page shown, their names
@@ -6075,8 +6075,8 @@ static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _P
         DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, bottom, top, _Color, 0);
 }
 
-// Frame of the title's buttons (F, S, minimize), for a font _CharHeight pixels
-// high: from (x,y) to (x+TitleBoxWidth, y+TitleBoxHeight).
+// Frame of the title's buttons (F, S, minimize) and of the tab rail's arrows, for
+// a font _CharHeight pixels high: from (x,y) to (x+TitleBoxWidth, y+TitleBoxHeight).
 // In the title it leaves 2 rows above it, and 1 between its shadow and the title's
 // bottom line. It spans an odd number of columns, so that its triangle comes to a
 // one-pixel tip: a pixel wider than high for the even font heights, square for the
@@ -6091,7 +6091,7 @@ static int TitleBoxHeight(int _CharHeight)
     return max(_CharHeight-5, 5);
 }
 
-// A title button with its top-left corner at (_X,_Y): the fill,
+// A title button or rail arrow with its top-left corner at (_X,_Y): the fill,
 // highlighted under the mouse, and the frame. Then its letter or its triangle.
 static void CTwBar_DrawTitleBox(CTwBar *_Bar, int _X, int _Y, bool _Highlight)
 {
@@ -6116,25 +6116,52 @@ static void CTwBar_DrawTitleBoxTriangle(CTwBar *_Bar, int _X, int _Y, bool _Poin
     DrawBoxTriangle(g_TwMgr->m_Graph, _X, _Y, _X+TitleBoxWidth(h), _Y+TitleBoxHeight(h), _PointsDown, _Bar->m_ColTitleText);
 }
 
-// One arrow of the tab rail: a square button like the title's minimize one,
-// centred in the rail's width at bar-relative row _Y0.
+// One arrow of the tab rail, in the square of bar-relative rows _Y0.._Y0+side-1:
+// a box like the title's minimize button, in line with the tabs. It sits at the
+// square's end towards the rail's end: the up arrow at its top, the down arrow
+// with its shadow on its last row.
 static void CTwBar_DrawTabRailArrow(CTwBar *_Bar, int _Y0, bool _Down, bool _Highlight)
 {
-    ITwGraph *Gr = g_TwMgr->m_Graph;
     int side = _Bar->m_Style.geometry.tab_rail_width_px;
-    int wm = TitleBtnSide(_Bar->m_Font->m_CharHeight);
-    int xm = _Bar->m_PosX + (side-wm)/2 - 1;
-    int ym = _Bar->m_PosY + _Y0 + (side-wm)/2 - 1;
-    DrawButtonFill(Gr, xm, ym, wm, _Highlight ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-    DrawButtonOutline(Gr, xm, ym, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-    DrawButtonTriangle(Gr, xm, ym, wm, _Down, true, _Bar->m_ColTitleText);
+    int x = _Bar->m_PosX+3;
+    int y = _Bar->m_PosY + (_Down ? _Y0+side-2-TitleBoxHeight(_Bar->m_Font->m_CharHeight) : _Y0);
+    CTwBar_DrawTitleBox(_Bar, x, y, _Highlight);
+    CTwBar_DrawTitleBoxTriangle(_Bar, x, y, _Down);
+}
+
+// Limits drawing to window rows _Y0.._Y1-1, within the part of the bar TwDraw
+// may be clipping its content to (the part no other bar covers). False, with
+// nothing changed, when no row is left. CTwBar_EndRowClip undoes it.
+static bool CTwBar_BeginRowClip(int _Y0, int _Y1)
+{
+    const int *s = g_TwMgr->m_ContentScissor;   // as given to ITwGraph::SetScissor
+    int x = 1, w = g_TwMgr->m_WndWidth+1;       // SetScissor's arguments for the whole width
+    if( s[2]>0 )
+    {
+        x = s[0];
+        w = s[2];
+        _Y0 = max(_Y0, s[1]);
+        _Y1 = min(_Y1, s[1]+s[3]);
+    }
+    if( _Y1<=_Y0 )
+        return false;
+    g_TwMgr->m_Graph->SetScissor(g_TwMgr->m_Graph, x, _Y0, w, _Y1-_Y0);
+    return true;
+}
+
+static void CTwBar_EndRowClip(void)
+{
+    const int *s = g_TwMgr->m_ContentScissor;
+    g_TwMgr->m_Graph->SetScissor(g_TwMgr->m_Graph, s[0], s[1], s[2], s[3]);    // width 0: off
 }
 
 // The tab rail of a tabbed bar, at its left edge under the title. Its background
 // is the title's gradient turned on its side (_ColBg1, _ColBg2: the bar's
-// background colors it blends into), left out under the shown tab, which so
-// merges with its page. The other tabs are drawn as buttons. Each name reads
-// bottom to top; the arrows show only while tabs are hidden on their side.
+// background colors it blends into). Beside the shown tab only its left edge is
+// drawn, so that the tab merges with its page. The other tabs are drawn as
+// buttons, in line with the title's. Each name reads bottom to top; the arrows
+// show only while tabs are hidden on their side, and the tab cut off by the
+// down arrow shows as far as it reaches.
 static void CTwBar_DrawTabRail(CTwBar *_Bar, int _DrawPart, color32 _ColBg1, color32 _ColBg2)
 {
     if( !CTwBar_IsTabbed(_Bar) )
@@ -6145,50 +6172,56 @@ static void CTwBar_DrawTabRail(CTwBar *_Bar, int _DrawPart, color32 _ColBg1, col
     int side = _Bar->m_Style.geometry.tab_rail_width_px;
     int x0 = _Bar->m_PosX, x1 = _Bar->m_PosX+side-1;
     int top = _Bar->m_PosY+_Bar->m_Style.geometry.title_height_px, bottom = _Bar->m_PosY+_Bar->m_Height-1;
+    int edge = x0+2;                                    // the rail's left edge, beside the shown tab too
+    int nb = L->m_Count + (L->m_Partial ? 1 : 0);       // tabs on the rail, the cut-off one included
+    int cut = L->m_Partial ? _Bar->m_PosY+L->m_DownY0 : bottom+1;  // where the cut-off tab ends
     int t = _Bar->m_ShownTab;
-    bool shown = t>=L->m_First && t<L->m_First+L->m_Count;
-    // The rail is drawn in two pieces around the shown tab, or in one.
-    int pieces[2][2] = { { top, bottom }, { 0, -1 } };
-    if( shown )
+    // The rail is drawn around the shown tab, and along its left edge beside it.
+    int pieces[3][3] = { { top, bottom, x1 }, { 0, -1, x1 }, { 0, -1, edge } };
+    if( t>=L->m_First && t<L->m_First+nb )
     {
-        pieces[0][1] = _Bar->m_PosY+_Bar->m_TabY0.items[t]-1;
-        pieces[1][0] = _Bar->m_PosY+_Bar->m_TabY0.items[t]+_Bar->m_TabLengths.items[t];
+        int ty0 = _Bar->m_PosY+_Bar->m_TabY0.items[t];
+        int ty1 = min(ty0+_Bar->m_TabLengths.items[t], cut);
+        pieces[0][1] = ty0-1;
+        pieces[1][0] = ty1;
         pieces[1][1] = bottom;
+        pieces[2][0] = ty0;
+        pieces[2][1] = ty1-1;
     }
 
-    for( int p=0; p<2; ++p )
-    {
-        int ya = pieces[p][0], yb = pieces[p][1];
-        if( yb<ya )
-            continue;
-        if( _DrawPart&DRAW_BG )
+    if( _DrawPart&DRAW_BG )
+        for( int p=0; p<3; ++p )
         {
+            int ya = pieces[p][0], yb = pieces[p][1], xb = pieces[p][2];
+            if( yb<ya )
+                continue;
             // The bar's background along the rail's right edge goes from _ColBg2 at
             // the top to _ColBg1 at the bottom.
-            float span = (float)max(bottom-top, 1);
+            float span = (float)max(bottom-top, 1), across = (float)(xb-x0)/(float)max(x1-x0, 1);
             color32 ra = ColorBlend(_ColBg2, _ColBg1, (float)(ya-top)/span);
             color32 rb = ColorBlend(_ColBg2, _ColBg1, (float)(yb-top)/span);
-            Gr->DrawRect(Gr, x0, ya, x1, yb, _Bar->m_ColTitleBg, ra, _Bar->m_ColTitleBg, rb);
+            ra = ColorBlend(_Bar->m_ColTitleBg, ra, across);
+            rb = ColorBlend(_Bar->m_ColTitleBg, rb, across);
+            Gr->DrawRect(Gr, x0, ya, xb, yb, _Bar->m_ColTitleBg, ra, _Bar->m_ColTitleBg, rb);
         }
-        if( _DrawPart&DRAW_CONTENT )
-        {
-            const color32 COL0 = 0x50ffffff;    // the title's light top edge, turned
-            const color32 COL1 = 0x501f1f1f;
-            Gr->DrawRect(Gr, x0, ya, x0+1, yb, COL0, COL1, COL0, COL1);
-        }
-    }
     if( !(_DrawPart&DRAW_CONTENT) )
         return;
 
-    for( int i=L->m_First; i<L->m_First+L->m_Count; ++i )
+    const color32 COL0 = 0x50ffffff;    // the title's light top edge, turned
+    const color32 COL1 = 0x501f1f1f;
+    Gr->DrawRect(Gr, x0, top, x0+1, bottom, COL0, COL1, COL0, COL1);
+    for( int i=L->m_First; i<L->m_First+nb; ++i )
     {
         int ty0 = _Bar->m_PosY+_Bar->m_TabY0.items[i];
         int len = _Bar->m_TabLengths.items[i];
+        bool clipped = ty0+len>cut;
+        if( clipped && !CTwBar_BeginRowClip(ty0, cut) )
+            continue;
         color32 colText = _Bar->m_ColTitleText;
         if( i!=t )
         {
-            DrawBoxFill(Gr, x0+1, ty0, x1-1, ty0+len-2, (i==_Bar->m_HighlightTab && _Bar->m_DrawHandles) ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-            DrawBoxOutline(Gr, x0+1, ty0, x1-1, ty0+len-2, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+            DrawBoxFill(Gr, edge+1, ty0, x1-2, ty0+len-2, (i==_Bar->m_HighlightTab && _Bar->m_DrawHandles) ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+            DrawBoxOutline(Gr, edge+1, ty0, x1-2, ty0+len-2, _Bar->m_ColLine, _Bar->m_ColLineShadow);
             colText = (colText&0xffffff)|0xb0000000;
         }
         // Turned a quarter, the text's capitals are centred across the rail as
@@ -6196,6 +6229,8 @@ static void CTwBar_DrawTabRail(CTwBar *_Bar, int _DrawPart, color32 _ColBg1, col
         int x = x0 + side/2 - (Font->m_Baseline - Font->m_CapHeight/2);
         int y = ty0 + len - _Bar->m_Style.geometry.tab_pad_px;
         Gr->DrawText(Gr, _Bar->m_TabTextObjs.items[i], x, y, colText, 0);
+        if( clipped )
+            CTwBar_EndRowClip();
     }
     if( L->m_Up )
         CTwBar_DrawTabRailArrow(_Bar, L->m_UpY0, false, _Bar->m_HighlightTab==TW_TABRAIL_UP && _Bar->m_DrawHandles);
