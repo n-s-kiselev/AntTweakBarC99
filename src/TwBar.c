@@ -5379,17 +5379,40 @@ static bool CTwBar_ShowsSnapButton(const CTwBar *_Bar)
 }
 
 // Width, in title-height cells, of the title's left button column: the resize
-// corner and F, plus U when shown. The draggable title starts after it, and
-// the centred title text reserves the same width on its right.
+// corner and F, plus S when shown. The centred title text reserves the same
+// width on each side.
 static int CTwBar_TitleLeftCells(const CTwBar *_Bar)
 {
     return CTwBar_ShowsSnapButton(_Bar) ? 3 : 2;
 }
 
+// Left edges, bar-relative, of the S and minimize buttons (F's is a font height
+// plus 2). Their boxes are 2 pixels wider than a font-height cell allows: S sits
+// a title height after F, and minimize keeps its right edge. Each one's mouse
+// cell, a font height wide, starts 2 pixels before its box.
+static int CTwBar_SnapButtonX(const CTwBar *_Bar)
+{
+    return 2*_Bar->m_Font->m_CharHeight+4;
+}
+
+static int CTwBar_MinimizeButtonX(const CTwBar *_Bar)
+{
+    return _Bar->m_Width-2*_Bar->m_Font->m_CharHeight-2;
+}
+
+// Where, bar-relative, the draggable part of the title starts: after F's cell,
+// or S's when shown. It ends where the minimize button starts.
+static int CTwBar_TitleDragX0(const CTwBar *_Bar)
+{
+    int h = _Bar->m_Font->m_CharHeight;
+    return CTwBar_ShowsSnapButton(_Bar) ? CTwBar_SnapButtonX(_Bar)-2+h : 2*h;
+}
+
 static bool CTwBar_InSnapButton(const CTwBar *_Bar, int _X, int _Y)
 {
     int h = _Bar->m_Font->m_CharHeight;
-    return CTwBar_ShowsSnapButton(_Bar) && _X>=_Bar->m_PosX+2*h && _X<_Bar->m_PosX+3*h && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+h;
+    int x0 = _Bar->m_PosX+CTwBar_SnapButtonX(_Bar)-2;
+    return CTwBar_ShowsSnapButton(_Bar) && _X>=x0 && _X<x0+h && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+h;
 }
 
 // One snapping candidate for CTwBar_SnapDelta: moving the edges by _Delta. Kept if it
@@ -5978,12 +6001,9 @@ void CTwBar_Update(CTwBar *_Bar)
 
 //  ---------------------------------------------------------------------------
 
-// Square title-bar button of side _Wm with its top-left corner at (_Xm,_Ym):
-// the fill inside the frame, and the frame with its shadow. Separate because
-// minimized-bar icons draw them in different passes (DRAW_BG / DRAW_CONTENT).
 // A button box whose frame runs from (_X0,_Y0) to (_X1,_Y1): the fill inside the
-// frame, and the frame with its shadow. Square title buttons and the tabs of a
-// tab rail are drawn with them.
+// frame, and the frame with its shadow. Title buttons and the tabs of a tab rail
+// are drawn with them.
 static void DrawBoxFill(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, color32 _Color)
 {
     _Gr->DrawRect(_Gr, _X0+1, _Y0+1, _X1-1, _Y1, _Color, _Color, _Color, _Color);
@@ -5999,6 +6019,9 @@ static void DrawBoxOutline(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, co
     _Gr->DrawLine(_Gr, _X1+1, _Y1+1, _X0, _Y1+1, _Shadow, _Shadow, false);
 }
 
+// Square button of side _Wm with its top-left corner at (_Xm,_Ym): the fill and
+// the frame, separate because minimized-bar icons draw them in different passes
+// (DRAW_BG / DRAW_CONTENT).
 static void DrawButtonFill(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 _Color)
 {
     DrawBoxFill(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym+_Wm, _Color);
@@ -6009,12 +6032,36 @@ static void DrawButtonOutline(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, color32 
     DrawBoxOutline(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym+_Wm, _Line, _Shadow);
 }
 
-// Minimize/maximize/list arrow, drawn like the scroll bar's arrows: a triangle,
-// outlined, or with _Solid filled in the same colour. Centred in the _Wm x _Wm
-// button whose top-left corner is (_Xm,_Ym), pointing down (minimize, list) or up
-// (maximize).
+// Solid triangle centred in the box whose frame runs from (_X0,_Y0) to (_X1,_Y1),
+// pointing down or up. It is drawn a row at a time, exact to the pixel: each row
+// one pixel shorter at both ends than the one before, from a base a ninth of the
+// box in from its sides to a tip one or two pixels wide.
+static void DrawBoxTriangle(ITwGraph *_Gr, int _X0, int _Y0, int _X1, int _Y1, bool _PointsDown, color32 _Color)
+{
+    int inW = _X1-_X0-1, inH = _Y1-_Y0-1;  // inside the frame
+    int margin = max((inW+4)/9, 1);
+    int xl = _X0+1+margin, xr = _X1-1-margin;
+    int rows = (xr-xl+2)/2;
+    // An odd row left over goes above a downward triangle and below an upward
+    // one: the eye puts a triangle's middle nearer its base.
+    int top = _Y0+1 + (_PointsDown ? (inH-rows+1)/2 : (inH-rows)/2);
+    for( int k=0; k<rows; ++k )
+    {
+        int y = _PointsDown ? top+k : top+rows-1-k;
+        _Gr->DrawLine(_Gr, xl+k, y, xr-k+1, y, _Color, _Color, false);
+    }
+}
+
+// Maximize/list arrow of the square _Wm button whose top-left corner is (_Xm,_Ym),
+// pointing down (list) or up (maximize): with _Solid the triangle of
+// DrawBoxTriangle, otherwise an outline like the scroll bar's arrows.
 static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _PointsDown, bool _Solid, color32 _Color)
 {
+    if( _Solid )
+    {
+        DrawBoxTriangle(_Gr, _Xm, _Ym, _Xm+_Wm, _Ym+_Wm, _PointsDown, _Color);
+        return;
+    }
     int halfBase = (_Wm*3)/10 - 1;          // base about 60% of the button, less one line
     if( halfBase<2 )
         halfBase = 2;
@@ -6022,11 +6069,51 @@ static void DrawButtonTriangle(ITwGraph *_Gr, int _Xm, int _Ym, int _Wm, bool _P
     int cx = _Xm + _Wm/2;
     int top = _Ym + (_Wm-height)/2;
     int bottom = top+height-2;
-    color32 fill = _Solid ? _Color : 0;
     if( _PointsDown )
-        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, top, bottom, _Color, fill);
+        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, top, bottom, _Color, 0);
     else
-        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, bottom, top, _Color, fill);
+        DrawTriangleOutline(_Gr, cx-halfBase, cx+halfBase, bottom, top, _Color, 0);
+}
+
+// Frame of the title's buttons (F, S, minimize), for a font _CharHeight pixels
+// high: from (x,y) to (x+TitleBoxWidth, y+TitleBoxHeight).
+// In the title it leaves 2 rows above it, and 1 between its shadow and the title's
+// bottom line. It spans an odd number of columns, so that its triangle comes to a
+// one-pixel tip: a pixel wider than high for the even font heights, square for the
+// odd ones.
+static int TitleBoxWidth(int _CharHeight)
+{
+    return max((_CharHeight-4)&~1, 6);
+}
+
+static int TitleBoxHeight(int _CharHeight)
+{
+    return max(_CharHeight-5, 5);
+}
+
+// A title button with its top-left corner at (_X,_Y): the fill,
+// highlighted under the mouse, and the frame. Then its letter or its triangle.
+static void CTwBar_DrawTitleBox(CTwBar *_Bar, int _X, int _Y, bool _Highlight)
+{
+    ITwGraph *Gr = g_TwMgr->m_Graph;
+    int h = _Bar->m_Font->m_CharHeight;
+    int x1 = _X+TitleBoxWidth(h), y1 = _Y+TitleBoxHeight(h);
+    DrawBoxFill(Gr, _X, _Y, x1, y1, _Highlight ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000));
+    DrawBoxOutline(Gr, _X, _Y, x1, y1, _Bar->m_ColLine, _Bar->m_ColLineShadow);
+}
+
+// The capitals sit a half row above the box's middle, where they were when the
+// box was a row shorter.
+static void CTwBar_DrawTitleBoxGlyph(CTwBar *_Bar, enum ETwGlyph _Glyph, int _X, int _Y, color32 _Color)
+{
+    int h = _Bar->m_Font->m_CharHeight;
+    CTwBar_DrawGlyphInRect(_Bar, _Glyph, _X, _Y, _X+TitleBoxWidth(h)+1, _Y+TitleBoxHeight(h)-1, _Color);
+}
+
+static void CTwBar_DrawTitleBoxTriangle(CTwBar *_Bar, int _X, int _Y, bool _PointsDown)
+{
+    int h = _Bar->m_Font->m_CharHeight;
+    DrawBoxTriangle(g_TwMgr->m_Graph, _X, _Y, _X+TitleBoxWidth(h), _Y+TitleBoxHeight(h), _PointsDown, _Bar->m_ColTitleText);
 }
 
 // One arrow of the tab rail: a square button like the title's minimize one,
@@ -6256,31 +6343,28 @@ void CTwBar_DrawHierHandle(CTwBar *_Bar)
             Gr->DrawLine(Gr, _Bar->m_PosX+_Bar->m_Width-3, _Bar->m_PosY+_Bar->m_Font->m_CharHeight-3, _Bar->m_PosX+_Bar->m_Width-3, _Bar->m_PosY+4, _Bar->m_ColLineShadow, _Bar->m_ColLineShadow, false);
         }
 
-        int xm = _Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight, wm=TitleBtnSide(_Bar->m_Font->m_CharHeight);
+        int ym = _Bar->m_PosY+3;
         if( _Bar->m_Iconifiable ) // Draw minimize button
         {
-            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightMinimize?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-            DrawButtonTriangle(Gr, xm, _Bar->m_PosY+3, wm, true, true, _Bar->m_ColTitleText);
+            int xm = _Bar->m_PosX+CTwBar_MinimizeButtonX(_Bar);
+            CTwBar_DrawTitleBox(_Bar, xm, ym, _Bar->m_HighlightMinimize);
+            CTwBar_DrawTitleBoxTriangle(_Bar, xm, ym, true);
         }
 
         if( g_TwMgr->m_FontResizable ) // Draw font button
         {
-            xm = _Bar->m_PosX+_Bar->m_Font->m_CharHeight+2;
-            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_HighlightFont?_Bar->m_ColHighBtn:((_Bar->m_ColBtn&0xffffff)|0x4f000000));
-            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_FONT, xm, _Bar->m_PosY+3, wm, _Bar->m_ColTitleText);
+            int xm = _Bar->m_PosX+_Bar->m_Font->m_CharHeight+2;
+            CTwBar_DrawTitleBox(_Bar, xm, ym, _Bar->m_HighlightFont);
+            CTwBar_DrawTitleBoxGlyph(_Bar, TW_GLYPH_FONT, xm, ym, _Bar->m_ColTitleText);
         }
 
         if( CTwBar_ShowsSnapButton(_Bar) ) // Draw snap button
         {
-            color32 colBg = _Bar->m_HighlightSnap ? _Bar->m_ColHighBtn : ((_Bar->m_ColBtn&0xffffff)|0x4f000000);
             // Bright S: snapping on for this bar; faded S: off.
             color32 colS = _Bar->m_Snap ? _Bar->m_ColTitleText : ((_Bar->m_ColTitleText&0xffffff)|0x60000000);
-            xm = _Bar->m_PosX+2*_Bar->m_Font->m_CharHeight+2;
-            DrawButtonFill(Gr, xm, _Bar->m_PosY+3, wm, colBg);
-            DrawButtonOutline(Gr, xm, _Bar->m_PosY+3, wm, _Bar->m_ColLine, _Bar->m_ColLineShadow);
-            CTwBar_DrawButtonGlyph(_Bar, TW_GLYPH_SNAP, xm, _Bar->m_PosY+3, wm, colS);
+            int xm = _Bar->m_PosX+CTwBar_SnapButtonX(_Bar);
+            CTwBar_DrawTitleBox(_Bar, xm, ym, _Bar->m_HighlightSnap);
+            CTwBar_DrawTitleBoxGlyph(_Bar, TW_GLYPH_SNAP, xm, ym, colS);
         }
     }
 }
@@ -7780,7 +7864,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                         ANT_SET_CURSOR(IBeam);
                 }
             }
-            else if( InBar && _Bar->m_Movable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+CTwBar_TitleLeftCells(_Bar)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+            else if( InBar && _Bar->m_Movable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+CTwBar_TitleDragX0(_Bar) && _X<_Bar->m_PosX+CTwBar_MinimizeButtonX(_Bar) && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
             {   // mouse over title
                 _Bar->m_HighlightTitle = true;
                 ANT_SET_CURSOR(Move);
@@ -7838,7 +7922,7 @@ bool CTwBar_MouseMotion(CTwBar *_Bar, int _X, int _Y)
                 _Bar->m_HighlightSnap = true;
                 ANT_SET_CURSOR(Arrow);
             }
-            else if( InBar && _Bar->m_Iconifiable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+            else if( InBar && _Bar->m_Iconifiable && !_Bar->m_IsPopupList && _X>=_Bar->m_PosX+CTwBar_MinimizeButtonX(_Bar) && _X<_Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
             {
                 _Bar->m_HighlightMinimize = true;
                 ANT_SET_CURSOR(Arrow);
@@ -8559,7 +8643,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
             }
         }
         else if( _Pressed && !_Bar->m_MouseDrag && _Bar->m_Movable && !_Bar->m_IsPopupList 
-                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+CTwBar_TitleLeftCells(_Bar)*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
+                 && ( (_Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+CTwBar_TitleDragX0(_Bar) && _X<_Bar->m_PosX+CTwBar_MinimizeButtonX(_Bar) && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight)
                       || (_Button==TW_MOUSE_MIDDLE && _X>=_Bar->m_PosX && _X<_Bar->m_PosX+_Bar->m_Width && _Y>=_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Height) ) )
         {
             _Bar->m_MouseDrag = true;
@@ -8777,7 +8861,7 @@ bool CTwBar_MouseButton(CTwBar *_Bar, ETwMouseButtonID _Button, bool _Pressed, i
 
             ANT_SET_CURSOR(Arrow);
         }
-        else if( _Pressed && _Bar->m_Iconifiable && !_Bar->m_IsPopupList && _Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+_Bar->m_Width-2*_Bar->m_Font->m_CharHeight && _X<_Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight && _Y>_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
+        else if( _Pressed && _Bar->m_Iconifiable && !_Bar->m_IsPopupList && _Button==TW_MOUSE_LEFT && _X>=_Bar->m_PosX+CTwBar_MinimizeButtonX(_Bar) && _X<_Bar->m_PosX+_Bar->m_Width-_Bar->m_Font->m_CharHeight && _Y>_Bar->m_PosY && _Y<_Bar->m_PosY+_Bar->m_Font->m_CharHeight )
         {
             // minimize
             CTwMgr_Minimize(g_TwMgr, _Bar);

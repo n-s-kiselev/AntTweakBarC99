@@ -450,8 +450,9 @@ static inline int IncrBtnWidth(int _CharHeight)
     return ((2*_CharHeight)/3+2)&0xfffe; // force even value
 }
 
-// Side of the square title-bar buttons (F, U, minimize, ...) for a font _CharHeight
-// pixels high; the frame spans one pixel more.
+// Side of the square buttons (a minimized bar's icon, a plot's lock buttons) for a
+// font _CharHeight pixels high; the frame spans one pixel more. The title's own
+// buttons are a little larger: see TitleBoxWidth in TwBar.c.
 static inline int TitleBtnSide(int _CharHeight)
 {
     return (_CharHeight-6<6) ? 6 : _CharHeight-6;
